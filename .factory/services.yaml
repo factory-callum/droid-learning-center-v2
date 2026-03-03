@@ -1,0 +1,14 @@
+commands:
+  install: export PATH="/opt/homebrew/bin:$PATH" && npm install
+  build: export PATH="/opt/homebrew/bin:$PATH" && npx next build
+  typecheck: export PATH="/opt/homebrew/bin:$PATH" && npx tsc --noEmit
+  test: export PATH="/opt/homebrew/bin:$PATH" && npx vitest run --reporter=verbose
+  lint: export PATH="/opt/homebrew/bin:$PATH" && npx eslint .
+
+services:
+  web:
+    start: export PATH="/opt/homebrew/bin:$PATH" && PORT=3100 npx next dev --port 3100
+    stop: lsof -ti :3100 | xargs kill -9
+    healthcheck: curl -sf http://localhost:3100
+    port: 3100
+    depends_on: []
