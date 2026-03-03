@@ -1,7 +1,5 @@
 import type { MDXComponents } from "mdx/types";
-
-// Interactive components will be registered here as they are built.
-// For now, provide default HTML element overrides for MDX content.
+import { CalloutBox } from "@/components/CalloutBox";
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -21,8 +19,9 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         {children}
       </h3>
     ),
-    // Interactive components will be added here:
-    // Quiz, ExpandableExample, CalloutBox, CodeBlock
+    // Interactive components
+    CalloutBox,
+    // Quiz, ExpandableExample, CodeBlock will be added by future features
     ...components,
   };
 }
