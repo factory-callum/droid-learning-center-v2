@@ -1,5 +1,8 @@
 import type { MDXComponents } from "mdx/types";
 import { CalloutBox } from "@/components/CalloutBox";
+import { Quiz } from "@/components/Quiz";
+import { ExpandableExample } from "@/components/ExpandableExample";
+import { CodeBlock } from "@/components/CodeBlock";
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -21,7 +24,9 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     // Interactive components
     CalloutBox,
-    // Quiz, ExpandableExample, CodeBlock will be added by future features
+    Quiz,
+    ExpandableExample,
+    CodeBlock,
     ...components,
   };
 }
