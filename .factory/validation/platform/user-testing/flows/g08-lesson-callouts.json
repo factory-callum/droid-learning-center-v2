@@ -1,0 +1,144 @@
+{
+  "groupId": "g08-lesson-callouts",
+  "testedAt": "2026-03-04T02:13:01Z",
+  "credentials": {
+    "account": "validator+g08@factory.ai",
+    "namespace": "utv-platform-g08"
+  },
+  "toolsUsed": ["agent-browser", "curl"],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-005",
+      "title": "CalloutBox tip variant",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /login and sign in with assigned account validator+g08@factory.ai",
+          "expected": "Authenticated session established",
+          "observed": "Login succeeded and redirected to /"
+        },
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory",
+          "expected": "Lesson renders callout variants",
+          "observed": "Lesson loaded with 4 callouts"
+        },
+        {
+          "action": "Inspect tip callout in DOM and styles",
+          "expected": "Tip callout has distinct tip styling, icon, label, content",
+          "observed": "data-callout-type=tip exists; label=Tip; iconCount=1; borderLeftColor=rgb(34, 197, 94); backgroundColor=rgba(34, 197, 94, 0.08)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g08-callouts/VAL-LESSON-005-tip.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no entries; console only showed React DevTools info + HMR connected)",
+        "network": "GET /login -> 200; GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-006",
+      "title": "CalloutBox warning variant",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open lesson /tracks/getting-started/what-is-factory",
+          "expected": "Warning callout present",
+          "observed": "Warning callout rendered"
+        },
+        {
+          "action": "Inspect warning callout styles and icon",
+          "expected": "Amber accent and warning icon",
+          "observed": "data-callout-type=warning; label=Warning; iconCount=1; borderLeftColor=rgb(245, 158, 11); backgroundColor=rgba(245, 158, 11, 0.08)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g08-callouts/VAL-LESSON-006-warning.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-007",
+      "title": "CalloutBox info variant",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open lesson /tracks/getting-started/what-is-factory",
+          "expected": "Info callout present",
+          "observed": "Info callout rendered"
+        },
+        {
+          "action": "Inspect info callout styles and icon",
+          "expected": "Blue accent and info icon",
+          "observed": "data-callout-type=info; label=Info; iconCount=1; borderLeftColor=rgb(59, 130, 246); backgroundColor=rgba(59, 130, 246, 0.08)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g08-callouts/VAL-LESSON-007-info.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-008",
+      "title": "CalloutBox try variant",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open lesson /tracks/getting-started/what-is-factory",
+          "expected": "Try callout present",
+          "observed": "Try callout rendered"
+        },
+        {
+          "action": "Inspect try callout styles and icon",
+          "expected": "Orange accent and hands-on icon",
+          "observed": "data-callout-type=try; label=Try It; iconCount=1; borderLeftColor=rgb(239, 111, 46); backgroundColor=rgba(239, 111, 46, 0.08)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g08-callouts/VAL-LESSON-008-try.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-020",
+      "title": "CalloutBox nested content renders",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Inspect all rendered callouts on /tracks/getting-started/what-is-factory for nested structures",
+          "expected": "At least one callout contains nested code blocks/lists/links that render correctly",
+          "observed": "All 4 callouts render only paragraph/inline content; DOM inspection found hasCodeBlock=false, hasList=false, hasLink=false for info/tip/warning/try"
+        },
+        {
+          "action": "Capture screenshot and inspect child tags inside callouts",
+          "expected": "Nested block/list/link elements visible inside a callout",
+          "observed": "No callout contains nested block-level code/list/link elements to validate this requirement"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g08-callouts/VAL-LESSON-020-nested-check.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": "Validation contract expects a callout with nested code blocks/lists/links, but no such nested content exists in rendered lesson callouts; assertion fails on current content."
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 5 assigned assertions: 4 passed (VAL-LESSON-005/006/007/008) and 1 failed (VAL-LESSON-020) because no rendered callout includes nested code/list/link content to validate nested rendering behavior."
+}

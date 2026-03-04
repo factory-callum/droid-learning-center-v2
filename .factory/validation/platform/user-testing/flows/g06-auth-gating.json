@@ -1,0 +1,116 @@
+{
+  "groupId": "g06-auth-gating",
+  "testedAt": "2026-03-04T02:11:19Z",
+  "credentials": {
+    "account": "validator+g06@factory.ai",
+    "namespace": "utv-platform-g06"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-AUTH-006",
+      "title": "Tracks 1-2 accessible without login",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks while unauthenticated",
+          "expected": "Track cards are visible and public tracks can be opened without auth",
+          "observed": "Tracks page loaded with Track 1 and Track 2 cards available while logged out"
+        },
+        {
+          "action": "Open Track 1 card (Getting Started)",
+          "expected": "Navigate to a Track 1 lesson and render lesson content without redirect",
+          "observed": "Navigated to /tracks/getting-started/what-is-factory and lesson content rendered while unauthenticated"
+        },
+        {
+          "action": "Open Track 2 card (Project Setup)",
+          "expected": "Navigate to a Track 2 lesson and render lesson content without redirect",
+          "observed": "Navigated to /tracks/project-setup/agents-md and lesson content rendered while unauthenticated"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-006-track1-lesson-unauth.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-006-track2-lesson-unauth.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors during this flow)",
+        "network": "Client-side auth gating (localStorage). Navigation requests observed for /tracks/getting-started/what-is-factory and /tracks/project-setup/agents-md."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-007",
+      "title": "Tracks 3-5 require login",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Directly open /tracks/workflow-optimization/specification-mode while unauthenticated",
+          "expected": "Redirect to login",
+          "observed": "Redirected to /login?returnUrl=%2Ftracks%2Fworkflow-optimization%2Fspecification-mode"
+        },
+        {
+          "action": "Login using assigned account on the redirect page",
+          "expected": "Return to originally requested Track 3 lesson",
+          "observed": "After login, returned to /tracks/workflow-optimization/specification-mode and gated lesson rendered"
+        },
+        {
+          "action": "Logout, open /tracks, click gated Track 3 card",
+          "expected": "Gated card click sends unauthenticated user to login",
+          "observed": "Clicking Track 3 gated card navigated to /login"
+        },
+        {
+          "action": "Directly open Track 4 and Track 5 lesson URLs while unauthenticated",
+          "expected": "Both routes redirect to login",
+          "observed": "Track 4 redirected to /login?returnUrl=%2Ftracks%2Fadvanced-configuration%2Fmcp and Track 5 redirected to /login?returnUrl=%2Ftracks%2Fscaling-up%2Flarge-features"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-007-redirect-to-login-from-track3.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-007-post-login-returned-track3.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-007-gated-track-card-click-redirect.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-007-track4-direct-redirect.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-007-track5-direct-redirect.png"
+        ],
+        "consoleErrors": "none at final checks via agent-browser errors; one transient console error was observed once during intermediate login testing: 'Cannot update a component (Router) while rendering a different component (LoginForm)'.",
+        "network": "No auth API endpoint used; flow is client-side localStorage auth with route/navigation requests to gated lesson URLs and login page."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-008",
+      "title": "Lock indicators on gated tracks",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks while unauthenticated",
+          "expected": "Tracks 3-5 show lock/login-required indicators; Tracks 1-2 do not",
+          "observed": "Tracks page showed 'Login required' on Track 3, Track 4, and Track 5 cards, while Track 1 and Track 2 cards had no lock/login-required label"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/artifacts-g06/val-auth-008-tracks-unauth-locks.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors for tracks page)",
+        "network": "Tracks listing loaded via standard page/document and static asset requests; no auth API call involved."
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Intermittent agent-browser command failure occurred while reading an element attribute ('Resource temporarily unavailable (os error 35)').",
+      "resolved": true,
+      "resolution": "Retried the same command and continued with the same browser session.",
+      "affectedAssertions": [
+        "VAL-AUTH-006"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 3 assertions (VAL-AUTH-006/007/008): all passed. Public access to Tracks 1-2 worked unauthenticated; Tracks 3-5 were gated with login redirects; lock/login-required indicators were shown only on Tracks 3-5."
+}

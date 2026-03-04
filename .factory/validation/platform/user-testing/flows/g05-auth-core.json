@@ -1,0 +1,171 @@
+{
+  "groupId": "g05-auth-core",
+  "testedAt": "2026-03-04T02:15:40Z",
+  "credentials": {
+    "account": "validator+g05@factory.ai",
+    "namespace": "utv-platform-g05"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-AUTH-001",
+      "title": "Login page renders",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /login while unauthenticated",
+          "expected": "Email input, submit button, and mock SSO button are visible",
+          "observed": "Login page showed textbox 'Email Address', button 'Log In', and button 'Continue with SSO'"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-001-login-page.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "GET /login -> 200 (local Next.js route); no auth API request involved"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-002",
+      "title": "Email login flow",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Enter validator+g05@factory.ai and click Log In",
+          "expected": "Auth stored in localStorage, redirect occurs, authenticated header state appears",
+          "observed": "Redirected from /login to /, header showed Profile + Logout, localStorage dlc-auth set to {\"name\":\"validator+g05\",\"email\":\"validator+g05@factory.ai\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-002-email-login.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "Client-side localStorage auth flow; navigation /login -> / with no backend auth endpoint"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-003",
+      "title": "SSO mock login",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click Continue with SSO on /login",
+          "expected": "Predefined identity is authenticated, stored, and redirected",
+          "observed": "Redirected to / with authenticated header state and localStorage dlc-auth set to {\"name\":\"demo\",\"email\":\"demo@factory.ai\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-003-sso-login.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "Client-side mock SSO flow; navigation /login -> / and no external auth API call"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-004",
+      "title": "Auth persists across reloads",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Stay logged in, hard reload the page",
+          "expected": "Auth remains after refresh and header stays authenticated",
+          "observed": "After reload on /, localStorage dlc-auth remained present and header still showed Profile + Logout"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-004-auth-persists-after-reload.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "GET / -> 200 before and after reload; auth persisted via localStorage"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-005",
+      "title": "Logout clears auth",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click Logout from authenticated header",
+          "expected": "Auth data cleared and header reverts to unauthenticated state",
+          "observed": "Stayed on / with Login link visible, Profile/Logout removed, and localStorage dlc-auth became null"
+        },
+        {
+          "action": "Click gated Track 3 card while logged out",
+          "expected": "Gated content is blocked and redirects to login",
+          "observed": "Navigation redirected to /login, confirming gated content is blocked when unauthenticated"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-005-logout-and-gate.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "Client-side gating redirect observed: / -> /login when opening gated Track 3 while logged out"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-009",
+      "title": "Empty email validation",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Submit login form with empty email",
+          "expected": "Validation error shown and auth not set",
+          "observed": "Alert displayed 'Please enter your email address.' and localStorage dlc-auth remained null"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-009-empty-email-validation.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "Validation handled client-side on /login; no auth API request was made"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-010",
+      "title": "Invalid email validation",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Enter 'notanemail' and submit login form",
+          "expected": "Invalid email format error shown and auth not set",
+          "observed": "Alert displayed 'Please enter a valid email address.' and localStorage dlc-auth remained null"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g05-auth-core/utv-platform-g05-VAL-AUTH-010-invalid-email-validation.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no page errors)",
+        "network": "Validation handled client-side on /login; no auth API request was made"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "One agent-browser command failed once with 'Resource temporarily unavailable (os error 35)' during gated-content click testing.",
+      "resolved": true,
+      "resolution": "Retried the interaction in the same session and the flow completed successfully.",
+      "affectedAssertions": [
+        "VAL-AUTH-005"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 7 assertions (VAL-AUTH-001/002/003/004/005/009/010): all passed. Email login, SSO login, persistence, logout, and email validations behaved as specified with no console errors observed."
+}

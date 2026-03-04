@@ -1,0 +1,114 @@
+{
+  "groupId": "g11-interact-codeblock",
+  "testedAt": "2026-03-04T02:24:28Z",
+  "credentials": {
+    "account": "validator+g11@factory.ai",
+    "namespace": "utv-platform-g11"
+  },
+  "toolsUsed": ["agent-browser", "curl"],
+  "assertions": [
+    {
+      "id": "VAL-INTERACT-012",
+      "title": "CodeBlock copy button",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory and locate code blocks",
+          "expected": "Code blocks are visible with copy controls",
+          "observed": "Code blocks are visible"
+        },
+        {
+          "action": "Hover code block and inspect interactive elements for copy button",
+          "expected": "Copy button appears on code block",
+          "observed": "No copy button appeared in UI snapshot after hover"
+        },
+        {
+          "action": "Query code block DOM for copy button controls",
+          "expected": "At least one copy control can be clicked to copy code",
+          "observed": "0 matching copy controls found (no pre/figure copy button, no aria-label/title containing copy), so copy action could not be executed"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "../evidence/g11-val-interact-012-codeblock-view.png",
+          "../evidence/g11-val-interact-012-copy-button-missing.png"
+        ],
+        "consoleErrors": "React runtime error observed in session: Cannot update a component (`Router`) while rendering a different component (`LoginForm`).",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": "CodeBlock copy-to-clipboard control is not rendered, so copy behavior cannot be triggered or verified."
+    },
+    {
+      "id": "VAL-INTERACT-013",
+      "title": "CodeBlock horizontal scroll for long lines",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory and set viewport to 375x812",
+          "expected": "Long-line code blocks remain unwrapped and become horizontally scrollable",
+          "observed": "Long-line bash/typescript blocks measured with overflowX=auto and whiteSpace=pre"
+        },
+        {
+          "action": "Measure code block dimensions on long-line samples",
+          "expected": "scrollWidth exceeds clientWidth for long lines",
+          "observed": "Example bash block: clientWidth=341, scrollWidth=471; typescript block: clientWidth=341, scrollWidth=674"
+        },
+        {
+          "action": "Programmatically scroll code block horizontally",
+          "expected": "Horizontal scroll position changes without content wrapping",
+          "observed": "scrollLeft changed to 120 on the long-line bash block"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "../evidence/g11-val-interact-013-horizontal-scroll-mobile.png",
+          "../evidence/g11-val-interact-013-horizontal-scrolled.png"
+        ],
+        "consoleErrors": "React runtime error observed in session: Cannot update a component (`Router`) while rendering a different component (`LoginForm`).",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-014",
+      "title": "CodeBlock language label",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory and inspect language-specified code blocks",
+          "expected": "Visible language labels (e.g., bash, javascript, typescript) appear on code blocks",
+          "observed": "Code blocks contain data-language attributes (bash/typescript)"
+        },
+        {
+          "action": "Check for visible language label text and pseudo-element label content",
+          "expected": "UI displays language label text for language-specified blocks",
+          "observed": "No visible label elements found; ::before/::after content for pre/figure is 'none'"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "../evidence/g11-val-interact-014-language-label-missing.png"
+        ],
+        "consoleErrors": "React runtime error observed in session: Cannot update a component (`Router`) while rendering a different component (`LoginForm`).",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": "Language metadata exists in DOM attributes, but no visible language label is rendered to users."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "`agent-browser wait --url` returned transient os error 35 (resource temporarily unavailable) during login redirect wait.",
+      "resolved": true,
+      "resolution": "Validated redirect with `agent-browser get url` and continued flow.",
+      "affectedAssertions": ["VAL-INTERACT-012", "VAL-INTERACT-013", "VAL-INTERACT-014"]
+    },
+    {
+      "description": "`agent-browser network requests` returned no captured requests in this session.",
+      "resolved": true,
+      "resolution": "Captured route availability with curl status checks for tested page.",
+      "affectedAssertions": ["VAL-INTERACT-012", "VAL-INTERACT-013", "VAL-INTERACT-014"]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 3 assertions: 1 passed (VAL-INTERACT-013), 2 failed (VAL-INTERACT-012 copy button missing, VAL-INTERACT-014 language label missing)."
+}

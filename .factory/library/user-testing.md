@@ -30,3 +30,15 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 - Port 3000 is occupied (another project). Always use port 3100.
 - Node.js requires PATH="/opt/homebrew/bin:$PATH" prefix in all commands
 - Responsive components can render both desktop and mobile markup in jsdom (hidden via CSS only), so tests should scope queries (`within(...)`) or use specific containers to avoid duplicate-element false failures.
+
+## Flow Validator Guidance: web-ui
+- Use only your assigned account email and data namespace in notes/screenshots.
+- Never call `localStorage.clear()` during shared runs; only remove keys in your own browser session if needed.
+- Keep test artifacts scoped to your namespace (e.g., completion state notes prefixed with namespace).
+- Do not modify app source code while validating flows.
+- Required scope: verify only assigned assertions and capture concrete evidence (URL transitions, visible UI text/states, console status when relevant).
+
+## Flow Validator Guidance: cli-build
+- Run only read/validation commands required for assigned assertions (`next build`, `tsc`, `vitest`, `eslint`).
+- Do not install new packages or modify project files during validation.
+- Report exact command, exit code, and key output lines for each assertion.

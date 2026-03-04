@@ -1,0 +1,191 @@
+{
+  "groupId": "g10-interact-expand",
+  "testedAt": "2026-03-04T02:24:39Z",
+  "credentials": {
+    "account": "validator+g10@factory.ai",
+    "namespace": "utv-platform-g10"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-INTERACT-007",
+      "title": "ExpandableExample collapsed by default",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Log in with validator+g10@factory.ai and open /tracks/getting-started/what-is-factory",
+          "expected": "Lesson loads with ExpandableExample triggers collapsed",
+          "observed": "Lesson loaded at /tracks/getting-started/what-is-factory"
+        },
+        {
+          "action": "Inspect ExpandableExample trigger state on initial render",
+          "expected": "Triggers show collapsed state and content is hidden",
+          "observed": "Both example triggers had aria-expanded=\"false\" and content regions were hidden"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-007-collapsed-full.png"
+        ],
+        "consoleErrors": "none (after console/errors clear and fresh load of lesson page)",
+        "network": "agent-browser captured GET document request for /tracks/getting-started/what-is-factory; curl GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-008",
+      "title": "ExpandableExample expands on click",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click trigger 'Example: What a Droid session looks like'",
+          "expected": "Content reveals and indicator updates",
+          "observed": "Trigger changed to aria-expanded=\"true\""
+        },
+        {
+          "action": "Inspect indicator/content classes after click",
+          "expected": "Chevron rotates and panel transitions to expanded",
+          "observed": "Chevron class included rotate-180 and region class changed to max-h-[2000px] opacity-100 with visible content text"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-008-expanded-full.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls involved; page/document asset GETs only"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-009",
+      "title": "ExpandableExample collapses on second click",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click the already-expanded 'Example: What a Droid session looks like' trigger again",
+          "expected": "Content hides and indicator reverts",
+          "observed": "Trigger changed to aria-expanded=\"false\""
+        },
+        {
+          "action": "Inspect classes after second click",
+          "expected": "Chevron returns to default and panel hidden",
+          "observed": "Chevron class changed to rotate-0 and region class changed to max-h-0 opacity-0"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-009-collapsed-again-full.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls involved; local page requests only"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-010",
+      "title": "ExpandableExample realistic content",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Expand all available ExpandableExamples on /tracks/getting-started/what-is-factory and review content",
+          "expected": "3+ ExpandableExamples can be expanded and contain realistic Droid sessions/workflow demos",
+          "observed": "Only 2 ExpandableExamples were available to expand; both contained realistic Droid session/refactor examples and no placeholder text"
+        },
+        {
+          "action": "Audit all 15 lesson URLs for ExpandableExample presence",
+          "expected": "Sufficient ExpandableExamples exist to validate realism across 3+ examples",
+          "observed": "ExpandableExamples found only in one lesson (2 total), preventing 3+ example validation"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-010-expanded-examples.png"
+        ],
+        "consoleErrors": "none",
+        "network": "curl confirmed lesson endpoints responded 200; no API requests required for this flow"
+      },
+      "issues": "Assertion evidence requirement (expand 3+ examples) could not be met because only 2 ExpandableExamples exist across lesson content."
+    },
+    {
+      "id": "VAL-INTERACT-011",
+      "title": "Multiple interactive elements per lesson",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Audit each of 15 lesson pages and count engaging components (Quiz, ExpandableExample, CalloutBox)",
+          "expected": "Each lesson has at least one Quiz or ExpandableExample plus one additional engaging component (>=2 total)",
+          "observed": "getting-started/what-is-factory had quiz=1, expandable=2, callout=4; all other 14 lessons had quiz=0, expandable=0, callout=0"
+        },
+        {
+          "action": "Spot-check UI on a non-first lesson",
+          "expected": "Interactive components present",
+          "observed": "Your First Session page rendered content without Quiz/ExpandableExample/CalloutBox components"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-007-collapsed-full.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-011-lesson-without-interactives.png"
+        ],
+        "consoleErrors": "none",
+        "network": "curl GET checks for all 15 lesson routes returned 200"
+      },
+      "issues": "14/15 lessons do not meet the minimum engaging-component contract requirement."
+    },
+    {
+      "id": "VAL-INTERACT-015",
+      "title": "Multiple ExpandableExamples independent",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Expand 'Example: What a Droid session looks like'",
+          "expected": "Only selected example changes state",
+          "observed": "First example became expanded while second remained collapsed"
+        },
+        {
+          "action": "Expand 'Example: How Droid handles a multi-file refactor'",
+          "expected": "Second expands without collapsing first",
+          "observed": "Both examples remained expanded concurrently, confirming independent state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g10-val-interact-015-independent-state.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls required; local document/assets loaded successfully"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Assigned credentials included a password, but login UI only exposes an email field in this build.",
+      "resolved": true,
+      "resolution": "Authenticated using the assigned account email (validator+g10@factory.ai) via the available email login control.",
+      "affectedAssertions": [
+        "VAL-INTERACT-007",
+        "VAL-INTERACT-008",
+        "VAL-INTERACT-009",
+        "VAL-INTERACT-010",
+        "VAL-INTERACT-011",
+        "VAL-INTERACT-015"
+      ]
+    },
+    {
+      "description": "agent-browser network request view does not include HTTP status codes.",
+      "resolved": true,
+      "resolution": "Used curl status checks for lesson URLs to capture HTTP 200 evidence.",
+      "affectedAssertions": [
+        "VAL-INTERACT-010",
+        "VAL-INTERACT-011"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 6 assertions: 4 passed (007, 008, 009, 015) and 2 failed (010, 011). Failures are due to insufficient ExpandableExample coverage (only 2 total examples) and missing interactive components in 14 of 15 lessons."
+}

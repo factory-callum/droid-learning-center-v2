@@ -1,0 +1,232 @@
+{
+  "groupId": "g14-design-style",
+  "testedAt": "2026-03-04T02:38:32Z",
+  "credentials": {
+    "account": "validator+g14@factory.ai",
+    "namespace": "utv-platform-g14"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-DESIGN-001",
+      "title": "Dark theme background",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open / and inspect computed background colors",
+          "expected": "Dark near-black page background",
+          "observed": "body/html backgrounds were rgb(2, 2, 2)"
+        },
+        {
+          "action": "Open /tracks and inspect computed background colors",
+          "expected": "Dark near-black page background",
+          "observed": "body/html backgrounds were rgb(2, 2, 2)"
+        },
+        {
+          "action": "Open /tracks/getting-started/what-is-factory and inspect computed background colors",
+          "expected": "Dark near-black page background",
+          "observed": "body/html backgrounds were rgb(2, 2, 2)"
+        },
+        {
+          "action": "Open /tracks/getting-started/your-first-session and inspect computed background colors",
+          "expected": "Dark near-black page background",
+          "observed": "body/html backgrounds were rgb(2, 2, 2)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-001-home-bg-final.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-001-tracks-bg-final.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-001-lesson1-bg-final.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-001-lesson2-bg-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET / -> 200, GET /tracks -> 200, GET /tracks/getting-started/what-is-factory -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-002",
+      "title": "Orange accent color",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect hero CTA button styles on /",
+          "expected": "CTA uses Factory orange accent",
+          "observed": "Start Learning CTA background was rgb(239, 111, 46)"
+        },
+        {
+          "action": "Inspect active nav link on /tracks",
+          "expected": "Active nav uses Factory orange accent",
+          "observed": "Tracks nav color was rgb(239, 111, 46)"
+        },
+        {
+          "action": "Inspect track progress fill on /tracks",
+          "expected": "Progress bars use Factory orange accent",
+          "observed": "Progress fill background was rgb(239, 111, 46)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-002-home-cta-final.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-002-tracks-accent-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET / -> 200, GET /tracks -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-003",
+      "title": "Geist sans font for body text",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect computed font-family on lesson paragraph text",
+          "expected": "Body text uses Geist sans",
+          "observed": "Computed font-family was Geist, \"Geist Fallback\", sans-serif"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-003-body-font-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-004",
+      "title": "Geist Mono for code/navigation",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Inspect computed fonts for header nav labels, sidebar lesson nav, code block, and inline code",
+          "expected": "Geist Mono applied to code blocks, inline code, and navigation labels",
+          "observed": "Code and header nav resolved to ui-monospace stack; sidebar nav labels resolved to Geist sans. Computed styles did not show Geist Mono applied across required elements."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-004-mono-fonts-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200 (no API/XHR calls required)"
+      },
+      "issues": "FAIL: Geist Mono is not consistently applied to required navigation labels and code-related elements per computed style checks."
+    },
+    {
+      "id": "VAL-DESIGN-008",
+      "title": "Warm neutral grays",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect computed colors for track card border and text on /tracks",
+          "expected": "Warm neutral palette (not blue-gray dominant)",
+          "observed": "Border rgb(61,58,57), description rgb(164,157,154), heading rgb(238,238,238); all sampled neutrals were non-blue-dominant and warm-leaning"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-008-warm-neutrals-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-009",
+      "title": "Card surface depth",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Compare page background and track card background on /tracks",
+          "expected": "Card surface uses darker secondary layer to create depth",
+          "observed": "Page background was rgb(2,2,2), card background was rgb(16,16,16), delta +14 on all channels"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-009-card-depth-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-010",
+      "title": "Text contrast readability",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Calculate contrast ratios between text and dark background on lesson page",
+          "expected": "Primary text contrast >= 4.5:1",
+          "observed": "Primary contrast 17.88:1 and sampled secondary contrast 5.57:1 (both pass WCAG AA threshold)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-010-contrast-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-011",
+      "title": "No FOUC",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Load /, reload /, and load /tracks while observing render output",
+          "expected": "No flash of white/unstyled content during page load",
+          "observed": "Repeated loads/reload rendered directly in dark theme; no white flash observed during validation run"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-011-home-initial-final.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-011-home-reload-final.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g14-design-style/val-design-011-tracks-load-final.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET / -> 200, GET /tracks -> 200 (no API/XHR calls required)"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Assigned credentials included a password, but the login UI provided only an email field (no password input).",
+      "resolved": true,
+      "resolution": "Used the assigned account email via the available login flow and validated authenticated state in localStorage.",
+      "affectedAssertions": [
+        "VAL-DESIGN-001",
+        "VAL-DESIGN-002",
+        "VAL-DESIGN-003",
+        "VAL-DESIGN-004",
+        "VAL-DESIGN-008",
+        "VAL-DESIGN-009",
+        "VAL-DESIGN-010",
+        "VAL-DESIGN-011"
+      ]
+    },
+    {
+      "description": "First browser open command returned an EOF parse error once.",
+      "resolved": true,
+      "resolution": "Retried `agent-browser open` in the same session; subsequent commands worked normally.",
+      "affectedAssertions": [
+        "VAL-DESIGN-001"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 8 assigned design assertions: 7 passed (VAL-DESIGN-001/002/003/008/009/010/011) and 1 failed (VAL-DESIGN-004, Geist Mono not consistently applied to required navigation/code elements)."
+}

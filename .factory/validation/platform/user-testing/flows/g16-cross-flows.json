@@ -1,0 +1,172 @@
+{
+  "groupId": "g16-cross-flows",
+  "testedAt": "2026-03-04T02:39:00Z",
+  "credentials": {
+    "account": "validator+g16@factory.ai",
+    "namespace": "utv-platform-g16"
+  },
+  "toolsUsed": ["agent-browser", "curl"],
+  "assertions": [
+    {
+      "id": "VAL-CROSS-001",
+      "title": "First visit flow",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open / as a reset user session and verify hero",
+          "expected": "Landing hero is visible",
+          "observed": "Landing page loaded with hero content and track cards"
+        },
+        {
+          "action": "Click Track 1 card from landing",
+          "expected": "Navigates into lesson flow",
+          "observed": "Navigated to /tracks/getting-started/what-is-factory"
+        },
+        {
+          "action": "Answer quiz and submit",
+          "expected": "Quiz interaction works",
+          "observed": "Quiz accepted selection and moved to answered state"
+        },
+        {
+          "action": "Mark lesson complete",
+          "expected": "Sidebar shows completed indicator",
+          "observed": "Sidebar item changed to Completed for the lesson"
+        },
+        {
+          "action": "Go to /tracks",
+          "expected": "Track progress reflects completion",
+          "observed": "Track 1 displayed 33% progress"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "g16-val-cross-001-01-landing-hero.png",
+          "g16-val-cross-001-02-lesson-opened.png",
+          "g16-val-cross-001-03-quiz-interacted.png",
+          "g16-val-cross-001-04-sidebar-checkmark.png",
+          "g16-val-cross-001-05-tracks-progress.png"
+        ],
+        "consoleErrors": "none",
+        "network": "curl route checks: / -> 200, /tracks/getting-started/what-is-factory -> 200, /tracks -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-009",
+      "title": "Deep link to lesson",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open deep link /tracks/getting-started/your-first-session directly",
+          "expected": "Correct lesson opens from direct URL",
+          "observed": "Page title and URL matched Your First Session lesson"
+        },
+        {
+          "action": "Verify lesson context UI",
+          "expected": "Content, sidebar, breadcrumbs, and prev/next are contextually correct",
+          "observed": "Sidebar shows Getting Started lessons, breadcrumb links rendered, and both Prev/Next controls present"
+        },
+        {
+          "action": "Use Prev then Next",
+          "expected": "Navigation is contextually correct",
+          "observed": "Prev moved to what-is-factory and Next returned to your-first-session"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "g16-val-cross-009-01-deep-link-lesson.png"
+        ],
+        "consoleErrors": "Hydration mismatch warning observed in browser errors when rendering lesson progress counts",
+        "network": "Browser request log captured GET document for /tracks/getting-started/your-first-session and RSC fetches for prev/next transitions; curl status checks for /tracks/getting-started/your-first-session and /tracks/getting-started/what-is-factory returned 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-010",
+      "title": "Mobile full journey",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Set viewport to 375px and open /",
+          "expected": "Mobile landing functional with no horizontal scroll",
+          "observed": "Landing rendered correctly; scrollWidth matched viewport (no horizontal scroll)"
+        },
+        {
+          "action": "Navigate landing -> /tracks -> lesson",
+          "expected": "Mobile navigation and lesson load correctly",
+          "observed": "Tracks and lesson loaded correctly at 375px"
+        },
+        {
+          "action": "Open hamburger lesson sidebar",
+          "expected": "Sidebar opens and is usable",
+          "observed": "Open lesson sidebar button worked and mobile sidebar opened"
+        },
+        {
+          "action": "Mark lesson complete on mobile",
+          "expected": "Completion action works",
+          "observed": "Mark as Complete worked on your-first-session"
+        },
+        {
+          "action": "Navigate to /profile",
+          "expected": "Profile page is functional",
+          "observed": "/profile rendered a 404 Page Not Found"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "g16-val-cross-010-01-mobile-landing.png",
+          "g16-val-cross-010-02-mobile-tracks.png",
+          "g16-val-cross-010-03-mobile-lesson.png",
+          "g16-val-cross-010-04-mobile-hamburger-sidebar.png",
+          "g16-val-cross-010-05-mobile-mark-complete.png",
+          "g16-val-cross-010-06-mobile-profile.png"
+        ],
+        "consoleErrors": "Hydration mismatch warnings observed (landing and lesson progress count mismatches)",
+        "network": "curl route checks: / -> 200, /tracks -> 200, /tracks/getting-started/your-first-session -> 200, /profile -> 404"
+      },
+      "issues": "Mobile journey fails at profile step because /profile returns 404 instead of functional profile page."
+    },
+    {
+      "id": "VAL-CROSS-011",
+      "title": "Clear localStorage resets all state",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Create pre-reset state (complete Track 1 lessons and log in with assigned account)",
+          "expected": "Auth and progress state exist before clear",
+          "observed": "localStorage had dlc-auth and dlc-progress with full Track 1 completion"
+        },
+        {
+          "action": "Execute localStorage.clear() and refresh",
+          "expected": "Session resets",
+          "observed": "dlc-auth and dlc-progress removed; header switched to Login"
+        },
+        {
+          "action": "Verify post-reset state",
+          "expected": "Unauthenticated + 0% progress + badges locked",
+          "observed": "Unauthenticated and all tracks showed 0%, but /profile route returned 404 so badge-lock state could not be confirmed on profile surface"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "g16-val-cross-011-01-before-clear-profile.png",
+          "g16-val-cross-011-02-after-clear-profile-404.png",
+          "g16-val-cross-011-03-after-clear-tracks-zero.png"
+        ],
+        "consoleErrors": "Hydration mismatch warning observed while transitioning from pre-clear state",
+        "network": "curl route checks: /tracks -> 200, /profile -> 404; localStorage before clear contained dlc-auth + dlc-progress, after clear both null"
+      },
+      "issues": "Cannot fully validate 'all badges locked' because /profile is 404 after refresh; only unauthenticated and 0% progress portions could be confirmed."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "URL updates after Prev/Next clicks required explicit wait to observe final route change in evidence commands.",
+      "resolved": true,
+      "resolution": "Used agent-browser wait --url before recording URL/title evidence.",
+      "affectedAssertions": ["VAL-CROSS-009"]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 4 assertions: 2 passed (VAL-CROSS-001, VAL-CROSS-009) and 2 failed (VAL-CROSS-010, VAL-CROSS-011) due to /profile returning 404 and preventing full profile/badge verification."
+}

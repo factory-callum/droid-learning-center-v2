@@ -1,0 +1,178 @@
+{
+  "groupId": "g09-interact-quiz",
+  "testedAt": "2026-03-04T02:23:55.692663+00:00",
+  "credentials": {
+    "account": "validator+g09@factory.ai",
+    "namespace": "utv-platform-g09"
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": [
+    {
+      "id": "VAL-INTERACT-001",
+      "title": "Quiz renders with question and choices",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory after login",
+          "expected": "Quiz question, 3+ answer options, and Check Answer button are visible",
+          "observed": "Quiz rendered with question text, 4 radio options (A-D), and a Check Answer button"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-001-quiz-render.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-002",
+      "title": "Quiz single selection",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Select option A",
+          "expected": "Option A becomes selected",
+          "observed": "agent-browser is checked @e31 returned true"
+        },
+        {
+          "action": "Select option B",
+          "expected": "Option B selected and option A deselected (single-select)",
+          "observed": "agent-browser is checked @e31 returned false and is checked @e32 returned true"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-002-single-selection.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-003",
+      "title": "Quiz correct answer feedback",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Select correct option B and click Check Answer",
+          "expected": "Success feedback with checkmark/green success styling appears",
+          "observed": "Feedback displayed '✓ Correct!' with explanation; Check Answer disabled and Reset visible"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-003-correct-feedback.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-004",
+      "title": "Quiz incorrect answer feedback",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Select incorrect option A and click Check Answer",
+          "expected": "Error feedback with X/red error styling appears",
+          "observed": "Feedback displayed '✗ Incorrect. Try again!' with Reset button available"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-004-incorrect-feedback.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-005",
+      "title": "Quiz check without selection",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Reload page to initial quiz state and click Check Answer with no option selected",
+          "expected": "Prompt asks user to select an answer",
+          "observed": "Prompt text 'Please select an answer' displayed"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-005-no-selection-prompt.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-006",
+      "title": "Quiz reset functionality",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "After checked state, click Reset",
+          "expected": "Selection and feedback clear to initial state",
+          "observed": "All options became unchecked (is checked false), feedback text removed, and Reset button disappeared"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-006-reset.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-INTERACT-016",
+      "title": "Quiz repeated wrong attempts",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Select wrong option A and click Check Answer three consecutive times",
+          "expected": "No stacked duplicate messages and no frozen state",
+          "observed": "After third submission, quiz remained interactive and showed a single '✗ Incorrect. Try again!' message"
+        },
+        {
+          "action": "Switch to correct option B and click Check Answer",
+          "expected": "Correct state still works after repeated wrong attempts",
+          "observed": "Displayed '✓ Correct!' feedback and explanation; Check Answer disabled as expected"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-016-three-wrong-attempts.png",
+          ".factory/validation/platform/user-testing/artifacts/g09-interact-quiz/VAL-INTERACT-016-correct-after-wrongs.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No requests captured by agent-browser network tracker during quiz interaction"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser scrollintoview with @ref failed (parsed as CSS selector token)",
+      "resolved": true,
+      "resolution": "Captured full-page screenshot instead of ref-based scroll",
+      "affectedAssertions": ["VAL-INTERACT-001"]
+    },
+    {
+      "description": "One agent-browser wait --text call returned OS error 35 during incorrect-feedback check",
+      "resolved": true,
+      "resolution": "Re-captured state via screenshot + accessibility snapshot, confirming incorrect feedback text",
+      "affectedAssertions": ["VAL-INTERACT-004"]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 7 assertions: 7 passed, 0 failed, 0 blocked."
+}

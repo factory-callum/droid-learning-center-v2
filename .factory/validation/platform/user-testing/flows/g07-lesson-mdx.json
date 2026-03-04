@@ -1,0 +1,152 @@
+{
+  "groupId": "g07-lesson-mdx",
+  "testedAt": "2026-03-04T02:09:41Z",
+  "credentials": {
+    "account": "validator+g07@factory.ai",
+    "namespace": "utv-platform-g07"
+  },
+  "toolsUsed": ["agent-browser", "curl"],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-001",
+      "title": "MDX renders as HTML",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory after login with validator+g07@factory.ai",
+          "expected": "Lesson content renders as semantic HTML; no raw markdown syntax visible",
+          "observed": "Semantic elements rendered (h2: 5, p: 22, ul: 6, links: 23) and raw markdown markers were not visible"
+        },
+        {
+          "action": "Inspect rendered content DOM",
+          "expected": "Headings/paragraphs/lists/links are HTML elements",
+          "observed": "DOM inspection confirmed semantic HTML structure in lesson content"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g07/val-lesson-001-mdx-html.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory (document) observed in agent-browser; curl status 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-002",
+      "title": "Code blocks have syntax highlighting",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Locate first code block on /tracks/getting-started/what-is-factory",
+          "expected": "Code block renders with multi-color token highlighting",
+          "observed": "Code block had styled token spans with multiple distinct colors"
+        },
+        {
+          "action": "Inspect computed token styles",
+          "expected": "Multiple unique token colors present",
+          "observed": "5 unique token colors detected (e.g., rgb(255, 166, 87), rgb(121, 192, 255), rgb(255, 123, 114))"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g07/val-lesson-002-syntax-highlighting.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Lesson document request observed via agent-browser network log; curl status 200 for lesson URL"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-003",
+      "title": "Heading anchor slugs",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Inspect h2-h6 headings in lesson article",
+          "expected": "All h2-h6 headings have slug id attributes",
+          "observed": "Most headings had ids (e.g., #what-is-factory, #installing-factory), but one heading 'What is the primary purpose of the AGENTS.md file?' had an empty id"
+        },
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory#installing-factory",
+          "expected": "Hash navigation scrolls to target heading",
+          "observed": "location.hash was #installing-factory and target heading scrolled to top (targetTop: 0)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g07/val-lesson-003-heading-slug-hash.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks/getting-started/what-is-factory (document) observed; hash route loaded successfully"
+      },
+      "issues": "Not all h2-h6 headings in rendered lesson content have id attributes; one heading was missing an id, so assertion requirement is not fully met."
+    },
+    {
+      "id": "VAL-LESSON-004",
+      "title": "GFM tables render",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Locate table in /tracks/getting-started/what-is-factory",
+          "expected": "Pipe-syntax table renders as HTML table with headers and body rows",
+          "observed": "HTML table rendered with headers [Requirement, Minimum, Recommended] and 4 body rows"
+        },
+        {
+          "action": "Capture table rendering",
+          "expected": "Visible rendered table structure",
+          "observed": "Rendered table captured in screenshot"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g07/val-lesson-004-gfm-table.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Lesson document request observed via agent-browser; curl status 200 for lesson URL"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LESSON-016",
+      "title": "Total 15 lessons across 5 tracks",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /tracks",
+          "expected": "Track listing shows exactly 5 tracks with lesson counts",
+          "observed": "5 tracks displayed"
+        },
+        {
+          "action": "Aggregate displayed lesson counts",
+          "expected": "Total equals 15 lessons",
+          "observed": "Lesson counts were [3, 3, 3, 4, 2], totaling 15"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/g07/val-lesson-016-total-15-lessons.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /tracks (document) observed in agent-browser network log; curl status 200"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Assigned credentials included a password, but the login UI in this build exposes only an email field plus SSO button.",
+      "resolved": true,
+      "resolution": "Authenticated using the assigned account email field only (validator+g07@factory.ai).",
+      "affectedAssertions": [
+        "VAL-LESSON-001",
+        "VAL-LESSON-002",
+        "VAL-LESSON-003",
+        "VAL-LESSON-004",
+        "VAL-LESSON-016"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions: 4 passed and 1 failed (VAL-LESSON-003 due to a missing heading id on one rendered h2-h6 heading)."
+}

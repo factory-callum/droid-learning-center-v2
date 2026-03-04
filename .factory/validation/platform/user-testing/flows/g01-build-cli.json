@@ -1,0 +1,102 @@
+{
+  "groupId": "g01-build-cli",
+  "testedAt": "2026-03-04T02:12:17Z",
+  "credentials": {
+    "account": "validator+g01@factory.ai",
+    "namespace": "utv-platform-g01"
+  },
+  "toolsUsed": [
+    "shell"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-BUILD-001",
+      "title": "next build succeeds",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Run `export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx next build`",
+          "expected": "Build completes successfully with exit code 0 and no TypeScript/module resolution failures",
+          "observed": "Build completed successfully; output included '✓ Compiled successfully', static page generation completed, and no TypeScript/module resolution errors"
+        }
+      ],
+      "evidence": {
+        "command": "npx next build",
+        "exitCode": 0,
+        "keyOutput": [
+          "▲ Next.js 16.1.6 (Turbopack)",
+          "✓ Compiled successfully in 1035.9ms",
+          "✓ Generating static pages using 13 workers (20/20) in 223.9ms",
+          "Route (app) ... /, /login, /tracks, /tracks/[track]/[lesson]"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-BUILD-002",
+      "title": "TypeScript compilation is clean",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Run `export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx tsc --noEmit`",
+          "expected": "TypeScript check reports zero errors",
+          "observed": "Command exited with code 0 and produced no diagnostics"
+        }
+      ],
+      "evidence": {
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "keyOutput": [
+          "No output; zero TypeScript errors"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-BUILD-003",
+      "title": "Vitest test suite passes",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Run `export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx vitest run`",
+          "expected": "Vitest run completes with all tests passing",
+          "observed": "Vitest completed successfully with all test files and tests passing"
+        }
+      ],
+      "evidence": {
+        "command": "npx vitest run",
+        "exitCode": 0,
+        "keyOutput": [
+          "RUN v4.0.18 /Users/callummiles/Documents/code/droid-learning-center-v2",
+          "Test Files 19 passed (19)",
+          "Tests 316 passed (316)",
+          "Duration 1.41s"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-BUILD-004",
+      "title": "Lint passes with no errors",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Run `export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx eslint .`",
+          "expected": "ESLint reports zero errors",
+          "observed": "Command exited with code 0 and produced no lint errors"
+        }
+      ],
+      "evidence": {
+        "command": "npx eslint .",
+        "exitCode": 0,
+        "keyOutput": [
+          "No output; zero lint errors"
+        ]
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 4 assertions (VAL-BUILD-001..004): 4 passed, 0 failed, 0 blocked."
+}

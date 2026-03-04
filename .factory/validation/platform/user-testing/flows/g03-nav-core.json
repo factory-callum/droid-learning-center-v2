@@ -1,0 +1,224 @@
+{
+  "groupId": "g03-nav-core",
+  "testedAt": "2026-03-04T02:17:44Z",
+  "credentials": {
+    "account": "validator+g03@factory.ai",
+    "namespace": "utv-platform-g03"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-NAV-001",
+      "title": "Header with logo linking home",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks and /profile and verify header branding link is present",
+          "expected": "Header logo/wordmark appears on each page",
+          "observed": "\"Droid Learning Center home\" link present in header snapshots on tracks, profile, and lesson pages"
+        },
+        {
+          "action": "Click header logo from /tracks",
+          "expected": "Navigate to /",
+          "observed": "URL changed to http://localhost:3100/"
+        },
+        {
+          "action": "Click header logo from /profile and lesson page",
+          "expected": "Navigate to /",
+          "observed": "Semantic click on logo navigated to http://localhost:3100/ from both contexts"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "evidence/g03-nav-core/utv-platform-g03-nav001-logo-home.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav001-logo-from-profile-to-home.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav001-lesson-header.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls required; client-side navigation only"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-002",
+      "title": "Header navigation links with active states",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Log in and inspect header links",
+          "expected": "Header includes Home, Tracks, and Profile links",
+          "observed": "Authenticated header showed Home, Tracks, Profile, plus Logout"
+        },
+        {
+          "action": "Navigate to /tracks and /profile via header",
+          "expected": "Correct route changes and active link update",
+          "observed": "Header navigation routed to /tracks and /profile as expected"
+        },
+        {
+          "action": "Compare computed styles for active vs inactive links",
+          "expected": "Current page link styled distinctly",
+          "observed": "Active link color/background was orange accent (rgb(239,111,46) with tinted background); inactive links were neutral gray"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "evidence/g03-nav-core/utv-platform-g03-nav002-tracks-active-auth.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav002-profile-active.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls required; client-side navigation only"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-003",
+      "title": "Header reflects auth state",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Check header while unauthenticated",
+          "expected": "Login action visible",
+          "observed": "Header showed Login link/button"
+        },
+        {
+          "action": "Authenticate via /login using assigned account",
+          "expected": "Header changes to authenticated identity",
+          "observed": "Header switched to Profile + Logout and removed Login"
+        },
+        {
+          "action": "Look for user identifier (name/avatar) in header",
+          "expected": "Visible user identifier in authenticated state",
+          "observed": "No visible user name or avatar in header; only generic Profile link"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "evidence/g03-nav-core/utv-platform-g03-nav003-unauth-home.png",
+          "evidence/g03-nav-core/utv-platform-g03-login-form-filled.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav003-auth-home.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No auth API requests observed; login state stored client-side localStorage"
+      },
+      "issues": "Authenticated header does not display a user identifier (name/avatar) as required by assertion criteria."
+    },
+    {
+      "id": "VAL-NAV-004",
+      "title": "Sidebar on lesson pages with track/lesson list",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open lesson route /tracks/getting-started/what-is-factory",
+          "expected": "Lesson layout includes sidebar",
+          "observed": "Sidebar rendered on lesson page with track sections"
+        },
+        {
+          "action": "Verify current track and lesson listings",
+          "expected": "Current track name and all lessons listed",
+          "observed": "Sidebar showed Getting Started and lesson links; DOM evaluation showed 15 lesson links across all tracks"
+        },
+        {
+          "action": "Compare current vs non-current lesson styles",
+          "expected": "Current lesson highlighted distinctly",
+          "observed": "Current lesson had orange accent styling; other lessons were neutral"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "evidence/g03-nav-core/utv-platform-g03-nav004-lesson-sidebar.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls required"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-005",
+      "title": "Sidebar links navigate correctly",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click sidebar link for Lesson 2",
+          "expected": "Navigate to /tracks/getting-started/your-first-session",
+          "observed": "URL changed to http://localhost:3100/tracks/getting-started/your-first-session"
+        },
+        {
+          "action": "Click sidebar link for Lesson 3",
+          "expected": "Navigate to /tracks/getting-started/how-to-talk-to-a-droid",
+          "observed": "URL changed to http://localhost:3100/tracks/getting-started/how-to-talk-to-a-droid"
+        },
+        {
+          "action": "Click sidebar link back to Lesson 1",
+          "expected": "Navigate to /tracks/getting-started/what-is-factory",
+          "observed": "URL changed to http://localhost:3100/tracks/getting-started/what-is-factory"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "evidence/g03-nav-core/utv-platform-g03-nav005-lesson2.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav005-lesson3.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav005-lesson1-return.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls required; client-side route transitions only"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-006",
+      "title": "Sidebar progress indicators",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect sidebar before completion",
+          "expected": "Incomplete lessons show numeric indicators and track progress count visible",
+          "observed": "Sidebar showed Getting Started 0/3 and numbered lesson entries"
+        },
+        {
+          "action": "Click Mark as Complete on lesson",
+          "expected": "Completed indicator appears and progress count increments",
+          "observed": "Lesson changed to completed state and track header updated to Getting Started 1/3"
+        },
+        {
+          "action": "Verify mixed completed/incomplete states",
+          "expected": "Completed lesson shows checkmark/state; others remain incomplete indicators",
+          "observed": "Current lesson displayed completed label/check state while remaining lessons stayed numbered/incomplete"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "evidence/g03-nav-core/utv-platform-g03-nav006-before-complete.png",
+          "evidence/g03-nav-core/utv-platform-g03-nav006-after-complete.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No API calls required; progress persisted in localStorage during test"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser element refs required quoted syntax in this environment (e.g., click \"@e3\"); unquoted usage intermittently failed.",
+      "resolved": true,
+      "resolution": "Used quoted refs and semantic find commands for reliable interactions.",
+      "affectedAssertions": [
+        "VAL-NAV-001",
+        "VAL-NAV-002",
+        "VAL-NAV-005"
+      ]
+    },
+    {
+      "description": "One logo click attempt on lesson page with ref-based interaction did not navigate despite href=\"/\".",
+      "resolved": true,
+      "resolution": "Retried with semantic locator (find role link click --name \"Droid Learning Center home\") and navigation to / succeeded.",
+      "affectedAssertions": [
+        "VAL-NAV-001"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 6 assertions: 5 passed, 1 failed (VAL-NAV-003: authenticated header does not display a user identifier/name/avatar)."
+}

@@ -1,0 +1,273 @@
+{
+  "groupId": "g04-nav-mobile-404",
+  "testedAt": "2026-03-04T02:17:28Z",
+  "credentials": {
+    "account": "validator+g04@factory.ai",
+    "namespace": "utv-platform-g04"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-NAV-007",
+      "title": "Mobile sidebar collapse",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks/getting-started/what-is-factory at 375x812",
+          "expected": "Sidebar hidden by default and hamburger/sidebar trigger visible",
+          "observed": "Lesson page loaded with sidebar hidden and visible 'Open lesson sidebar' trigger"
+        },
+        {
+          "action": "Tap 'Open lesson sidebar'",
+          "expected": "Sidebar opens as overlay with lesson navigation",
+          "observed": "Overlay opened with close button and full multi-track lesson navigation"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-007-mobile-closed.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-007-mobile-open.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console contained dev warnings and intermittent runtime errors elsewhere in session (including LoginForm setState warning and 404 resource errors).",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-008",
+      "title": "Mobile sidebar dismissal",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open mobile lesson sidebar",
+          "expected": "Overlay sidebar visible",
+          "observed": "Sidebar overlay opened with close button"
+        },
+        {
+          "action": "Close via close button",
+          "expected": "Sidebar dismisses",
+          "observed": "Sidebar dismissed; lesson content fully accessible"
+        },
+        {
+          "action": "Reopen then tap outside sidebar",
+          "expected": "Sidebar dismisses",
+          "observed": "Sidebar dismissed after outside tap"
+        },
+        {
+          "action": "Reopen then press Escape",
+          "expected": "Sidebar dismisses",
+          "observed": "Sidebar dismissed after Escape key"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-008-close-button.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-008-outside-tap.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-008-escape.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console stream included non-fatal warnings and intermittent runtime errors during broader session.",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-009",
+      "title": "Breadcrumbs on lesson pages",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect breadcrumbs on lesson 1, 2, and 3 pages in Getting Started track",
+          "expected": "Breadcrumb structure Home > Tracks > [Track] > [Lesson] appears on each lesson",
+          "observed": "All three lessons showed Home > Tracks > Getting Started > current lesson title"
+        },
+        {
+          "action": "Click parent breadcrumb segments",
+          "expected": "Parent segments are clickable and navigate correctly",
+          "observed": "Tracks breadcrumb navigated to /tracks and Home breadcrumb navigated to /"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-009-breadcrumb-lesson1.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-009-breadcrumb-lesson2.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-009-breadcrumb-lesson3.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console included dev warnings and intermittent errors not specific to breadcrumb rendering.",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200; GET /tracks/getting-started/your-first-session -> 200; GET /tracks/getting-started/how-to-talk-to-a-droid -> 200; breadcrumb nav to /tracks and / returned 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-010",
+      "title": "Prev/next lesson navigation",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open first lesson in track",
+          "expected": "No working Previous control",
+          "observed": "First lesson showed static 'Prev' text (non-link) and a working Next link"
+        },
+        {
+          "action": "Open middle lesson and use Prev/Next",
+          "expected": "Both controls work and navigate to adjacent lessons",
+          "observed": "Prev navigated to /tracks/getting-started/what-is-factory and Next navigated to /tracks/getting-started/how-to-talk-to-a-droid"
+        },
+        {
+          "action": "Open last lesson in track",
+          "expected": "No working Next control",
+          "observed": "Last lesson showed static 'Next' text (non-link) and working Prev link"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-010-first-lesson-nav.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-010-middle-lesson-nav.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-010-last-lesson-nav.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console included existing dev warnings and intermittent runtime errors during broader session.",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200; GET /tracks/getting-started/your-first-session -> 200; GET /tracks/getting-started/how-to-talk-to-a-droid -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-011",
+      "title": "Footer on all pages",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Verify footer on landing page",
+          "expected": "Consistent Factory footer visible",
+          "observed": "Footer visible on /"
+        },
+        {
+          "action": "Verify footer on tracks page",
+          "expected": "Consistent Factory footer visible",
+          "observed": "Footer visible on /tracks"
+        },
+        {
+          "action": "Verify footer on lesson page",
+          "expected": "Consistent Factory footer visible",
+          "observed": "Footer visible on /tracks/getting-started/what-is-factory"
+        },
+        {
+          "action": "Verify footer on profile page",
+          "expected": "Footer visible on profile page",
+          "observed": "/profile resolves to custom 404 page instead of a profile page (footer is present on the 404 page)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-011-footer-landing.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-011-footer-tracks.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-011-footer-lesson.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-011-footer-profile.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console included non-fatal warnings and intermittent runtime errors in session.",
+        "network": "GET / -> 200; GET /tracks -> 200; GET /tracks/getting-started/what-is-factory -> 200; GET /profile -> 404"
+      },
+      "issues": "Profile route does not render a profile page. /profile returns the custom 404 UI, so the 'landing/tracks/lesson/profile pages' requirement is not met as specified."
+    },
+    {
+      "id": "VAL-NAV-012",
+      "title": "Track listing page shows all 5 tracks in order",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks and inspect list",
+          "expected": "Exactly 5 tracks in canonical order with names, descriptions, lesson counts, and progress indicators",
+          "observed": "Tracks page showed Track 1→Track 5 in order, each with title, description, lesson count/duration, and 0% progress indicator"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-012-tracks-page.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console included unrelated dev warnings in session.",
+        "network": "GET /tracks -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-013",
+      "title": "404 page for non-existent routes",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /nonexistent and /tracks/99",
+          "expected": "Styled custom dark-theme 404 page with home link (not default Next.js 404)",
+          "observed": "Both routes rendered custom 404 UI with headings '404'/'Page Not Found', a 'Back to Home' link, and Droid Learning Center branding"
+        },
+        {
+          "action": "Inspect dark-theme styling",
+          "expected": "Dark theme styling present",
+          "observed": "Computed body background was rgb(2, 2, 2), consistent with dark theme"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-013-404-nonexistent.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-013-404-track99.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console included expected 404 resource errors while exercising invalid routes.",
+        "network": "GET /nonexistent -> 404; GET /tracks/99 -> 404"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-014",
+      "title": "Track and lesson ordering consistent across views",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Compare track order on landing and tracks pages",
+          "expected": "Tracks ordered 1 through 5 consistently",
+          "observed": "Landing and /tracks both listed Track 1, 2, 3, 4, 5 in canonical order"
+        },
+        {
+          "action": "Open lesson sidebar and inspect track + lesson ordering",
+          "expected": "Sidebar track order and lesson order match defined sequence",
+          "observed": "Sidebar showed tracks in the same 1→5 sequence, with lessons numbered sequentially within each track (e.g., Getting Started 1→2→3)"
+        },
+        {
+          "action": "Cross-check lesson progression controls",
+          "expected": "Lesson progression follows sequence",
+          "observed": "Prev/Next behavior in Track 1 matched 1→2→3 ordering"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-014-landing-order.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-014-sidebar-order.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/flows/g04-nav-010-middle-lesson-nav.png"
+        ],
+        "consoleErrors": "Session checks performed via agent-browser errors/console. errors API returned empty array; console included unrelated dev warnings/errors elsewhere in session.",
+        "network": "GET / -> 200; GET /tracks -> 200; GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser intermittently returned 'Resource temporarily unavailable (os error 35)' during one interaction.",
+      "resolved": true,
+      "resolution": "Retried the interaction in the same session and proceeded.",
+      "affectedAssertions": [
+        "VAL-NAV-009"
+      ]
+    },
+    {
+      "description": "The browser session intermittently landed on about:blank after failed interactions, requiring re-navigation to the target route.",
+      "resolved": true,
+      "resolution": "Re-opened the intended URL in the same session and continued evidence capture.",
+      "affectedAssertions": [
+        "VAL-NAV-009",
+        "VAL-NAV-010"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 8 NAV assertions (VAL-NAV-007 through VAL-NAV-014): 7 passed and 1 failed. Failure: VAL-NAV-011 because /profile returned a custom 404 page instead of a profile page, though footer rendering itself remained consistent on rendered pages."
+}

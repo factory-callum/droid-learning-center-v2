@@ -1,0 +1,163 @@
+{
+  "groupId": "g15-design-layout-title",
+  "testedAt": "2026-03-04T02:23:38Z",
+  "credentials": {
+    "account": "validator+g15@factory.ai",
+    "namespace": "utv-platform-g15"
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-DESIGN-005",
+      "title": "Desktop layout (1440px)",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Set viewport to 1440x900 and open /",
+          "expected": "Desktop layout renders with no horizontal overflow",
+          "observed": "Landing page rendered correctly; overflow check false (scrollWidth 1440, innerWidth 1440)"
+        },
+        {
+          "action": "Open /tracks at 1440px",
+          "expected": "Track cards and spacing render correctly with no horizontal overflow",
+          "observed": "Tracks page rendered correctly; overflow check false (scrollWidth 1440, innerWidth 1440)"
+        },
+        {
+          "action": "Open /tracks/getting-started/what-is-factory at 1440px",
+          "expected": "Lesson layout shows sidebar and no horizontal overflow",
+          "observed": "Lesson page rendered with visible sidebar (width 280px); overflow check false (scrollWidth 1440, innerWidth 1440)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts/g15-design-layout-title/val-design-005-desktop-landing-1440.png",
+          "artifacts/g15-design-layout-title/val-design-005-desktop-tracks-1440.png",
+          "artifacts/g15-design-layout-title/val-design-005-desktop-lesson-1440.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (no API requests required for this assertion)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-006",
+      "title": "Tablet layout (768px)",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Set viewport to 768x1024 and open /tracks",
+          "expected": "Cards reflow for tablet and no horizontal scroll",
+          "observed": "Tracks page reflowed into multiple rows (5 cards across 3 row tops); overflow check false (scrollWidth 768, innerWidth 768)"
+        },
+        {
+          "action": "Open /tracks/getting-started/what-is-factory at 768px",
+          "expected": "Lesson content remains readable and sidebar adjusts without overflow",
+          "observed": "Lesson page rendered clearly with sidebar present (280px) and overflow check false (scrollWidth 768, innerWidth 768)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts/g15-design-layout-title/val-design-006-tablet-tracks-768.png",
+          "artifacts/g15-design-layout-title/val-design-006-tablet-lesson-768.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (no API requests required for this assertion)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-007",
+      "title": "Mobile layout (375px)",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Set viewport to 375x812 and open /tracks",
+          "expected": "Single-column mobile track layout with no horizontal scroll",
+          "observed": "Tracks rendered as single-column (5 cards across 5 row tops); overflow check false (scrollWidth 375, innerWidth 375)"
+        },
+        {
+          "action": "Open /tracks/getting-started/what-is-factory at 375px",
+          "expected": "Mobile lesson layout with hamburger control for sidebar and no horizontal scroll",
+          "observed": "\"Open lesson sidebar\" control visible; after click, sidebar drawer content and close control appeared; overflow check false (scrollWidth 375, innerWidth 375)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts/g15-design-layout-title/val-design-007-mobile-tracks-375.png",
+          "artifacts/g15-design-layout-title/val-design-007-mobile-lesson-375.png",
+          "artifacts/g15-design-layout-title/val-design-007-mobile-lesson-sidebar-open-375.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (no API requests required for this assertion)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-012",
+      "title": "Page titles unique and descriptive",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Open / and inspect document.title",
+          "expected": "Title includes \"Droid Learning Center\" plus page-specific text",
+          "observed": "\"Droid Learning Center — Become a Droid Whisperer\""
+        },
+        {
+          "action": "Open /tracks and inspect document.title",
+          "expected": "Title includes \"Droid Learning Center\" plus page-specific text",
+          "observed": "\"Tracks — Droid Learning Center\""
+        },
+        {
+          "action": "Open /profile and inspect document.title",
+          "expected": "Title includes \"Droid Learning Center\" plus page-specific text",
+          "observed": "\"Droid Learning Center\" (missing page-specific descriptor)"
+        },
+        {
+          "action": "Open /tracks/getting-started/what-is-factory and inspect document.title",
+          "expected": "Title includes \"Droid Learning Center\" plus page-specific text",
+          "observed": "\"What is Factory & Droid? — Getting Started — Droid Learning Center\""
+        },
+        {
+          "action": "Open /tracks/getting-started/your-first-session and inspect document.title",
+          "expected": "Title includes \"Droid Learning Center\" plus page-specific text",
+          "observed": "\"Your First Session — Getting Started — Droid Learning Center\""
+        },
+        {
+          "action": "Open /this-page-does-not-exist and inspect document.title",
+          "expected": "Title includes \"Droid Learning Center\" plus page-specific text",
+          "observed": "\"Droid Learning Center\" (missing 404/page-specific descriptor; duplicates profile title)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts/g15-design-layout-title/val-design-012-title-home.png",
+          "artifacts/g15-design-layout-title/val-design-012-title-tracks.png",
+          "artifacts/g15-design-layout-title/val-design-012-title-profile.png",
+          "artifacts/g15-design-layout-title/val-design-012-title-lesson-1.png",
+          "artifacts/g15-design-layout-title/val-design-012-title-lesson-2.png",
+          "artifacts/g15-design-layout-title/val-design-012-title-404.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (no API requests required for this assertion)"
+      },
+      "issues": "FAIL: Not all tested pages have unique/descriptive titles. /profile and /this-page-does-not-exist both use generic \"Droid Learning Center\" without page-specific text."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Assigned credentials included a password, but login UI only presented an email field (password was not used).",
+      "resolved": true,
+      "resolution": "Authenticated using the assigned account email via the available login flow and continued testing.",
+      "affectedAssertions": [
+        "VAL-DESIGN-005",
+        "VAL-DESIGN-006",
+        "VAL-DESIGN-007",
+        "VAL-DESIGN-012"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 4 assertions: 3 passed (VAL-DESIGN-005/006/007), 1 failed (VAL-DESIGN-012 due to non-descriptive duplicate titles on /profile and 404 page)."
+}

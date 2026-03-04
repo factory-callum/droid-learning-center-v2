@@ -1,0 +1,175 @@
+{
+  "groupId": "g02-landing",
+  "testedAt": "2026-03-04T02:09:32Z",
+  "credentials": {
+    "account": "validator+g02@factory.ai",
+    "namespace": "utv-platform-g02"
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LAND-001",
+      "title": "Hero section visible on load",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open http://localhost:3100 and set viewport to 1440x900",
+          "expected": "Hero section appears above the fold",
+          "observed": "Hero rendered immediately at top of page"
+        },
+        {
+          "action": "Inspect hero text and CTA visibility",
+          "expected": "Headline, subheadline, and at least one CTA are visible",
+          "observed": "Visible headline 'Become a Droid Whisperer', supporting subheadline, and CTA 'Start Learning'"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-hero-1440.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (UI render assertion; no API call required)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LAND-002",
+      "title": "Hero messaging references Factory/Droid learning",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Read hero headline and subheadline text on landing page",
+          "expected": "Messaging references Factory/Droid learning and becoming a Droid Whisperer",
+          "observed": "Headline: 'Become a Droid Whisperer'; subheadline: 'Master Factory and Droid through five guided learning tracks...'"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-hero-1440.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (content assertion)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LAND-003",
+      "title": "Primary CTA navigates to track listing",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click hero primary CTA 'Start Learning'",
+          "expected": "Client-side navigation to tracks listing",
+          "observed": "URL changed to http://localhost:3100/tracks"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-cta-tracks.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Document route transition observed: / -> /tracks"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LAND-004",
+      "title": "Track overview cards display all 5 tracks in order",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect landing page track card list",
+          "expected": "Exactly 5 cards shown in canonical order (Track 1 to Track 5) with name, description, and lesson count",
+          "observed": "5 cards rendered in order: Track 1 Getting Started, Track 2 Project Setup, Track 3 Workflow Optimization, Track 4 Advanced Configuration, Track 5 Scaling Up; each card includes descriptive copy and lesson/time metadata"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-fullpage.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (DOM/content assertion)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LAND-005",
+      "title": "Track cards link to correct destinations",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Click Track 1 card",
+          "expected": "Navigate to Track 1 first lesson or track detail",
+          "observed": "Navigated to /tracks/getting-started/what-is-factory"
+        },
+        {
+          "action": "Click Track 2 card",
+          "expected": "Navigate to Track 2 first lesson or track detail",
+          "observed": "Navigated to /tracks/project-setup/agents-md"
+        },
+        {
+          "action": "Click Track 3, Track 4, and Track 5 cards",
+          "expected": "Each navigates to its corresponding track route",
+          "observed": "All three cards routed to /login instead of track-specific destination"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-track1-destination.png",
+          ".factory/validation/platform/user-testing/evidence/g02-land-track2-destination.png",
+          ".factory/validation/platform/user-testing/evidence/g02-land-track3-destination-login.png",
+          ".factory/validation/platform/user-testing/evidence/g02-land-track4-destination-login.png",
+          ".factory/validation/platform/user-testing/evidence/g02-land-track5-destination-login.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Observed route transitions: / -> /tracks/getting-started/what-is-factory, /tracks/project-setup/agents-md, and /login (for tracks 3-5)"
+      },
+      "issues": "Track 3-5 cards do not navigate to their own track route; they redirect to /login when unauthenticated."
+    },
+    {
+      "id": "VAL-LAND-006",
+      "title": "Value proposition sections",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Scroll to 'Why This Platform' section and inspect value propositions",
+          "expected": "At least 3 distinct value proposition sections with heading and supporting text/visual",
+          "observed": "4 value props found with headings and body copy: Structured Learning Paths, Interactive Exercises, Enterprise-Grade Patterns, Track Your Progress"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-value-props.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (content assertion)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-LAND-007",
+      "title": "Landing page loads without console errors",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Clear browser error log and reload /",
+          "expected": "No JavaScript errors, uncaught exceptions, or hydration mismatches",
+          "observed": "agent-browser errors returned no entries; console showed only dev info/HMR logs and a Next.js scroll-behavior warning"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          ".factory/validation/platform/user-testing/evidence/g02-land-hero-1440.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (console-health assertion)"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 7 landing assertions: 6 passed, 1 failed (VAL-LAND-005 due Track 3-5 cards routing to /login instead of track-specific routes)."
+}

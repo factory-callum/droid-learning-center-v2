@@ -1,0 +1,157 @@
+{
+  "groupId": "g12-progress-basic",
+  "testedAt": "2026-03-04T02:23:57Z",
+  "credentials": {
+    "account": "validator+g12@factory.ai",
+    "namespace": "utv-platform-g12"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-PROGRESS-001",
+      "title": "Completion toggle on lesson page",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/getting-started/what-is-factory while logged in as validator+g12@factory.ai",
+          "expected": "A visible completion toggle/button appears on the lesson page",
+          "observed": "Button label was visible as 'Mark as Complete' on initial state"
+        },
+        {
+          "action": "Toggle completion once",
+          "expected": "Toggle shows completed state",
+          "observed": "Button changed to 'Completed ✓' (pressed state visible)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-001-toggle-incomplete.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-001-toggle-complete.png"
+        ],
+        "consoleErrors": "Hydration mismatch error observed during lesson-page interactions (React hydration warning); no flow-blocking exceptions",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-002",
+      "title": "Mark lesson complete",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click completion toggle on lesson 1 while incomplete",
+          "expected": "Lesson becomes complete and UI updates",
+          "observed": "Toggle became 'Completed ✓'; sidebar updated to 'Getting Started 1/3' and lesson label changed to 'Completed What is Factory & Droid?'"
+        },
+        {
+          "action": "Inspect localStorage dlc-progress",
+          "expected": "Completion state stored",
+          "observed": "localStorage dlc-progress = {\"getting-started\":[\"what-is-factory\"]}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-002-mark-complete-sidebar-updated.png"
+        ],
+        "consoleErrors": "Hydration mismatch warning present in browser errors output; completion flow still executed correctly",
+        "network": "Client-side localStorage update (no API request); tested page route GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-003",
+      "title": "Unmark lesson",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click completion toggle again on completed lesson 1",
+          "expected": "Lesson reverts to incomplete and progress decrements",
+          "observed": "Toggle reverted to 'Mark as Complete'; sidebar reverted to 'Getting Started 0/3'"
+        },
+        {
+          "action": "Inspect localStorage dlc-progress",
+          "expected": "Completed lesson removed",
+          "observed": "localStorage dlc-progress = {\"getting-started\":[]}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-003-unmark-complete.png"
+        ],
+        "consoleErrors": "Hydration mismatch warning remained present in browser errors output",
+        "network": "Client-side localStorage update only; tested route GET /tracks/getting-started/what-is-factory -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-004",
+      "title": "Track progress bar updates real-time",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From lesson 1, mark complete and immediately navigate via header to /tracks (no manual page reload)",
+          "expected": "Track progress updates immediately",
+          "observed": "Track 1 card showed 33% (1/3) immediately on /tracks"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-004-track-progress-33-no-reload.png"
+        ],
+        "consoleErrors": "Hydration mismatch warning present during session",
+        "network": "GET /tracks -> 200; progress value rendered from client-side state/localStorage"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-005",
+      "title": "Progress persists across reloads",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Complete lesson 1 and lesson 2 in Track 1",
+          "expected": "At least two lessons recorded as complete",
+          "observed": "Sidebar showed Getting Started 2/3; localStorage dlc-progress contained [\"what-is-factory\",\"your-first-session\"]"
+        },
+        {
+          "action": "Hard refresh on /tracks/getting-started/your-first-session",
+          "expected": "Completion state remains after reload",
+          "observed": "After reload, button stayed 'Completed ✓' and sidebar remained 2/3"
+        },
+        {
+          "action": "Navigate to /tracks after refresh",
+          "expected": "Track percentage remains persisted",
+          "observed": "Track 1 card showed 67% after refresh"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-005-after-hard-refresh.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/artifacts/g12-progress-basic/utv-platform-g12-VAL-PROGRESS-005-tracks-67-after-refresh.png"
+        ],
+        "consoleErrors": "Hydration mismatch warning present in browser errors output; no blocker to persistence flow",
+        "network": "GET /tracks/getting-started/your-first-session -> 200; GET /tracks -> 200; persistence verified via localStorage dlc-progress"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Browser console reported a React hydration mismatch warning during lesson interactions.",
+      "resolved": false,
+      "resolution": "Not resolved in validator scope; documented only.",
+      "affectedAssertions": [
+        "VAL-PROGRESS-001",
+        "VAL-PROGRESS-002",
+        "VAL-PROGRESS-003",
+        "VAL-PROGRESS-004",
+        "VAL-PROGRESS-005"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions (VAL-PROGRESS-001..005): all passed. Completion toggle behavior, mark/unmark state transitions, real-time progress updates, and reload persistence were validated with localStorage evidence."
+}

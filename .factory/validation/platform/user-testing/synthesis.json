@@ -1,0 +1,419 @@
+{
+  "milestone": "platform",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 87,
+    "passed": 74,
+    "failed": 13,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-AUTH-001",
+    "VAL-AUTH-002",
+    "VAL-AUTH-003",
+    "VAL-AUTH-004",
+    "VAL-AUTH-005",
+    "VAL-AUTH-006",
+    "VAL-AUTH-007",
+    "VAL-AUTH-008",
+    "VAL-AUTH-009",
+    "VAL-AUTH-010",
+    "VAL-BUILD-001",
+    "VAL-BUILD-002",
+    "VAL-BUILD-003",
+    "VAL-BUILD-004",
+    "VAL-CROSS-001",
+    "VAL-CROSS-009",
+    "VAL-DESIGN-001",
+    "VAL-DESIGN-002",
+    "VAL-DESIGN-003",
+    "VAL-DESIGN-005",
+    "VAL-DESIGN-006",
+    "VAL-DESIGN-007",
+    "VAL-DESIGN-008",
+    "VAL-DESIGN-009",
+    "VAL-DESIGN-010",
+    "VAL-DESIGN-011",
+    "VAL-INTERACT-001",
+    "VAL-INTERACT-002",
+    "VAL-INTERACT-003",
+    "VAL-INTERACT-004",
+    "VAL-INTERACT-005",
+    "VAL-INTERACT-006",
+    "VAL-INTERACT-007",
+    "VAL-INTERACT-008",
+    "VAL-INTERACT-009",
+    "VAL-INTERACT-013",
+    "VAL-INTERACT-015",
+    "VAL-INTERACT-016",
+    "VAL-LAND-001",
+    "VAL-LAND-002",
+    "VAL-LAND-003",
+    "VAL-LAND-004",
+    "VAL-LAND-006",
+    "VAL-LAND-007",
+    "VAL-LESSON-001",
+    "VAL-LESSON-002",
+    "VAL-LESSON-004",
+    "VAL-LESSON-005",
+    "VAL-LESSON-006",
+    "VAL-LESSON-007",
+    "VAL-LESSON-008",
+    "VAL-LESSON-016",
+    "VAL-NAV-001",
+    "VAL-NAV-002",
+    "VAL-NAV-004",
+    "VAL-NAV-005",
+    "VAL-NAV-006",
+    "VAL-NAV-007",
+    "VAL-NAV-008",
+    "VAL-NAV-009",
+    "VAL-NAV-010",
+    "VAL-NAV-012",
+    "VAL-NAV-013",
+    "VAL-NAV-014",
+    "VAL-PROGRESS-001",
+    "VAL-PROGRESS-002",
+    "VAL-PROGRESS-003",
+    "VAL-PROGRESS-004",
+    "VAL-PROGRESS-005",
+    "VAL-PROGRESS-006",
+    "VAL-PROGRESS-007",
+    "VAL-PROGRESS-008",
+    "VAL-PROGRESS-009",
+    "VAL-PROGRESS-010"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-CROSS-010",
+      "reason": "Mobile journey fails at profile step because /profile returns 404 instead of functional profile page."
+    },
+    {
+      "id": "VAL-CROSS-011",
+      "reason": "Cannot fully validate 'all badges locked' because /profile is 404 after refresh; only unauthenticated and 0% progress portions could be confirmed."
+    },
+    {
+      "id": "VAL-DESIGN-004",
+      "reason": "FAIL: Geist Mono is not consistently applied to required navigation labels and code-related elements per computed style checks."
+    },
+    {
+      "id": "VAL-DESIGN-012",
+      "reason": "FAIL: Not all tested pages have unique/descriptive titles. /profile and /this-page-does-not-exist both use generic \"Droid Learning Center\" without page-specific text."
+    },
+    {
+      "id": "VAL-INTERACT-010",
+      "reason": "Assertion evidence requirement (expand 3+ examples) could not be met because only 2 ExpandableExamples exist across lesson content."
+    },
+    {
+      "id": "VAL-INTERACT-011",
+      "reason": "14/15 lessons do not meet the minimum engaging-component contract requirement."
+    },
+    {
+      "id": "VAL-INTERACT-012",
+      "reason": "CodeBlock copy-to-clipboard control is not rendered, so copy behavior cannot be triggered or verified."
+    },
+    {
+      "id": "VAL-INTERACT-014",
+      "reason": "Language metadata exists in DOM attributes, but no visible language label is rendered to users."
+    },
+    {
+      "id": "VAL-LAND-005",
+      "reason": "Track 3-5 cards do not navigate to their own track route; they redirect to /login when unauthenticated."
+    },
+    {
+      "id": "VAL-LESSON-003",
+      "reason": "Not all h2-h6 headings in rendered lesson content have id attributes; one heading was missing an id, so assertion requirement is not fully met."
+    },
+    {
+      "id": "VAL-LESSON-020",
+      "reason": "Validation contract expects a callout with nested code blocks/lists/links, but no such nested content exists in rendered lesson callouts; assertion fails on current content."
+    },
+    {
+      "id": "VAL-NAV-003",
+      "reason": "Authenticated header does not display a user identifier (name/avatar) as required by assertion criteria."
+    },
+    {
+      "id": "VAL-NAV-011",
+      "reason": "Profile route does not render a profile page. /profile returns the custom 404 UI, so the 'landing/tracks/lesson/profile pages' requirement is not met as specified."
+    }
+  ],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added explicit Flow Validator Guidance sections for web-ui and cli-build isolation/rules used by spawned validators.",
+      "source": "setup"
+    }
+  ],
+  "flowReports": [
+    ".factory/validation/platform/user-testing/flows/g01-build-cli.json",
+    ".factory/validation/platform/user-testing/flows/g02-landing.json",
+    ".factory/validation/platform/user-testing/flows/g03-nav-core.json",
+    ".factory/validation/platform/user-testing/flows/g04-nav-mobile-404.json",
+    ".factory/validation/platform/user-testing/flows/g05-auth-core.json",
+    ".factory/validation/platform/user-testing/flows/g06-auth-gating.json",
+    ".factory/validation/platform/user-testing/flows/g07-lesson-mdx.json",
+    ".factory/validation/platform/user-testing/flows/g08-lesson-callouts.json",
+    ".factory/validation/platform/user-testing/flows/g09-interact-quiz.json",
+    ".factory/validation/platform/user-testing/flows/g10-interact-expand.json",
+    ".factory/validation/platform/user-testing/flows/g11-interact-codeblock.json",
+    ".factory/validation/platform/user-testing/flows/g12-progress-basic.json",
+    ".factory/validation/platform/user-testing/flows/g13-progress-advanced.json",
+    ".factory/validation/platform/user-testing/flows/g14-design-style.json",
+    ".factory/validation/platform/user-testing/flows/g15-design-layout-title.json",
+    ".factory/validation/platform/user-testing/flows/g16-cross-flows.json"
+  ],
+  "toolsUsed": [
+    "agent-browser",
+    "curl",
+    "shell"
+  ],
+  "frictions": [
+    {
+      "source": "g03-nav-core.json",
+      "detail": {
+        "description": "agent-browser element refs required quoted syntax in this environment (e.g., click \"@e3\"); unquoted usage intermittently failed.",
+        "resolved": true,
+        "resolution": "Used quoted refs and semantic find commands for reliable interactions.",
+        "affectedAssertions": [
+          "VAL-NAV-001",
+          "VAL-NAV-002",
+          "VAL-NAV-005"
+        ]
+      }
+    },
+    {
+      "source": "g03-nav-core.json",
+      "detail": {
+        "description": "One logo click attempt on lesson page with ref-based interaction did not navigate despite href=\"/\".",
+        "resolved": true,
+        "resolution": "Retried with semantic locator (find role link click --name \"Droid Learning Center home\") and navigation to / succeeded.",
+        "affectedAssertions": [
+          "VAL-NAV-001"
+        ]
+      }
+    },
+    {
+      "source": "g04-nav-mobile-404.json",
+      "detail": {
+        "description": "agent-browser intermittently returned 'Resource temporarily unavailable (os error 35)' during one interaction.",
+        "resolved": true,
+        "resolution": "Retried the interaction in the same session and proceeded.",
+        "affectedAssertions": [
+          "VAL-NAV-009"
+        ]
+      }
+    },
+    {
+      "source": "g04-nav-mobile-404.json",
+      "detail": {
+        "description": "The browser session intermittently landed on about:blank after failed interactions, requiring re-navigation to the target route.",
+        "resolved": true,
+        "resolution": "Re-opened the intended URL in the same session and continued evidence capture.",
+        "affectedAssertions": [
+          "VAL-NAV-009",
+          "VAL-NAV-010"
+        ]
+      }
+    },
+    {
+      "source": "g05-auth-core.json",
+      "detail": {
+        "description": "One agent-browser command failed once with 'Resource temporarily unavailable (os error 35)' during gated-content click testing.",
+        "resolved": true,
+        "resolution": "Retried the interaction in the same session and the flow completed successfully.",
+        "affectedAssertions": [
+          "VAL-AUTH-005"
+        ]
+      }
+    },
+    {
+      "source": "g06-auth-gating.json",
+      "detail": {
+        "description": "Intermittent agent-browser command failure occurred while reading an element attribute ('Resource temporarily unavailable (os error 35)').",
+        "resolved": true,
+        "resolution": "Retried the same command and continued with the same browser session.",
+        "affectedAssertions": [
+          "VAL-AUTH-006"
+        ]
+      }
+    },
+    {
+      "source": "g07-lesson-mdx.json",
+      "detail": {
+        "description": "Assigned credentials included a password, but the login UI in this build exposes only an email field plus SSO button.",
+        "resolved": true,
+        "resolution": "Authenticated using the assigned account email field only (validator+g07@factory.ai).",
+        "affectedAssertions": [
+          "VAL-LESSON-001",
+          "VAL-LESSON-002",
+          "VAL-LESSON-003",
+          "VAL-LESSON-004",
+          "VAL-LESSON-016"
+        ]
+      }
+    },
+    {
+      "source": "g09-interact-quiz.json",
+      "detail": {
+        "description": "agent-browser scrollintoview with @ref failed (parsed as CSS selector token)",
+        "resolved": true,
+        "resolution": "Captured full-page screenshot instead of ref-based scroll",
+        "affectedAssertions": [
+          "VAL-INTERACT-001"
+        ]
+      }
+    },
+    {
+      "source": "g09-interact-quiz.json",
+      "detail": {
+        "description": "One agent-browser wait --text call returned OS error 35 during incorrect-feedback check",
+        "resolved": true,
+        "resolution": "Re-captured state via screenshot + accessibility snapshot, confirming incorrect feedback text",
+        "affectedAssertions": [
+          "VAL-INTERACT-004"
+        ]
+      }
+    },
+    {
+      "source": "g10-interact-expand.json",
+      "detail": {
+        "description": "Assigned credentials included a password, but login UI only exposes an email field in this build.",
+        "resolved": true,
+        "resolution": "Authenticated using the assigned account email (validator+g10@factory.ai) via the available email login control.",
+        "affectedAssertions": [
+          "VAL-INTERACT-007",
+          "VAL-INTERACT-008",
+          "VAL-INTERACT-009",
+          "VAL-INTERACT-010",
+          "VAL-INTERACT-011",
+          "VAL-INTERACT-015"
+        ]
+      }
+    },
+    {
+      "source": "g10-interact-expand.json",
+      "detail": {
+        "description": "agent-browser network request view does not include HTTP status codes.",
+        "resolved": true,
+        "resolution": "Used curl status checks for lesson URLs to capture HTTP 200 evidence.",
+        "affectedAssertions": [
+          "VAL-INTERACT-010",
+          "VAL-INTERACT-011"
+        ]
+      }
+    },
+    {
+      "source": "g11-interact-codeblock.json",
+      "detail": {
+        "description": "`agent-browser wait --url` returned transient os error 35 (resource temporarily unavailable) during login redirect wait.",
+        "resolved": true,
+        "resolution": "Validated redirect with `agent-browser get url` and continued flow.",
+        "affectedAssertions": [
+          "VAL-INTERACT-012",
+          "VAL-INTERACT-013",
+          "VAL-INTERACT-014"
+        ]
+      }
+    },
+    {
+      "source": "g11-interact-codeblock.json",
+      "detail": {
+        "description": "`agent-browser network requests` returned no captured requests in this session.",
+        "resolved": true,
+        "resolution": "Captured route availability with curl status checks for tested page.",
+        "affectedAssertions": [
+          "VAL-INTERACT-012",
+          "VAL-INTERACT-013",
+          "VAL-INTERACT-014"
+        ]
+      }
+    },
+    {
+      "source": "g12-progress-basic.json",
+      "detail": {
+        "description": "Browser console reported a React hydration mismatch warning during lesson interactions.",
+        "resolved": false,
+        "resolution": "Not resolved in validator scope; documented only.",
+        "affectedAssertions": [
+          "VAL-PROGRESS-001",
+          "VAL-PROGRESS-002",
+          "VAL-PROGRESS-003",
+          "VAL-PROGRESS-004",
+          "VAL-PROGRESS-005"
+        ]
+      }
+    },
+    {
+      "source": "g13-progress-advanced.json",
+      "detail": {
+        "description": "Console repeatedly reported hydration mismatch warnings whenever client localStorage progress was non-zero, because SSR initially rendered 0% state.",
+        "resolved": false,
+        "resolution": "Not resolved in validation run; recorded as observed behavior.",
+        "affectedAssertions": [
+          "VAL-PROGRESS-006",
+          "VAL-PROGRESS-007",
+          "VAL-PROGRESS-009",
+          "VAL-PROGRESS-010"
+        ]
+      }
+    },
+    {
+      "source": "g14-design-style.json",
+      "detail": {
+        "description": "Assigned credentials included a password, but the login UI provided only an email field (no password input).",
+        "resolved": true,
+        "resolution": "Used the assigned account email via the available login flow and validated authenticated state in localStorage.",
+        "affectedAssertions": [
+          "VAL-DESIGN-001",
+          "VAL-DESIGN-002",
+          "VAL-DESIGN-003",
+          "VAL-DESIGN-004",
+          "VAL-DESIGN-008",
+          "VAL-DESIGN-009",
+          "VAL-DESIGN-010",
+          "VAL-DESIGN-011"
+        ]
+      }
+    },
+    {
+      "source": "g14-design-style.json",
+      "detail": {
+        "description": "First browser open command returned an EOF parse error once.",
+        "resolved": true,
+        "resolution": "Retried `agent-browser open` in the same session; subsequent commands worked normally.",
+        "affectedAssertions": [
+          "VAL-DESIGN-001"
+        ]
+      }
+    },
+    {
+      "source": "g15-design-layout-title.json",
+      "detail": {
+        "description": "Assigned credentials included a password, but login UI only presented an email field (password was not used).",
+        "resolved": true,
+        "resolution": "Authenticated using the assigned account email via the available login flow and continued testing.",
+        "affectedAssertions": [
+          "VAL-DESIGN-005",
+          "VAL-DESIGN-006",
+          "VAL-DESIGN-007",
+          "VAL-DESIGN-012"
+        ]
+      }
+    },
+    {
+      "source": "g16-cross-flows.json",
+      "detail": {
+        "description": "URL updates after Prev/Next clicks required explicit wait to observe final route change in evidence commands.",
+        "resolved": true,
+        "resolution": "Used agent-browser wait --url before recording URL/title evidence.",
+        "affectedAssertions": [
+          "VAL-CROSS-009"
+        ]
+      }
+    }
+  ],
+  "blockers": [],
+  "previousRound": null
+}
