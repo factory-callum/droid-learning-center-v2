@@ -105,6 +105,7 @@ export default function ProfilePage() {
     prevWhisperer: null,
   });
 
+
   // Derive badge states from the progress snapshot (forces recalc on change).
   void progressSnapshot; // consumed to trigger re-render on progress change
   const badgeStates = getAllBadgeStates();
@@ -120,12 +121,14 @@ export default function ProfilePage() {
   }, [progressSnapshot, dispatchCelebration]);
 
   // Sync localStorage based on celebration state changes:
-  // - Write flag when showing celebration (so subsequent visits skip it).
   // - Clear flag when badge is revoked (so re-earning can trigger again).
+  // Note: The celebration-shown flag is written when confetti completes
+  // (in the onComplete handler below), NOT when showCelebration turns true.
+  // This avoids a StrictMode race: React double-mounts the component, and
+  // writing the flag on the first mount would cause the second mount to
+  // read alreadyShown=true and skip the celebration entirely.
   useEffect(() => {
-    if (celebration.showCelebration) {
-      localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
-    } else if (celebration.prevWhisperer === false) {
+    if (!celebration.showCelebration && celebration.prevWhisperer === false) {
       // Badge was revoked — clear the flag so re-earning can trigger again.
       localStorage.removeItem(CELEBRATION_SHOWN_KEY);
     }
@@ -159,7 +162,10 @@ export default function ProfilePage() {
       <Confetti
         active={celebration.showCelebration}
         duration={4000}
-        onComplete={() => dispatchCelebration({ type: "dismiss" })}
+        onComplete={() => {
+          localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
+          dispatchCelebration({ type: "dismiss" });
+        }}
       />
 
       <div className="flex-1 bg-dark-base-primary px-4 py-12">

@@ -341,7 +341,8 @@ describe("ProfilePage", () => {
       expect(screen.getByTestId("confetti-container")).toBeInTheDocument();
     });
 
-    it("sets celebration-shown flag in localStorage after first trigger", () => {
+    it("sets celebration-shown flag in localStorage after confetti completes", () => {
+      vi.useFakeTimers();
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStates.mockReturnValue({
         trackBadges: {
@@ -357,7 +358,17 @@ describe("ProfilePage", () => {
 
       render(<ProfilePage />);
 
+      // Flag is NOT set immediately — it's set when confetti completes
+      expect(localStorage.getItem("dlc-celebration-shown")).toBeNull();
+
+      // Advance past the confetti duration (4000ms default)
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+
+      // Now the flag should be set
       expect(localStorage.getItem("dlc-celebration-shown")).toBe("true");
+      vi.useRealTimers();
     });
 
     it("does NOT re-trigger confetti on subsequent visits (celebration-shown flag set)", () => {

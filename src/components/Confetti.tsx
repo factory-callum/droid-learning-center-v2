@@ -52,7 +52,9 @@ type ConfettiState = {
   pieces: ConfettiPiece[];
 };
 
-type ConfettiAction = { type: "activate" } | { type: "deactivate" };
+type ConfettiAction =
+  | { type: "activate"; pieces: ConfettiPiece[] }
+  | { type: "deactivate" };
 
 function confettiReducer(
   _state: ConfettiState,
@@ -60,7 +62,7 @@ function confettiReducer(
 ): ConfettiState {
   switch (action.type) {
     case "activate":
-      return { visible: true, pieces: generatePieces() };
+      return { visible: true, pieces: action.pieces };
     case "deactivate":
       return { visible: false, pieces: [] };
   }
@@ -82,13 +84,19 @@ export function Confetti({
     pieces: [],
   });
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     if (active) {
-      dispatch({ type: "activate" });
+      const pieces = generatePieces();
+      dispatch({ type: "activate", pieces });
       timerRef.current = setTimeout(() => {
         dispatch({ type: "deactivate" });
-        onComplete?.();
+        onCompleteRef.current?.();
       }, duration);
     }
 
@@ -98,7 +106,7 @@ export function Confetti({
         timerRef.current = null;
       }
     };
-  }, [active, duration, onComplete]);
+  }, [active, duration]);
 
   if (!state.visible || state.pieces.length === 0) return null;
 

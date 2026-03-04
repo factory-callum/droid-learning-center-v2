@@ -1,0 +1,180 @@
+{
+  "groupId": "cert-celebration-rerun",
+  "testedAt": "2026-03-04T21:08:17Z",
+  "credentials": {
+    "account": "validator-cert-r2a+557c@factory.ai",
+    "namespace": "cert-r2a-557c"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CERT-005",
+      "title": "Droid Whisperer badge on full completion",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Prepare 14/15 state on final lesson and remove celebration flag",
+          "expected": "Final unlock event can be re-triggered for direct observation",
+          "observed": "On /tracks/scaling-up/missions, lesson showed 'Mark as Complete' and localStorage key dlc-celebration-shown was removed (null)"
+        },
+        {
+          "action": "Click 'Mark as Complete' on Missions (15/15 unlock moment)",
+          "expected": "Droid Whisperer unlock includes visible celebratory effect (animation/confetti/modal/equivalent)",
+          "observed": "Button changed to 'Completed ✓' and completion reached 15/15, but no visible celebration appeared in immediate or delayed capture"
+        },
+        {
+          "action": "Open /profile after unlock",
+          "expected": "Master badge unlocked, with celebration behavior already observed at unlock moment",
+          "observed": "Master badge and congratulatory text are present on profile, but celebration at unlock moment was still absent"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-before-final-unlock.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-unlock-immediate.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-unlock-delayed.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-retrigger-immediate.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-retrigger-delayed.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-profile-full-certification-fullpage.png"
+        ],
+        "observedText": [
+          "Lesson state at unlock: 'Completed ✓'",
+          "Profile master badge copy: '🎉 Congratulations! You've mastered all tracks and earned the Droid Whisperer badge.'"
+        ],
+        "console": {
+          "errorsCommand": "none (agent-browser errors returned no page errors)",
+          "consoleLog": "React runtime error observed during login/profile route handling: Cannot update a component (`Router`) while rendering a different component (`LoginForm`)."
+        },
+        "network": {
+          "browserRequests": "Document/script/font requests observed for /tracks/scaling-up/missions and /profile; no celebration/confetti request surfaced",
+          "curlStatusChecks": [
+            "/tracks/scaling-up/missions -> 200",
+            "/profile -> 200"
+          ]
+        },
+        "domChecks": {
+          "unlockMomentImmediate": {
+            "url": "http://localhost:3100/tracks/scaling-up/missions",
+            "celebrationFlag": null,
+            "confettiNodes": 0,
+            "celebrationTextDetected": false
+          },
+          "unlockMomentDelayed": {
+            "url": "http://localhost:3100/tracks/scaling-up/missions",
+            "celebrationFlag": null,
+            "confettiNodes": 0,
+            "celebrationTextDetected": false
+          },
+          "postProfile": {
+            "url": "http://localhost:3100/profile",
+            "celebrationFlag": "true",
+            "confettiNodes": 0,
+            "celebrationTextDetected": true
+          }
+        }
+      },
+      "issues": "Badge unlock and congratulatory text work, but no visible celebratory effect appears at the actual unlock moment."
+    },
+    {
+      "id": "VAL-CROSS-006",
+      "title": "Full certification journey",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Use assigned email-only account and complete all 15 lessons",
+          "expected": "All tracks reach 100% and all 6 badges unlock",
+          "observed": "All 5 tracks display 100%, 15/15 completion confirmed, and all 6 badges (including Droid Whisperer) are unlocked"
+        },
+        {
+          "action": "Verify celebration behavior at final unlock",
+          "expected": "Full-certification flow includes visible celebration at unlock",
+          "observed": "No visible animation/confetti/modal at unlock; only static congratulatory text appears on profile afterward"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-retrigger-immediate.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-retrigger-delayed.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-r2a-557c-profile-full-certification-fullpage.png"
+        ],
+        "observedText": [
+          "Track progress rows: Getting Started 100%, Project Setup 100%, Workflow Optimization 100%, Advanced Configuration 100%, Scaling Up 100%",
+          "Master badge section shows unlocked Droid Whisperer and congratulations sentence"
+        ],
+        "console": {
+          "errorsCommand": "none (agent-browser errors returned no page errors)",
+          "consoleLog": "React runtime error observed in session: Cannot update a component (`Router`) while rendering a different component (`LoginForm`)."
+        },
+        "network": {
+          "browserRequests": "Successful document loads for /tracks/scaling-up/missions and /profile",
+          "curlStatusChecks": [
+            "/tracks/scaling-up/missions -> 200",
+            "/profile -> 200"
+          ]
+        }
+      },
+      "issues": "Core journey completion criteria pass, but required celebration behavior at the unlock moment is not visibly present."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "To re-test the unlock moment deterministically, the flow required clearing dlc-celebration-shown and toggling the final lesson from incomplete back to complete.",
+      "resolved": true,
+      "resolution": "Used session-scoped localStorage.removeItem('dlc-celebration-shown') and re-completed /tracks/scaling-up/missions.",
+      "affectedAssertions": [
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    },
+    {
+      "description": "A React console error appears during login/profile routing in this flow.",
+      "resolved": false,
+      "resolution": "No test-side workaround required for completion checks; recorded as observed console behavior.",
+      "affectedAssertions": [
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c open http://localhost:3100/login",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c fill @e6 \"validator-cert-r2a+557c@factory.ai\" && agent-browser --session cert-r2a-557c click @e7",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c open http://localhost:3100/tracks/<track>/<lesson> && agent-browser --session cert-r2a-557c find role button click --name \"Mark as Complete\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c open http://localhost:3100/tracks/scaling-up/missions && agent-browser --session cert-r2a-557c eval \"localStorage.removeItem('dlc-celebration-shown')\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c click @e45",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c screenshot <artifact-path>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c eval \"({ celebrationFlag: localStorage.getItem('dlc-celebration-shown'), confettiNodes: document.querySelectorAll('[data-testid*=\\\"confetti\\\" i], .confetti, canvas, [class*=\\\"confetti\\\" i], [id*=\\\"confetti\\\" i]').length })\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c open http://localhost:3100/profile && agent-browser --session cert-r2a-557c screenshot --full <artifact-path>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c errors && agent-browser --session cert-r2a-557c console",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && for route in /tracks/scaling-up/missions /profile; do curl -s -o /dev/null -w \"%{http_code}\" \"http://localhost:3100$route\"; done",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-r2a-557c close"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Email-only login with assigned account",
+      "observed": "Authenticated header state shown for validator-cert-r2a+557c and protected routes accessible"
+    },
+    {
+      "action": "14/15 precondition before final unlock",
+      "observed": "Scaling Up displayed 1/2 and final lesson button showed 'Mark as Complete'"
+    },
+    {
+      "action": "Final unlock trigger on Missions lesson",
+      "observed": "Lesson toggled to 'Completed ✓' and overall completion became 15/15"
+    },
+    {
+      "action": "Unlock-moment celebration inspection (immediate + delayed)",
+      "observed": "No visual celebration element observed; DOM checks found confettiNodes=0 in both captures"
+    },
+    {
+      "action": "Full-cert profile verification",
+      "observed": "All five tracks at 100%, six badges unlocked, static congratulations text visible"
+    }
+  ],
+  "summary": "Re-tested VAL-CERT-005 and VAL-CROSS-006 on the assigned account/namespace. Full completion and badge unlock behavior pass (15/15, six badges, 100% bars), but both assertions fail because no visible celebration appears at the unlock moment despite static congratulatory text on profile."
+}

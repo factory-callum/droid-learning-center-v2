@@ -1,0 +1,151 @@
+{
+  "groupId": "cert-revocation-rerun",
+  "testedAt": "2026-03-04T21:06:50Z",
+  "credentials": {
+    "account": "validator-cert-r2b+557c@factory.ai",
+    "namespace": "cert-r2b-557c"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CERT-007",
+      "title": "Badge revocation on uncompletion",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Establish full-certification precondition in assigned session and open /profile",
+          "expected": "All tracks at 100%; all 5 track badges + Droid Whisperer earned",
+          "observed": "Profile showed 3/3, 3/3, 3/3, 4/4, 2/2 (all 100%) and badge text lines all EARNED including DROID WHISPERER"
+        },
+        {
+          "action": "Open /tracks/workflow-optimization/specification-mode and click the pressed \"Completed ✓\" toggle to uncomplete",
+          "expected": "Track 3 lesson becomes incomplete",
+          "observed": "Workflow Optimization changed to 2/3 on profile after toggle"
+        },
+        {
+          "action": "Inspect /profile badge states after uncompletion",
+          "expected": "Workflow Optimization badge revoked and Droid Whisperer revoked; unrelated track badges unchanged",
+          "observed": "Badge lines showed PROJECT SETUP EARNED, WORKFLOW OPTIMIZATION LOCKED, ADVANCED CONFIG EARNED, SCALING UP EARNED, DROID WHISPERER LOCKED"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-rerun/cert-r2b-557c-01-profile-full-certification.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-rerun/cert-r2b-557c-02-profile-after-track3-uncomplete.png"
+        ],
+        "observedText": {
+          "fullCertification": [
+            "3/3 lessons · 100%",
+            "3/3 lessons · 100%",
+            "3/3 lessons · 100%",
+            "4/4 lessons · 100%",
+            "2/2 lessons · 100%",
+            "TRACK BADGES",
+            "EARNED / GETTING STARTED",
+            "EARNED / PROJECT SETUP",
+            "EARNED / WORKFLOW OPTIMIZATION",
+            "EARNED / ADVANCED CONFIG",
+            "EARNED / SCALING UP",
+            "MASTER BADGE",
+            "EARNED / DROID WHISPERER"
+          ],
+          "afterUncomplete": [
+            "3/3 lessons · 100%",
+            "3/3 lessons · 100%",
+            "2/3 lessons · 67%",
+            "4/4 lessons · 100%",
+            "2/2 lessons · 100%",
+            "EARNED / GETTING STARTED",
+            "EARNED / PROJECT SETUP",
+            "LOCKED / WORKFLOW OPTIMIZATION",
+            "EARNED / ADVANCED CONFIG",
+            "EARNED / SCALING UP",
+            "LOCKED / DROID WHISPERER"
+          ]
+        },
+        "consoleErrors": "none (agent-browser errors --json returned an empty errors array after revocation/re-earn flow)",
+        "network": "curl route checks: /profile -> 200, /tracks/workflow-optimization/specification-mode -> 200, /tracks/workflow-optimization/auto-run -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-007",
+      "title": "Badge revocation cascade",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From full certification state, unmark 1 Track 3 lesson (specification-mode)",
+          "expected": "Track 3 badge reverts, Droid Whisperer reverts, other track badges remain earned",
+          "observed": "Workflow Optimization changed to LOCKED and Droid Whisperer changed to LOCKED while Getting Started, Project Setup, Advanced Config, and Scaling Up remained EARNED"
+        },
+        {
+          "action": "Re-complete the same Track 3 lesson and re-open /profile",
+          "expected": "Track 3 and Droid Whisperer are re-earned",
+          "observed": "Workflow Optimization returned to EARNED and Droid Whisperer returned to EARNED; all tracks back to 100%"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-rerun/cert-r2b-557c-01-profile-full-certification.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-rerun/cert-r2b-557c-02-profile-after-track3-uncomplete.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-rerun/cert-r2b-557c-03-profile-after-track3-recomplete.png"
+        ],
+        "observedText": {
+          "afterUncomplete": [
+            "2/3 lessons · 67% (Workflow Optimization)",
+            "LOCKED / WORKFLOW OPTIMIZATION",
+            "LOCKED / DROID WHISPERER",
+            "EARNED / PROJECT SETUP"
+          ],
+          "afterRecomplete": [
+            "3/3 lessons · 100% (Workflow Optimization)",
+            "EARNED / WORKFLOW OPTIMIZATION",
+            "EARNED / DROID WHISPERER",
+            "All track progress rows returned to 100%"
+          ]
+        },
+        "consoleErrors": "none",
+        "network": "UI URL transitions verified: /tracks/workflow-optimization/specification-mode -> /profile -> /tracks/workflow-optimization/specification-mode -> /profile"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "commandsRun": [
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c open http://localhost:3100/login",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c find label \"Email Address\" fill \"validator-cert-r2b+557c@factory.ai\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c find role button click --name \"Log In\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c eval \"localStorage.setItem('dlc-progress', JSON.stringify(fullProgressObject))\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c open http://localhost:3100/tracks/workflow-optimization/specification-mode",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c click @e49",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c open http://localhost:3100/profile",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-r2b-557c errors --json",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && for route in \"/profile\" \"/tracks/workflow-optimization/specification-mode\" \"/tracks/workflow-optimization/auto-run\"; do curl -s -o /dev/null -w \"%{http_code}\" \"http://localhost:3100${route}\"; done"
+  ],
+  "interactiveChecks": [
+    {
+      "check": "Baseline full-certification badge state",
+      "url": "http://localhost:3100/profile",
+      "result": "pass",
+      "details": "All five track rows were 100% and both track/master badge labels displayed EARNED states."
+    },
+    {
+      "check": "Revocation cascade after uncompleting Track 3 lesson",
+      "url": "http://localhost:3100/profile",
+      "result": "pass",
+      "details": "Workflow Optimization and Droid Whisperer became LOCKED; other track badges remained EARNED."
+    },
+    {
+      "check": "Re-earn cascade after re-completing Track 3 lesson",
+      "url": "http://localhost:3100/profile",
+      "result": "pass",
+      "details": "Workflow Optimization and Droid Whisperer returned to EARNED; all track progress returned to 100%."
+    }
+  ],
+  "summary": "Retested VAL-CERT-007 and VAL-CROSS-007 with validator-cert-r2b+557c@factory.ai (namespace cert-r2b-557c). Both assertions passed: uncompleting Track 3 revoked only Workflow Optimization + Droid Whisperer while unrelated badges stayed earned, and re-completing the lesson re-earned both badges."
+}

@@ -1,59 +1,33 @@
 {
   "milestone": "certification-polish",
-  "round": 1,
+  "round": 2,
   "status": "fail",
-  "generatedAt": "2026-03-04T20:35:51.551272+00:00",
+  "generatedAt": "2026-03-04T21:10:29.059886+00:00",
   "assertionsSummary": {
-    "total": 17,
-    "passed": 13,
-    "failed": 4,
+    "total": 4,
+    "passed": 2,
+    "failed": 2,
     "blocked": 0
   },
   "passedAssertions": [
-    "VAL-CERT-001",
-    "VAL-CERT-002",
-    "VAL-CERT-003",
-    "VAL-CERT-004",
-    "VAL-CERT-006",
-    "VAL-CERT-008",
-    "VAL-CERT-009",
-    "VAL-CERT-010",
-    "VAL-CERT-011",
-    "VAL-CERT-012",
-    "VAL-CROSS-003",
-    "VAL-CROSS-008",
-    "VAL-CROSS-011"
+    "VAL-CERT-007",
+    "VAL-CROSS-007"
   ],
   "failedAssertions": [
     {
       "id": "VAL-CERT-005",
-      "reason": "Full completion unlocks the badge, but no visible celebratory effect was observed in the UI during immediate post-unlock capture or confetti DOM polling."
-    },
-    {
-      "id": "VAL-CERT-007",
-      "reason": "Revocation logic is inconsistent: uncompleting a Track 3 lesson did not revoke the Track 3 badge, and an unrelated Project Setup badge was incorrectly revoked."
+      "reason": "Badge unlock and congratulatory text work, but no visible celebratory effect appears at the actual unlock moment."
     },
     {
       "id": "VAL-CROSS-006",
-      "reason": "Core completion criteria passed (100% + six badges), but the required celebration behavior was not visibly present."
-    },
-    {
-      "id": "VAL-CROSS-007",
-      "reason": "Cascade behavior partially broken at revocation step: target track badge did not revoke and an unrelated badge changed state."
+      "reason": "Core journey completion criteria pass, but required celebration behavior at the unlock moment is not visibly present."
     }
   ],
   "blockedAssertions": [],
-  "appliedUpdates": [
-    {
-      "target": "user-testing.md",
-      "description": "Documented that /profile can briefly show a transient Loading state after bulk progress changes; validators should wait for settled badge/progress UI before taking evidence.",
-      "source": "flow-report"
-    }
-  ],
-  "previousRound": null,
+  "appliedUpdates": [],
+  "previousRound": "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/synthesis.round1.json",
   "flowReports": [
-    "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-profile-ui.json",
-    "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-full-completion.json",
-    "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-revocation-persistence.json"
+    "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-celebration-rerun.json",
+    "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-revocation-rerun.json"
   ]
 }
