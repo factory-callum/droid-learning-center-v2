@@ -258,18 +258,9 @@ Medium reasoning is sufficient for test generation — the patterns are well-est
 
 ## Bring Your Own Keys (BYOK)
 
-Factory ships with managed access to Anthropic and OpenAI models — you can start using Droid immediately without configuring any API keys. For organizations that prefer to run against their own accounts, the Bring Your Own Key (BYOK) system provides opt-in integration with your existing API subscriptions.
+Factory ships with managed access to Anthropic and OpenAI models, but organizations that prefer to run against their own accounts can use the Bring Your Own Key (BYOK) system. BYOK is valuable for existing provider contracts, billing consolidation, compliance requirements, and access to custom or fine-tuned models.
 
-### Why Use BYOK
-
-- **Existing contracts** — Your organization already has negotiated pricing with AI providers
-- **Billing consolidation** — Route all AI costs through your existing cloud billing
-- **Compliance requirements** — Your procurement process requires using approved vendor accounts
-- **Custom models** — Access to fine-tuned models or preview releases not yet in Factory's default lineup
-
-### Configuration
-
-BYOK is configured through `settings.json`, where you define custom model entries with your API credentials:
+BYOK is configured through `settings.json`, where you define custom model entries:
 
 ```json
 {
@@ -286,21 +277,11 @@ BYOK is configured through `settings.json`, where you define custom model entrie
 }
 ```
 
-Key configuration fields include the model ID, display name, API endpoint, API key (supporting environment variable references for security), provider type (`anthropic`, `openai`, or `generic-chat-completion-api`), and optional parameters like `maxOutputTokens`, `supportsImages`, and custom headers.
-
 <CalloutBox type="warning">
 API keys in `settings.json` support environment variable references (like `$ANTHROPIC_API_KEY`) so you never need to hardcode secrets in configuration files. Always use environment variables for API keys, especially in team settings where configuration files may be shared or committed to version control.
 </CalloutBox>
 
-### Supported Providers
-
-| Provider Type | Format | Examples |
-| --- | --- | --- |
-| `anthropic` | Anthropic Messages API | Claude models via direct API |
-| `openai` | OpenAI Chat Completions API | GPT models, Azure OpenAI |
-| `generic-chat-completion-api` | Standard chat completion | Local inference, custom endpoints |
-
-Custom models configured via BYOK appear in your model selection interface and can be used exactly like Factory's managed models — including mid-session switching, reasoning effort adjustment, and mixed model configurations.
+Factory supports three provider types: `anthropic` (Anthropic Messages API), `openai` (OpenAI Chat Completions API for GPT models and Azure OpenAI), and `generic-chat-completion-api` (standard chat completion for local inference and custom endpoints). Custom models configured via BYOK appear in your model selection interface and work exactly like Factory's managed models.
 
 ## Open-Source Models
 
@@ -342,56 +323,15 @@ To use open-source models, configure them via BYOK with a local inference server
 
 ## Enterprise Cost Optimization
 
-For organizations running Droid across many engineers, model selection strategy has a significant impact on monthly costs. The following approaches help optimize spending without sacrificing quality.
+For organizations running Droid across many engineers, establish a tiered model policy mapping task types to recommended models. Default daily development to Sonnet 4.5, reserve Opus for architectural planning (requiring lead approval), use Haiku for CI/CD automation and high-volume tasks, and deploy Droid Core for bulk operations.
 
-### Tiered Model Policy
+Factory supports **mixed model configuration** — set one model for Spec Mode planning (Opus 4.6) and a different model for regular coding (Sonnet 4.5), automatically routing tasks to the most cost-effective model. Access this through `/model` → Mixed Models.
 
-Establish an organization-wide model policy that maps task types to recommended models:
-
-```markdown
-# Model Policy — Engineering Department
-
-## Default Models
-- Planning and architecture: Opus 4.6 (approve via lead)
-- Daily development: Sonnet 4.5
-- Code review: Sonnet 4.5
-- CI/CD automation: Haiku 4.5
-- Bulk operations: Droid Core (MiniMax M2.5)
-
-## Escalation Rules
-- Start with Sonnet 4.5 for new tasks
-- Escalate to Opus only if task requires multi-system reasoning
-- Use Haiku for any task with >10 instances per day
-```
-
-### Mixed Model Configuration
-
-Factory supports configuring separate models for different modes within the same session. You can set one model for Spec Mode (planning) and a different model for regular coding, automatically routing each task to the most cost-effective model:
-
-- **Spec Mode model:** Opus 4.6 (thorough planning)
-- **Coding model:** Sonnet 4.5 (efficient implementation)
-
-This configuration is available through `/model` → Mixed Models, where you select compatible model pairs. Note that OpenAI models can only pair with other OpenAI models, and Anthropic reasoning models must pair within their provider.
-
-### Cost Tracking
-
-Monitor your team's model usage through the Factory dashboard. Track:
-
-- Cost per developer per month
-- Model distribution across task types
-- Cost trends as team adoption increases
-
-Use this data to refine your model policy — if developers are using Opus for routine tasks, adjust the defaults to reduce unnecessary cost.
+Monitor your team's usage through the Factory dashboard, tracking cost per developer, model distribution, and trends over time.
 
 <CalloutBox type="info">
 The biggest cost optimization is also the simplest: use the right model for the job. Teams that default to Sonnet 4.5 for daily work and reserve Opus for genuine architectural complexity typically see 40-60% cost reduction compared to teams that use Opus for everything, with no measurable quality decrease in day-to-day output.
 </CalloutBox>
-
-### Keep Notes on What Works
-
-Track which combinations of model and reasoning effort produce the best results for your team's specific workflows. What works well for one codebase may not be optimal for another — a team working on a complex distributed system may need Opus more frequently than a team building a CRUD application.
-
-Share these observations across your engineering organization so teams benefit from each other's experience. When you notice a model regression or a particularly effective configuration, report it through your Factory contact or community channels so the broader ecosystem can benchmark and adapt.
 
 ## Summary
 

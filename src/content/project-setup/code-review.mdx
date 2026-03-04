@@ -326,88 +326,19 @@ These practices help you get the most value from Droid's code review capabilitie
 
 ### Review Frequently, Not Just Before Commits
 
-Run `/review` with "uncommitted changes" throughout your development session, not just as a final check before committing. Early feedback catches issues when they are easiest and cheapest to fix. Reviewing frequently also helps you learn patterns — over time, you will internalize the kinds of issues Droid catches and write code that avoids them from the start.
+Run `/review` with "uncommitted changes" throughout your development session, not just as a final check. Early feedback catches issues when they are cheapest to fix. Over time, you will internalize the patterns Droid catches and write code that avoids them.
 
 ### Use Custom Instructions for Domain-Specific Concerns
 
-Every team has unique quality concerns that general-purpose reviews may not emphasize. Use custom review instructions to target what matters most to your organization:
-
-```bash
-# Security-focused review for a financial application
-> /review
-# Custom: "Check for PCI-DSS compliance issues, ensure no
-#  cardholder data is logged, verify all payment flows use
-#  encrypted channels."
-
-# Accessibility-focused review for a consumer application
-> /review
-# Custom: "Check for WCAG 2.1 AA compliance: proper aria
-#  attributes, keyboard navigation, screen reader support,
-#  color contrast ratios."
-```
+Use custom review instructions to target what matters most to your organization — PCI-DSS compliance for financial applications, WCAG accessibility checks for consumer applications, or any domain-specific standards that general-purpose reviews may not emphasize.
 
 ### Triage by Severity
 
-Not all findings require the same urgency. Establish a team convention for how each severity level maps to action:
-
-- **P0**: Fix immediately — do not merge until resolved
-- **P1**: Fix before merge — address in the current PR
-- **P2**: Track as follow-up — create a ticket, fix in the next sprint
-- **P3**: Optional — address during routine refactoring or ignore if trivial
+Establish a team convention: P0 findings must be fixed before merge, P1 should be addressed in the current PR, P2 goes to the next sprint, and P3 is optional. Address P0 and P1 items first, then decide which P2 items are worth the effort in the current PR.
 
 <CalloutBox type="info">
-Droid's review findings include specific file locations and line numbers, making it easy to navigate directly to each issue. When working through findings, address P0 and P1 items first, then decide which P2 items are worth the effort in the current PR versus deferring to a follow-up.
+Your `AGENTS.md` file enhances code review quality. When Droid knows your project's conventions, its review findings flag convention violations specific to your team, not just generic best practices. Include your coding standards, architecture patterns, and security requirements for tailored reviews.
 </CalloutBox>
-
-### Combine with AGENTS.md
-
-Your `AGENTS.md` file enhances code review quality. When Droid knows your project's conventions, its review findings are more relevant — it can flag convention violations specific to your team, not just generic best practices. Include your coding standards, architecture patterns, and security requirements in `AGENTS.md` to get reviews tailored to your project.
-
-## Common Review Scenarios
-
-### Pre-PR Review
-
-The most common use case. Before opening a pull request, run a base branch review to simulate what a human reviewer would see:
-
-```bash
-droid
-> /review
-# Select: Review against a base branch
-# Choose: origin/main
-# Address P0/P1 findings, then open your PR
-```
-
-### Quick WIP Check
-
-During active development, verify your work-in-progress does not have obvious issues:
-
-```bash
-> /review
-# Select: Review uncommitted changes
-# Get instant feedback, keep developing
-```
-
-### Post-Merge Audit
-
-After merging a teammate's PR, review their commit to understand the changes and catch anything the original review missed:
-
-```bash
-> /review
-# Select: Review a commit
-# Browse recent commits, select the merge commit
-```
-
-### Security Audit
-
-Before a release or compliance check, run a targeted security review:
-
-```bash
-> /review
-# Select: Custom review instructions
-# Enter: "Comprehensive security audit: check for injection
-#  vulnerabilities, authentication bypasses, data exposure,
-#  insecure dependencies, and OWASP Top 10 issues."
-```
 
 <CalloutBox type="try">
 Start a Droid session in a project where you have uncommitted changes. Run `/review` and select "Review uncommitted changes." Read through the findings, paying attention to the severity levels. Fix any P0 or P1 issues, then run `/review` again to see if the findings are resolved. This feedback loop builds intuition for the kinds of issues Droid catches.
@@ -415,19 +346,7 @@ Start a Droid session in a project where you have uncommitted changes. Run `/rev
 
 ## Enterprise Considerations
 
-For organizations deploying AI-powered code review at scale, several additional factors improve the return on investment.
-
-### Standardized Review Process
-
-Establish a team convention that every PR receives at least one AI review before human review. This ensures a consistent baseline of quality regardless of team workload, reviewer availability, or the complexity of the changeset. The AI review catches routine issues, freeing human reviewers to focus on architectural decisions and business logic.
-
-### Review Metrics
-
-Track the distribution of findings by severity level across your organization. A high ratio of P0/P1 findings may indicate areas where developers need additional training or where `AGENTS.md` conventions need to be clearer. A consistently low ratio of significant findings suggests the team is producing high-quality code and the review process is working effectively.
-
-### Custom Review Guidelines
-
-Enterprise teams can configure review guidelines that reflect their organization's specific standards. These guidelines layer on top of Droid's built-in review rubric, adding domain-specific checks for compliance requirements, internal coding standards, and architectural patterns unique to your organization.
+For organizations deploying AI-powered code review at scale, establish a convention that every PR receives at least one AI review before human review. This ensures a consistent quality baseline regardless of team workload or reviewer availability. Track finding severity distributions across your organization — a high P0/P1 ratio may indicate areas needing additional training or clearer `AGENTS.md` conventions.
 
 <CalloutBox type="warning">
 AI-powered review is a complement to human review, not a replacement. Droid excels at catching pattern-based issues, convention violations, and common bugs across large changesets. Human reviewers remain essential for evaluating architectural decisions, business logic correctness, and the overall design direction of a feature.

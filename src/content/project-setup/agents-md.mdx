@@ -309,17 +309,6 @@ If your `AGENTS.md` contains stale or incorrect instructions, Droid follows them
 4. Take over — pair-program the final changes if the agent is struggling
 </ExpandableExample>
 
-## Warning Signs of Agent Drift
-
-Even with a good `AGENTS.md`, agents can occasionally drift from the intended path. Watch for these warning signs:
-
-- Plans that rewrite themselves mid-execution
-- Edits outside the declared file paths or directories
-- Fixes claimed without failing tests to prove they work
-- Diffs bloated with unrelated changes
-
-When you spot these signs, the recovery playbook is straightforward: tighten the specification, salvage valid work, restart with improved instructions, or take over the final changes yourself.
-
 <Quiz
   question="In the AGENTS.md discovery hierarchy, which file takes precedence when Droid is editing a file in packages/api/src/?"
   options={[
@@ -334,46 +323,7 @@ When you spot these signs, the recovery playbook is straightforward: tighten the
 
 ## Enterprise Team Rollout
 
-Rolling out `AGENTS.md` across an enterprise organization requires a deliberate approach. The following strategy has proven effective for teams ranging from ten to several hundred engineers.
-
-### Phase 1: Champion Team
-
-Start with a single team that is already enthusiastic about AI-assisted development. Have them write an `AGENTS.md` for their primary repository and use Droid for two weeks. Collect feedback on what works and what is missing.
-
-### Phase 2: Template Creation
-
-Based on the champion team's experience, create organization-wide templates for different project types: frontend applications, backend services, data pipelines, and infrastructure repositories. Each template includes the sections most relevant to that project type.
-
-```markdown
-# Template: Backend Service AGENTS.md
-
-## Build & Test
-- Build: `<your-build-command>`
-- Test: `<your-test-command>`
-- Lint: `<your-lint-command>`
-
-## Architecture
-<One paragraph describing the service architecture>
-
-## Conventions
-- <Your top coding conventions>
-
-## Security
-- <Authentication and authorization patterns>
-- <Sensitive data handling rules>
-
-## Git Workflows
-- <Branching strategy>
-- <Commit message format>
-```
-
-### Phase 3: Organization-Wide Rollout
-
-Distribute templates through your internal developer portal or wiki. Include `AGENTS.md` as a required file in your project scaffolding tools. Add a CI check that warns when `AGENTS.md` is missing from a repository.
-
-### Phase 4: Continuous Improvement
-
-Establish a quarterly review cadence where teams update their `AGENTS.md` files. Pair this with retrospectives on Droid usage — which sessions went well, where did Droid struggle, and what additional context would have helped.
+Rolling out `AGENTS.md` across an enterprise organization requires a phased approach: start with a champion team that writes and tests an `AGENTS.md` for two weeks, then create organization-wide templates for different project types (frontend, backend, data pipelines, infrastructure). Distribute templates through your developer portal, include `AGENTS.md` in project scaffolding tools, and add a CI check that warns when the file is missing. Establish a quarterly review cadence where teams update their files alongside retrospectives on Droid usage.
 
 <CalloutBox type="info">
 Enterprise teams that invest in `AGENTS.md` quality see the largest return on AI tooling investment. A comprehensive, accurate briefing file is the single highest-leverage action you can take to improve Droid's output quality across your organization.
@@ -381,17 +331,11 @@ Enterprise teams that invest in `AGENTS.md` quality see the largest return on AI
 
 ### Cross-Agent Compatibility
 
-Because `AGENTS.md` is a plain Markdown file with no proprietary syntax, it works across the entire AI development ecosystem. Teams where some engineers prefer Cursor, others prefer Aider, and others use Droid can all benefit from the same file. This reduces the maintenance burden — you write one document, and every AI tool in your organization benefits.
-
-The compatible tools include Droid, Cursor, Aider, Gemini CLI, Jules, Codex, Zed, Phoenix, and many more. Rather than introducing another proprietary file format, `AGENTS.md` uses a standard that works everywhere.
-
-<CalloutBox type="tip">
-When rolling out `AGENTS.md` across your organization, frame it as a tool-agnostic investment. Even if your team switches AI tools in the future, the conventions and context documented in `AGENTS.md` remain valuable. It is documentation that happens to be machine-readable — not a vendor lock-in.
-</CalloutBox>
+Because `AGENTS.md` is plain Markdown with no proprietary syntax, it works across the entire AI development ecosystem — Droid, Cursor, Aider, Gemini CLI, Jules, Codex, Zed, Phoenix, and others. You write one document, and every AI tool in your organization benefits. Frame it as a tool-agnostic investment: even if your team switches AI tools, the conventions documented in `AGENTS.md` remain valuable.
 
 ## Getting Started
 
-The fastest path to a productive `AGENTS.md` is to start small and iterate. Follow these steps:
+The fastest path to a productive `AGENTS.md` is to start small and iterate:
 
 1. Create an `AGENTS.md` file at your repository root
 2. Add your Build & Test section with exact commands
@@ -399,8 +343,6 @@ The fastest path to a productive `AGENTS.md` is to start small and iterate. Foll
 4. List your top five coding conventions
 5. Start a Droid session and test the output quality
 6. Iterate based on where Droid's output diverges from your expectations
-
-Pick one modest bug or small feature from your backlog. Write three clear sentences that state where to begin, how to reproduce the issue, and what proof signals completion. Run Droid through Explore → Plan → Code → Verify, review the evidence, and merge. Then expand your `AGENTS.md` based on what you learned.
 
 ## Summary
 
