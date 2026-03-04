@@ -1,3 +1,134 @@
-{/* Lesson content will be provided by the content worker */}
+{/* Sample lesson — demonstrates all interactive components end-to-end */}
 
-This lesson is under development. Full content for "What is Factory & Droid?" will cover the Factory platform overview, Droid installation, and your first productive setup.
+## What is Factory?
+
+Factory is an **AI software engineering platform** that integrates directly into your development workflow. At its core is **Droid** — an autonomous coding agent that understands your codebase, follows your conventions, and accelerates your team's output.
+
+Unlike generic AI assistants, Droid operates within your project context. It reads your `AGENTS.md`, respects your linting rules, and proposes changes through a structured approval workflow. This makes it suitable for enterprise teams where consistency, compliance, and code quality are non-negotiable.
+
+### Why Teams Adopt Factory
+
+Organizations adopt Factory for three key reasons:
+
+1. **Productivity** — Engineers complete tasks faster with AI-assisted code generation, review, and refactoring.
+2. **Consistency** — Droid follows project conventions defined in `AGENTS.md`, producing code that matches your team's standards.
+3. **Onboarding** — New team members ramp up faster when Droid handles boilerplate and explains codebase patterns.
+
+<CalloutBox type="info">
+Factory is designed for professional engineering teams. All features work with your existing CI/CD pipelines, version control, and code review processes.
+</CalloutBox>
+
+## Installing Factory
+
+Getting started takes less than a minute. Install the CLI globally:
+
+```bash
+curl -fsSL https://docs.factory.ai/install.sh | sh
+```
+
+Verify the installation:
+
+```bash
+droid --version
+```
+
+You can also install via npm if you prefer a Node.js-based setup:
+
+```typescript
+// Example: checking Droid version programmatically
+import { execSync } from "child_process";
+
+const version = execSync("droid --version", { encoding: "utf-8" }).trim();
+console.log(`Droid version: ${version}`);
+```
+
+<CalloutBox type="tip">
+Add `droid` to your project's `devDependencies` so every team member uses the same version. This prevents inconsistencies across environments.
+</CalloutBox>
+
+### System Requirements
+
+Before installing, verify your environment meets these requirements:
+
+| Requirement    | Minimum       | Recommended     |
+| -------------- | ------------- | --------------- |
+| Node.js        | v18.0+        | v20 LTS         |
+| Operating System | macOS, Linux | macOS (ARM)     |
+| RAM            | 4 GB          | 8 GB+           |
+| Disk Space     | 500 MB        | 1 GB            |
+
+<CalloutBox type="warning">
+Windows users should use WSL 2 for the best experience. Native Windows support is in beta and may have limitations with certain file system operations.
+</CalloutBox>
+
+## Your First Droid Command
+
+Once installed, navigate to any project directory and start a session:
+
+```bash
+cd your-project
+droid
+```
+
+Droid will analyze your project structure, read any existing `AGENTS.md` file, and present its terminal user interface (TUI). From here you can ask questions, request code changes, or run commands — all within the context of your codebase.
+
+<CalloutBox type="try">
+Open a terminal right now, navigate to a project, and run `droid`. Explore the TUI for a few minutes before continuing to the next section.
+</CalloutBox>
+
+## Key Concepts
+
+Understanding these concepts will help you get the most out of Factory:
+
+- **Sessions** — Each `droid` invocation creates a session with full project context.
+- **Approval workflow** — Droid proposes changes; you review and approve before they are applied.
+- **AGENTS.md** — A configuration file that tells Droid about your project conventions, build commands, and architecture.
+- **Slash commands** — Commands like `/review`, `/model`, and `/help` that control Droid behavior within a session.
+
+<ExpandableExample title="Example: What a Droid session looks like">
+When you run `droid` in a project directory, you will see something like this:
+
+```
+$ droid
+  ┌─ Droid v2.5.0
+  │  Model: Claude Sonnet 4
+  │  Context: 47 files indexed
+  │  AGENTS.md: found
+  └─
+  > How can I help you today?
+```
+
+Droid indexes your project files, loads your configuration, and is ready to assist. You can type natural language requests like "Add input validation to the signup form" and Droid will propose the changes for your review.
+</ExpandableExample>
+
+<ExpandableExample title="Example: How Droid handles a multi-file refactor">
+When asked to perform a larger refactor, Droid breaks the work into steps and shows you each change before applying it. Here is a typical interaction for renaming a utility function across a codebase:
+
+**You:** Rename the `getCwd` function to `getCurrentWorkingDirectory` everywhere.
+
+**Droid:** I found 12 references across 6 files. Here is my plan:
+
+1. Update the function declaration in `src/utils/path.ts`
+2. Update all imports in `src/commands/*.ts` (4 files)
+3. Update the test file `tests/utils/path.test.ts`
+
+Each change is presented as a diff for your approval. You can accept all changes at once or review them file-by-file. This structured approach ensures nothing is missed in large refactoring operations.
+</ExpandableExample>
+
+<Quiz
+  question="What is the primary purpose of the AGENTS.md file?"
+  options={[
+    "To store API keys and secrets for Droid",
+    "To define project conventions and context for Droid",
+    "To log all Droid session activity",
+    "To configure CI/CD pipeline integrations"
+  ]}
+  correctIndex={1}
+  explanation="AGENTS.md tells Droid about your project's conventions, build commands, architecture decisions, and other context. This allows Droid to generate code that matches your team's standards."
+/>
+
+---
+
+## Next Steps
+
+Now that you understand what Factory is and how to install it, proceed to the next lesson where you will learn to navigate the TUI, use keyboard shortcuts, and run your first productive commands.

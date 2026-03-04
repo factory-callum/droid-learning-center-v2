@@ -34,7 +34,7 @@ export function LessonView({
       : null;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-w-0 flex-1 flex-col">
       {/* Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="px-4 py-3 sm:px-6">
         <ol className="flex flex-wrap items-center gap-1 font-mono text-xs text-neutral-500">
@@ -81,7 +81,7 @@ export function LessonView({
 
       {/* Lesson content */}
       <div className="flex-1 px-4 py-4 sm:px-6">
-        <article className="prose mx-auto max-w-3xl">
+        <article className="prose mx-auto max-w-3xl overflow-hidden">
           <h1>{lesson.title}</h1>
           <p className="text-sm text-neutral-500">
             {track.title} · Lesson {lesson.order} · {lesson.duration}
