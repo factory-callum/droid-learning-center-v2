@@ -227,7 +227,7 @@ export function LessonSidebar() {
                               {lesson.order}
                             </span>
                           )}
-                          <span className="truncate">{lesson.title}</span>
+                          <span className="truncate font-mono">{lesson.title}</span>
                         </Link>
                       </li>
                     );

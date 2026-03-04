@@ -46,9 +46,12 @@ export function TrackCard({ track }: TrackCardProps) {
   const firstLessonSlug = lessons[0]?.slug ?? "";
   const href = `/tracks/${track.slug}/${firstLessonSlug}`;
 
+  // Always link to the track/lesson route. Auth gating happens at the lesson level
+  // via LoginGate, not at the track card level. This ensures tracks 3-5 link to
+  // their content routes even when unauthenticated.
   return (
     <Link
-      href={isLocked ? "/login" : href}
+      href={href}
       className="group relative flex flex-col rounded-md border border-dashed border-neutral-800 bg-dark-base-secondary p-5 transition-colors duration-150 hover:border-neutral-600"
       data-track-slug={track.slug}
     >

@@ -120,11 +120,14 @@ describe("Tracks Page", () => {
     ).toBeInTheDocument();
   });
 
-  it("gated track cards link to /login when unauthenticated", () => {
+  it("gated track cards link to track route even when unauthenticated", () => {
     render(<TracksPage />);
-    // Find the Workflow Optimization track card (gated)
+    // Auth gating happens at the lesson level via LoginGate, not at the track card level
     const workflowCard = screen.getByText("Workflow Optimization").closest("a");
-    expect(workflowCard).toHaveAttribute("href", "/login");
+    expect(workflowCard).toHaveAttribute(
+      "href",
+      "/tracks/workflow-optimization/specification-mode",
+    );
   });
 
   it("gated track cards link to first lesson when authenticated", () => {
