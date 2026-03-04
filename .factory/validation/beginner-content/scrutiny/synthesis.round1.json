@@ -1,0 +1,100 @@
+{
+  "milestone": "beginner-content",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && cd \"/Users/callummiles/Documents/code/droid-learning-center-v2\" && npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && cd \"/Users/callummiles/Documents/code/droid-learning-center-v2\" && npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && cd \"/Users/callummiles/Documents/code/droid-learning-center-v2\" && npx eslint .",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 3,
+    "passed": 1,
+    "failed": 2,
+    "failedFeatures": [
+      "track-1-content",
+      "track-2-content"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "track-1-content",
+      "severity": "blocking",
+      "description": "Incorrect installation command in Lesson 1 (`npm install -g @anthropic-ai/droid`) at commit dba2123; does not match Factory documentation."
+    },
+    {
+      "featureId": "track-1-content",
+      "severity": "blocking",
+      "description": "Lesson `how-to-talk-to-a-droid.mdx` exceeds the 3000-word cap by the feature's own wc-based verification (3090 words)."
+    },
+    {
+      "featureId": "track-2-content",
+      "severity": "blocking",
+      "description": "`agents-md.mdx` exceeds the 2000-3000 requirement at commit 00ea95a (3395 words via wc -w)."
+    },
+    {
+      "featureId": "track-2-content",
+      "severity": "blocking",
+      "description": "`code-review.mdx` exceeds the 2000-3000 requirement at commit 00ea95a (3570 words via wc -w)."
+    },
+    {
+      "featureId": "track-2-content",
+      "severity": "blocking",
+      "description": "`choosing-your-model.mdx` exceeds the 2000-3000 requirement at commit 00ea95a (3572 words via wc -w)."
+    }
+  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add an explicit startup rule requiring workers to validate mission project-root boundaries before any repository reads/commands, and to resolve conflicts between mission metadata files before proceeding.",
+      "evidence": "Multiple beginner-content reviews observed initial reads in `/Users/callummiles/Documents/code/droid-learning-center` before correction to `.../droid-learning-center-v2` due to conflicting mission path guidance.",
+      "isSystemic": true
+    },
+    {
+      "target": "skills/content-worker",
+      "suggestion": "Unify word-count acceptance criteria into one deterministic rule (raw wc vs content-only) and make verification commands/handoff expectations consistent with that single rule.",
+      "evidence": "content-worker skill currently instructs both raw `wc -w` verification and approximate markup subtraction; content-guidelines defines range as content-only, which led to acceptance mismatch in track-2-content.",
+      "isSystemic": true
+    },
+    {
+      "target": "skill registry + worker skills",
+      "suggestion": "Ensure declared feature `skillName` values are always resolvable at runtime, or provide a canonical fallback procedure in skill docs and mission guidance when registry lookup fails.",
+      "evidence": "Review evidence showed runtime failures resolving assigned skills (`content-worker` / `platform-worker`) despite corresponding skill files existing, resulting in ad-hoc fallback behavior.",
+      "isSystemic": true
+    },
+    {
+      "target": "handoff schema/policy",
+      "suggestion": "Require `skillFeedback.followedProcedure` to be false whenever deviations are recorded, or enforce empty deviations when followedProcedure is true.",
+      "evidence": "track-1-content handoff marked followedProcedure=true while also logging a procedural deviation, creating contradictory validation metadata.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Stale install URL in `.factory/library/factory-features.md` (`https://factory.ai/install` vs `https://app.factory.ai/cli`).",
+      "reason": "ambiguous"
+    },
+    {
+      "observation": "Mission path inconsistency noted in multiple review reports.",
+      "reason": "duplicate"
+    },
+    {
+      "observation": "Skill-resolution mismatch noted in multiple review reports.",
+      "reason": "duplicate"
+    }
+  ],
+  "previousRound": null
+}

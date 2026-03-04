@@ -1,0 +1,38 @@
+{
+  "featureId": "fix-beginner-content-word-counts",
+  "reviewedAt": "2026-03-04T17:28:55Z",
+  "commitId": "1b132539f2dfc6229b36aab55552ad3bfde5642b",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The fix resolves both prior blocking failures (installation command is corrected and all six beginner lesson files are now under 3000 raw words), but the commit introduces a new blocking regression by removing a fenced code block despite an explicit requirement not to remove code blocks.",
+    "issues": [
+      {
+        "file": "src/content/getting-started/how-to-talk-to-a-droid.mdx",
+        "line": 361,
+        "severity": "blocking",
+        "description": "Commit 1b13253 removes a fenced bash code block in the 'Start Fresh When Context Gets Cluttered' section (diff hunk @@ -366,19 +360,11 shows deleted lines `-```bash` ... `-````). This violates the feature requirement: 'Do NOT remove any interactive components (Quiz, ExpandableExample, CalloutBox) or code blocks.'"
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The feature requires `content-worker`, but runtime skill invocation failed even though the skill file exists; AGENTS.md only documents a different missing skill (`platform-worker`), so shared state is incomplete for this recurring blocker.",
+      "evidence": "Transcript skeleton for worker session d7e2122f-2514-4c67-a473-e6d557b6d24a shows `Tool: Skill {\"skill\":\"content-worker\"}` followed by failure. Skill file exists at `.factory/skills/content-worker/SKILL.md`. Mission AGENTS.md 'Known Pre-Existing Issues' mentions only 'Platform-worker skill not found'."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Mission path state remains inconsistent and caused initial work in the wrong repository path before correction.",
+      "evidence": "`/Users/callummiles/.factory/missions/2604d674-fe06-47f8-882d-d9077936cfc0/working_directory.txt` points to `/Users/callummiles/Documents/code/droid-learning-center`, while mission AGENTS.md declares `/Users/callummiles/Documents/code/droid-learning-center-v2` as the project directory; transcript skeleton shows initial tool calls against the old path then correction."
+    },
+    {
+      "area": "conventions",
+      "observation": "Word-count guidance is still inconsistent across shared state artifacts, which can lead to acceptance ambiguity.",
+      "evidence": "`.factory/skills/content-worker/SKILL.md` says to verify with `wc -w` and later treat it as rough by subtracting ~10% markup, while `.factory/library/content-guidelines.md` defines the 2000-3000 target as content-only excluding MDX markup. This mismatch previously contributed to over-limit submissions and remains unresolved."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/beginner-content/scrutiny/reviews/track-1-content.json; .factory/validation/beginner-content/scrutiny/reviews/track-2-content.json",
+  "summary": "Fix commit 1b13253 successfully addresses the prior blocking failures (correct install command and all beginner lessons under 3000 raw words), but fails review due to a new blocking requirement violation: a code block was removed from `how-to-talk-to-a-droid.mdx` despite explicit instructions not to remove code blocks."
+}
