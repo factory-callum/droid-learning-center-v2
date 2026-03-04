@@ -1,0 +1,43 @@
+{
+  "milestone": "certification-polish",
+  "groupId": "cert-celebration-rerun-round3",
+  "surface": "web-ui",
+  "assertions": [
+    {
+      "id": "VAL-CERT-005",
+      "status": "pass",
+      "evidence": "Session cert-polish-round3-u1 with account utv-cert-polish-u1@factory.test. Pre-unlock at http://localhost:3100/profile showed locked master message ('Complete all 15 lessons...') and Scaling Up 1/2 (screenshot: flows/artifacts/cert-celebration-round3-preunlock-profile.png). After completing final lesson at http://localhost:3100/tracks/scaling-up/missions and returning to /profile, wait --fn for [data-testid='confetti-container'] succeeded and timed capture shows confetti pieces visibly on-screen (screenshot: flows/artifacts/cert-celebration-round3-profile-confetti-visible-verified.png). Final post-animation state captured with all track bars 100% and Droid Whisperer congratulatory text (screenshot: flows/artifacts/cert-celebration-round3-profile-post-celebration-100.png).",
+      "reason": "Visible celebratory effect appears at unlock transition (confetti present during locked→unlocked change), not only as static post-state."
+    },
+    {
+      "id": "VAL-CROSS-006",
+      "status": "pass",
+      "evidence": "Reachability confirmed (curl http://localhost:3100 => 200). Logged in via /login?returnUrl=%2Fprofile as utv-cert-polish-u1@factory.test. Completion trigger executed by marking final lesson complete on /tracks/scaling-up/missions (sidebar updated to Scaling Up 2/2). Profile snapshot after completion shows 5/5 track progress bars at 100% and master badge text '🎉 Congratulations! You've mastered all tracks and earned the Droid Whisperer badge.' at /profile (screenshot: flows/artifacts/cert-celebration-round3-profile-post-celebration-100.png), with unlock-time confetti visibly captured in flows/artifacts/cert-celebration-round3-profile-confetti-visible-verified.png.",
+      "reason": "Full certification end-state is satisfied (all tracks 100%, all badges unlocked) and includes visible unlock celebration for Droid Whisperer."
+    }
+  ],
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "frictions": [
+    {
+      "description": "Confetti is short-lived (~4s), so static profile screenshots can miss the unlock effect.",
+      "resolved": true,
+      "resolution": "Captured unlock moment by waiting for [data-testid='confetti-container'] then taking screenshot immediately.",
+      "affectedAssertions": [
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    },
+    {
+      "description": "Browser console includes recurring React dev error from LoginForm ('Cannot update a component while rendering a different component').",
+      "resolved": false,
+      "resolution": "No fix attempted (out of scope for assigned assertions).",
+      "affectedAssertions": [
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    }
+  ],
+  "blockers": []
+}

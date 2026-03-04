@@ -1,0 +1,29 @@
+{
+  "milestone": "certification-polish",
+  "round": 3,
+  "status": "pass",
+  "generatedAt": "2026-03-04T22:18:55.750180+00:00",
+  "assertionsSummary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-CERT-005",
+    "VAL-CROSS-006"
+  ],
+  "failedAssertions": [],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added confetti timing guidance for celebration assertions: wait for [data-testid='confetti-container'] and capture immediately.",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/synthesis.round2.json",
+  "flowReports": [
+    "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/cert-celebration-rerun-round3.json"
+  ]
+}

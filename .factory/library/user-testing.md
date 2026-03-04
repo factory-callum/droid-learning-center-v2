@@ -34,6 +34,7 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 - In headless `agent-browser`, `navigator.clipboard.readText()` can be blocked; for copy assertions, validate by observing UI copied-state and/or instrumenting `clipboard.writeText` in-session.
 - During browser validation, Track progress updates can emit non-blocking React hydration mismatch warnings because server-rendered 0% differs from client localStorage state; treat as known noise unless UI state is incorrect.
 - After bulk completion changes (e.g., full-certification setup), `/profile` can briefly show a transient `Loading...` state before badges/progress settle. Wait for final rendered state before capturing assertion evidence.
+- Droid Whisperer confetti is short-lived (~4s); for celebration assertions, wait for `[data-testid='confetti-container']` and capture evidence immediately.
 
 ## Flow Validator Guidance: web-ui
 - Use only your assigned account email and data namespace in notes/screenshots.
