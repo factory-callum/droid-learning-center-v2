@@ -1,0 +1,45 @@
+{
+  "featureId": "track-2-content",
+  "reviewedAt": "2026-03-04T17:14:39Z",
+  "commitId": "00ea95a",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature delivers substantial Track 2 lesson content with required interactive components, but it does not meet the explicit 2000-3000 word requirement per lesson: all three committed lesson files exceed 3000 words in raw verification counts.",
+    "issues": [
+      {
+        "file": "src/content/project-setup/agents-md.mdx",
+        "line": 1,
+        "severity": "blocking",
+        "description": "Word count exceeds the stated 2000-3000 per-lesson limit. Commit content at 00ea95a reports 3395 words for this file (`git show 00ea95a:src/content/project-setup/agents-md.mdx | wc -w`)."
+      },
+      {
+        "file": "src/content/project-setup/code-review.mdx",
+        "line": 1,
+        "severity": "blocking",
+        "description": "Word count exceeds the stated 2000-3000 per-lesson limit. Commit content at 00ea95a reports 3570 words for this file (`git show 00ea95a:src/content/project-setup/code-review.mdx | wc -w`)."
+      },
+      {
+        "file": "src/content/project-setup/choosing-your-model.mdx",
+        "line": 1,
+        "severity": "blocking",
+        "description": "Word count exceeds the stated 2000-3000 per-lesson limit. Commit content at 00ea95a reports 3572 words for this file (`git show 00ea95a:src/content/project-setup/choosing-your-model.mdx | wc -w`)."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Word-count guidance is ambiguous across shared state and likely caused this miss. The skill tells workers to use `wc -w` on raw MDX and also to subtract an estimated markup percentage, while library guidance defines the limit as content-only. This leaves acceptance criteria non-deterministic.",
+      "evidence": ".factory/skills/content-worker/SKILL.md:52 ('use wc -w on raw text'), :119 ('subtract ~10% for markup'); .factory/library/content-guidelines.md:45 ('content only, excluding MDX markup'). Transcript/handoff accepted 3395/3570/3572 raw words as in-range."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Mission path state is inconsistent: mission AGENTS specifies the v2 repo, but working_directory points to the old repo. The worker spent effort reconciling this before implementation.",
+      "evidence": "Mission AGENTS.md:14 sets project directory to /Users/callummiles/Documents/code/droid-learning-center-v2, while mission working_directory.txt:1 points to /Users/callummiles/Documents/code/droid-learning-center. Transcript skeleton shows initial tool calls against the non-v2 path, then correction."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed handoff, transcript skeleton, skill expectations, and commit 00ea95a diff. Content quality and interactive-element coverage are strong, but the feature fails its explicit per-lesson word-count requirement because all three Track 2 lesson files are over 3000 words by the raw verification method used in the feature checks."
+}

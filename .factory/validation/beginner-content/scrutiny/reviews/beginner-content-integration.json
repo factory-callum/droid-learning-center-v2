@@ -1,0 +1,31 @@
+{
+  "featureId": "beginner-content-integration",
+  "reviewedAt": "2026-03-04T17:12:57.860Z",
+  "commitId": "e101bc6",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The commit is narrowly scoped to integration fallout (Track 2 content-length reductions and one npm install command correction) and does not introduce functional regressions in lesson structure. The transcript and handoff provide evidence that the required validator suite and manual integration checks were executed for Tracks 1-2.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Assigned skill/procedure tracking is still inconsistent: the feature is configured with `platform-worker`, but transcript execution used `mission-worker-base` and never invoked `platform-worker` directly.",
+      "evidence": "features.json (beginner-content-integration) sets `skillName` to `platform-worker`; transcript skeleton for workerSessionId dc3eae31-98c9-44f3-bf09-362f3d204af0 shows Skill calls to `mission-worker-base`; skill file exists at .factory/skills/platform-worker/SKILL.md."
+    },
+    {
+      "area": "conventions",
+      "observation": "Early transcript steps accessed the off-limits legacy project before the worker corrected to the mission project, suggesting startup procedure should force AGENTS boundary confirmation before any repository reads.",
+      "evidence": "Transcript skeleton head shows Read calls to /Users/callummiles/Documents/code/droid-learning-center/.factory/services.yaml and /Users/callummiles/Documents/code/droid-learning-center/README.md, then a correction after reading mission AGENTS.md."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Shared library reference appears stale for CLI install URL, causing avoidable reconciliation work during content-accuracy checks.",
+      "evidence": ".factory/library/factory-features.md lists installation as `curl -fsSL https://factory.ai/install | sh`, while the worker validated live docs via WebSearch and retained `curl -fsSL https://app.factory.ai/cli | sh` in lesson content."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed beginner-content-integration end-to-end (feature metadata, handoff, transcript skeleton, and commit e101bc6 diff). Implementation is acceptable and feature requirements are sufficiently evidenced; no blocking or non-blocking code defects were found in the submitted changes. Logged shared-state observations for recurring skill-registration/procedure alignment, startup boundary enforcement, and a stale library reference."
+}

@@ -1,0 +1,50 @@
+{
+  "featureId": "track-1-content",
+  "reviewedAt": "2026-03-04T17:14:04Z",
+  "commitId": "dba2123",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature substantially replaces stub content with comprehensive enterprise-focused lessons and includes required interactive components, but it misses key contract requirements on content accuracy and strict word-count bounds.",
+    "issues": [
+      {
+        "file": "src/content/getting-started/what-is-factory.mdx",
+        "line": 122,
+        "severity": "blocking",
+        "description": "Installation guidance is incorrect in this commit (`npm install -g @anthropic-ai/droid`). The feature requires accurate Factory documentation references and installation instructions; this command was later corrected in a follow-up commit, confirming this feature commit is inaccurate as delivered."
+      },
+      {
+        "file": "src/content/getting-started/how-to-talk-to-a-droid.mdx",
+        "line": 1,
+        "severity": "blocking",
+        "description": "The lesson exceeds the required 2000-3000 word range under the feature's own verification method (`wc -w`): 3090 words for this file at commit dba2123."
+      },
+      {
+        "file": "src/content/getting-started/what-is-factory.mdx",
+        "line": 295,
+        "severity": "non_blocking",
+        "description": "Feature description explicitly requested referencing `docs.factory.ai/cli/getting-started/overview` for Lesson 1, but this URL is not referenced in the file."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The worker attempted to invoke `content-worker`, but runtime skill resolution failed even though the skill file exists in the repository. Shared state does not clearly document this mismatch for content-worker.",
+      "evidence": "Transcript skeleton shows `## Tool: Skill` with `{ \"skill\": \"content-worker\" }` followed by `Error: Skill \"content-worker\" not found`; skill file exists at `.factory/skills/content-worker/SKILL.md`."
+    },
+    {
+      "area": "conventions",
+      "observation": "Mission shared state has conflicting project-root guidance, causing initial work in the wrong repository path.",
+      "evidence": "`{missionDir}/working_directory.txt` points to `/Users/callummiles/Documents/code/droid-learning-center`, while `{missionDir}/AGENTS.md` declares `/Users/callummiles/Documents/code/droid-learning-center-v2` as the project directory; transcript head shows initial reads from the old path, then correction."
+    },
+    {
+      "area": "skills",
+      "observation": "Handoff skill feedback metadata is internally inconsistent: it marks procedure as followed while also logging a key procedural deviation for required skill invocation.",
+      "evidence": "Handoff `skillFeedback.followedProcedure` is `true`, while `skillFeedback.deviations` includes `Invoke content-worker skill` with an explicit fallback procedure due to missing skill."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review of `track-1-content` (commit dba2123) fails due to two blocking issues: incorrect npm installation command in Lesson 1 and Lesson 3 exceeding the 3000-word cap under the feature's own wc-based verification. Content breadth and interactive element coverage are otherwise strong, and shared-state gaps were noted around skill availability and mission path consistency."
+}
