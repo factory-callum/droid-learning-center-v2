@@ -1,0 +1,76 @@
+{
+  "milestone": "certification-polish",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && cd /Users/callummiles/Documents/code/droid-learning-center-v2 && npx eslint .",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 2,
+    "passed": 0,
+    "failed": 2,
+    "failedFeatures": [
+      "profile-and-badges",
+      "responsive-polish"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "profile-and-badges",
+      "severity": "blocking",
+      "description": "Droid Whisperer celebration transition in src/app/profile/page.tsx only triggers when previous state is strictly false; users who unlock before first profile visit never see celebration."
+    },
+    {
+      "featureId": "responsive-polish",
+      "severity": "blocking",
+      "description": "Mobile header dropdown Logout button in src/components/Header.tsx (line ~207) remains below 44px touch target requirement (px-3 py-1.5 without min-height guard)."
+    },
+    {
+      "featureId": "responsive-polish",
+      "severity": "blocking",
+      "description": "Mobile header dropdown Login link in src/components/Header.tsx (line ~216) remains below 44px touch target requirement (py-2 without min-height guard)."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "library",
+      "description": "Added agent-browser command usage note to .factory/library/user-testing.md clarifying that `launch` is unsupported and documenting `open` plus `set viewport` usage.",
+      "sourceFeature": "responsive-polish"
+    }
+  ],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "platform-worker skill",
+      "suggestion": "Add an explicit browser automation command example block for responsive validation (session creation/open URL/set viewport/click/screenshot) to reduce CLI command-discovery churn.",
+      "evidence": "Feature responsive-polish transcript shows attempted `agent-browser ... launch` failure and recovery via `agent-browser --help` before testing continued.",
+      "isSystemic": false
+    },
+    {
+      "target": "platform-worker skill",
+      "suggestion": "Require worker handoffs to include explicit red/green test evidence when the skill mandates TDD-first flow, or relax the mandate if sequential implementation-first delivery is acceptable.",
+      "evidence": "Feature profile-and-badges transcript sequence implemented UI before adding tests despite skill text requiring red-phase confirmation.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Worker briefly accessed the sibling droid-learning-center repo path before switching to droid-learning-center-v2.",
+      "reason": "already-documented"
+    }
+  ],
+  "previousRound": null
+}

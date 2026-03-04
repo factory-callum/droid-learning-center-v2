@@ -1,0 +1,21 @@
+{
+  "featureId": "fix-certification-scrutiny-issues",
+  "reviewedAt": "2026-03-04T20:22:27Z",
+  "commitId": "8a38814c92709c207b5e794e0bed10822c36d5c1",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Fix commit 8a38814 adequately resolves both prior blocking findings. The profile celebration logic now handles first profile visit when Droid Whisperer is already earned via a persisted localStorage flag check, and mobile header Login/Logout controls now include explicit 44px minimum touch-target sizing. Added profile tests cover first-visit trigger, no-retrigger behavior, auto-dismiss timing, and timer cleanup.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Worker again started by reading files in the off-limits sibling repo (`droid-learning-center` without `-v2`) before correcting to the mission repo. This recurring mistake suggests startup guidance should enforce an explicit repository-path verification step earlier in worker flow.",
+      "evidence": "Transcript skeleton for workerSessionId fd7242c4-694b-4929-bb3f-9f10e0dafb4c shows early reads/globs under `/Users/callummiles/Documents/code/droid-learning-center/...`, then a later correction to `/Users/callummiles/Documents/code/droid-learning-center-v2` after noticing AGENTS.md boundaries."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/certification-polish/scrutiny/reviews/profile-and-badges.json; .factory/validation/certification-polish/scrutiny/reviews/responsive-polish.json",
+  "summary": "PASS. The fix addresses all prior blocking issues from profile-and-badges and responsive-polish, and no new blocking/non-blocking regressions were identified in the reviewed diff."
+}
