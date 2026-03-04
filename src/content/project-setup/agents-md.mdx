@@ -264,7 +264,34 @@ Require objective proof that Droid's work meets your standards. Include verifica
 | Include verification commands | Enables agent self-checking before presenting results |
 
 <CalloutBox type="try">
-Open one of your active projects right now and create an `AGENTS.md` file at the repository root. Start with just three sections: Build & Test (exact commands), Architecture (one paragraph), and Conventions (your top five coding rules). Then start a Droid session and ask it to make a small change. Compare the output quality with and without the file.
+
+Open one of your active projects right now and create an `AGENTS.md` file at the repository root. Use this minimal template to get started:
+
+```markdown
+# Build & Test
+- Install: `npm ci`
+- Build: `npm run build`
+- Test: `npm test`
+- Lint: `npx eslint .`
+
+# Architecture
+Next.js App Router, TypeScript strict, Prisma ORM.
+
+# Conventions
+- Named exports only
+- Use `@/` path alias for imports
+- Validate inputs with Zod
+```
+
+Follow these steps to verify it works:
+
+1. Save the file as `AGENTS.md` at the repository root
+2. Start a Droid session with `factory` in the same directory
+3. Ask Droid to make a small change (for example, "add a health check endpoint")
+4. Compare the output quality with and without the file — you should see Droid follow your conventions immediately
+
+Refer to the [AGENTS.md documentation](https://docs.factory.ai/cli/configuration/agents-md) for the full reference guide.
+
 </CalloutBox>
 
 ## How Agents Use AGENTS.md
