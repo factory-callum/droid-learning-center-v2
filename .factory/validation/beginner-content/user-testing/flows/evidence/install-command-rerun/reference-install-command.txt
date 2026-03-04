@@ -1,0 +1,1 @@
+10:- **Installation**: `curl -fsSL https://factory.ai/install | sh` or npm

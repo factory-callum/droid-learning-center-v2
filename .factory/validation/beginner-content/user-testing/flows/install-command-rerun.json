@@ -1,0 +1,92 @@
+{
+  "groupId": "install-command-rerun",
+  "testedAt": "2026-03-04T18:11:21.605450+00:00",
+  "credentials": {
+    "account": "validator-r2-install@factory.ai",
+    "namespace": "bc-r2-install"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl",
+    "python3",
+    "Grep"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-010",
+      "status": "pass",
+      "evidence": {
+        "url": "http://localhost:3100/tracks/getting-started/what-is-factory",
+        "visibleTextSnippet": "# Install the Factory CLI (macOS / Linux)\ncurl -fsSL https://factory.ai/install | sh",
+        "officialReferenceSnippet": "10:- **Installation**: `curl -fsSL https://factory.ai/install | sh` or npm",
+        "screenshots": [
+          "flows/evidence/install-command-rerun/what-is-factory-install-section.png",
+          "flows/evidence/install-command-rerun/what-is-factory-full-page.png"
+        ],
+        "consoleStatus": {
+          "errors": [],
+          "messages": [
+            {
+              "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+              "timestamp": 1772647844294,
+              "type": "info"
+            },
+            {
+              "text": "[HMR] connected",
+              "timestamp": 1772647844313,
+              "type": "log"
+            }
+          ]
+        },
+        "networkStatus": "URL=http://localhost:3100/tracks/getting-started/what-is-factory STATUS=200",
+        "matchCheck": {
+          "expectedInstallCommand": "curl -fsSL https://factory.ai/install | sh",
+          "observedInstallCommand": "# Install the Factory CLI (macOS / Linux)\ncurl -fsSL https://factory.ai/install | sh",
+          "matchesOfficial": true
+        }
+      },
+      "reasonIfNotPass": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "commandsRun": [
+    "curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100",
+    "agent-browser --session bc-r2-install open http://localhost:3100/login",
+    "agent-browser --session bc-r2-install fill @e6 \"validator-r2-install@factory.ai\"",
+    "agent-browser --session bc-r2-install click @e7",
+    "agent-browser --session bc-r2-install open http://localhost:3100/tracks/getting-started/what-is-factory",
+    "agent-browser --session bc-r2-install screenshot .../what-is-factory-install-section.png",
+    "agent-browser --session bc-r2-install screenshot --full .../what-is-factory-full-page.png",
+    "agent-browser --session bc-r2-install errors --json",
+    "agent-browser --session bc-r2-install console --json",
+    "curl -s -o /dev/null -w \"URL=%{url_effective} STATUS=%{http_code}\" http://localhost:3100/tracks/getting-started/what-is-factory",
+    "agent-browser --session bc-r2-install close"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Login via email flow with assigned validator account",
+      "observed": "Login succeeded and redirected to /.",
+      "url": "http://localhost:3100/login"
+    },
+    {
+      "action": "Navigate to Track 1 lesson \"What is Factory & Droid?\" and inspect install code block",
+      "observed": "Rendered install command is `curl -fsSL https://factory.ai/install | sh`.",
+      "url": "http://localhost:3100/tracks/getting-started/what-is-factory"
+    },
+    {
+      "action": "Cross-check rendered install command against repository reference material",
+      "observed": "Reference in `.factory/library/factory-features.md` line 10 matches the same command.",
+      "reference": ".factory/library/factory-features.md:10"
+    },
+    {
+      "action": "Check browser errors/console and route HTTP status",
+      "observed": "errors array empty; console contains only dev info/HMR messages; route returns HTTP 200.",
+      "artifacts": [
+        "flows/evidence/install-command-rerun/browser-errors-lesson-only.json",
+        "flows/evidence/install-command-rerun/browser-console-lesson-only.json",
+        "flows/evidence/install-command-rerun/route-status.txt"
+      ]
+    }
+  ]
+}

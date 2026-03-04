@@ -1,0 +1,4 @@
+{
+  "installCommandSnippet": "# Install the Factory CLI (macOS / Linux)\ncurl -fsSL https://factory.ai/install | sh",
+  "url": "http://localhost:3100/tracks/getting-started/what-is-factory"
+}
