@@ -1,0 +1,147 @@
+{
+  "groupId": "deferred-content-assertions",
+  "testedAt": "2026-03-04T22:44:22.591698+00:00",
+  "credentials": {
+    "account": "validator-misc1+8bce466e@factory.ai",
+    "namespace": "misc-deferred-u1-8bce466e"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl",
+    "python3",
+    "grep"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-020",
+      "title": "CalloutBox nested content renders",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Open /tracks/getting-started/what-is-factory and inspect rendered CalloutBox content including the AGENTS.md guide callout link",
+          "expected": "CalloutBox with nested content types (code block, list, link) renders all nested elements correctly",
+          "observed": "Rendered callouts display correctly styled prose content; sampled callout contained a working link but no nested list or code block"
+        },
+        {
+          "action": "Run full content audit for all CalloutBox blocks across lesson MDX files",
+          "expected": "At least one CalloutBox contains nested code block(s), list(s), and link(s)",
+          "observed": "Audit summary: 92 callouts total, withCodeBlock=0, withList=0, withLink=2, withAllThree=0"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-lesson-020-callout-link.png"
+        ],
+        "consoleErrors": "none (agent-browser errors output was empty after flow)",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200",
+        "fileChecks": "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-lesson-020-callout-nested-audit.json"
+      },
+      "reasonIfNotPass": "Current content does not include any CalloutBox with nested code blocks or lists; only plain-text callouts and two link-only callouts were found, so the nested-content contract is not met."
+    },
+    {
+      "id": "VAL-INTERACT-010",
+      "title": "ExpandableExample realistic content",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Expand example on /tracks/getting-started/what-is-factory",
+          "expected": "Expanded content shows realistic Droid workflow/session behavior",
+          "observed": "Example described real diff-review flow with concrete file path, validation functions, and TUI behavior"
+        },
+        {
+          "action": "Expand example on /tracks/project-setup/code-review",
+          "expected": "Expanded content shows realistic code-review workflow demo",
+          "observed": "Example covered base-branch review workflow with concrete /review interaction and review findings"
+        },
+        {
+          "action": "Expand example on /tracks/advanced-configuration/mcp",
+          "expected": "Expanded content shows realistic tool-integrated Droid workflow",
+          "observed": "Example demonstrated Sentry MCP setup and production-error triage flow with concrete command sequence"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-interact-010-example-1-what-is-factory.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-interact-010-example-2-code-review.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-interact-010-example-3-mcp.png"
+        ],
+        "consoleErrors": "none (agent-browser errors output was empty after flow)",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200; GET /tracks/project-setup/code-review -> 200; GET /tracks/advanced-configuration/mcp -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-INTERACT-011",
+      "title": "Multiple interactive elements per lesson",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Audit all 15 lesson routes in a single browser session and count rendered engaging components (CalloutBox, Quiz, ExpandableExample)",
+          "expected": "Each lesson has >=2 engaging components total, including at least one Quiz or ExpandableExample plus one additional engaging component",
+          "observed": "Rendered DOM audit passed all 15/15 lessons (no failing routes)"
+        },
+        {
+          "action": "Cross-check component counts via deterministic MDX source inspection",
+          "expected": "Source-level counts align with rendered behavior across all lessons",
+          "observed": "Source audit also passed 15/15 lessons with no failing routes"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-interact-011-specification-mode-full.png"
+        ],
+        "consoleErrors": "none (agent-browser errors output was empty after full 15-lesson audit)",
+        "network": "All 15 lesson routes returned HTTP 200 (see all-lesson-route-statuses.txt)",
+        "fileChecks": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-interact-011-rendered-dom-audit.json",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-interact-011-component-audit.json",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/all-lesson-route-statuses.txt"
+        ]
+      },
+      "reasonIfNotPass": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "During automated per-route browser audit, some gated lesson navigations briefly reported /login?returnUrl before client auth state settled.",
+      "resolved": true,
+      "resolution": "Added a short wait and retry before reading DOM counts; final captured counts were from stabilized lesson routes.",
+      "affectedAssertions": [
+        "VAL-INTERACT-011"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "agent-browser --session misc-deferred-u1-8bce466e open http://localhost:3100/login",
+    "agent-browser --session misc-deferred-u1-8bce466e fill <email-input-ref> validator-misc1+8bce466e@factory.ai",
+    "agent-browser --session misc-deferred-u1-8bce466e click <login-button-ref>",
+    "agent-browser --session misc-deferred-u1-8bce466e open http://localhost:3100/tracks/getting-started/what-is-factory",
+    "agent-browser --session misc-deferred-u1-8bce466e find text \"Example: ...\" click (3 lessons)",
+    "agent-browser --session misc-deferred-u1-8bce466e screenshot <evidence-path>",
+    "agent-browser --session misc-deferred-u1-8bce466e errors",
+    "curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100/tracks/<track>/<lesson> (selected and all 15 lessons)",
+    "python3 scripts (generated val-lesson-020-callout-nested-audit.json, val-interact-011-component-audit.json, val-interact-011-rendered-dom-audit.json, all-lesson-route-statuses.txt)",
+    "grep/scan for CalloutBox, Quiz, and ExpandableExample usage in src/content/**/*.mdx",
+    "agent-browser --session misc-deferred-u1-8bce466e close"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Authenticate using assigned validator account via email login",
+      "observed": "Login succeeded and enabled gated lesson checks in the same browser session"
+    },
+    {
+      "action": "Expand 3+ ExpandableExamples across different lessons and review content quality",
+      "observed": "All sampled examples were realistic Droid workflows/session demos with concrete commands and scenarios"
+    },
+    {
+      "action": "Audit all 15 lesson pages for engaging component counts",
+      "observed": "Rendered and source audits both confirmed 15/15 lessons satisfy the >=2 component requirement including Quiz/ExpandableExample presence"
+    },
+    {
+      "action": "Inspect CalloutBox nested-content coverage",
+      "observed": "Callouts render correctly but current content set lacks callouts containing nested code blocks/lists required by VAL-LESSON-020"
+    }
+  ],
+  "summary": "Tested 3 assertions: VAL-INTERACT-010 and VAL-INTERACT-011 passed; VAL-LESSON-020 failed because no callout in current lesson content includes nested code blocks/lists (link-only nesting appears in two callouts)."
+}

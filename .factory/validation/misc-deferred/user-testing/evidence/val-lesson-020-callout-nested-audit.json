@@ -1,0 +1,839 @@
+{
+  "callouts": [
+    {
+      "file": "advanced-configuration/custom-droids.mdx",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Custom Droids are enabled by default. You can toggle them off in Settings (`/settings`) under the Experimental section if needed. Changes to"
+    },
+    {
+      "file": "advanced-configuration/custom-droids.mdx",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Commit project droids to your repository so teammates benefit from shared definitions. Personal droids are ideal for individual workflows or"
+    },
+    {
+      "file": "advanced-configuration/custom-droids.mdx",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "When specifying custom models (BYOK), use the `custom:` prefix followed by the `model` field value from your configuration \u2014 not the `model_"
+    },
+    {
+      "file": "advanced-configuration/custom-droids.mdx",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "`TodoWrite` is automatically included for all droids to enable task tracking \u2014 you do not need to add it to your tools list. When using `Edi"
+    },
+    {
+      "file": "advanced-configuration/custom-droids.mdx",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Some Claude Code tools do not have direct Factory equivalents. Common unmapped tools include `Write` (replace with `Edit` or `Create`), `Not"
+    },
+    {
+      "file": "advanced-configuration/custom-droids.mdx",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Create your first Custom Droid by running `/droids` and choosing \"Create a new Droid.\" Start with a simple code reviewer using `read-only` t"
+    },
+    {
+      "file": "advanced-configuration/hooks.mdx",
+      "route": "/tracks/advanced-configuration/hooks",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The distinction between blocking and non-blocking events is critical. PreToolUse hooks can prevent a tool call from executing \u2014 if your hook"
+    },
+    {
+      "file": "advanced-configuration/hooks.mdx",
+      "route": "/tracks/advanced-configuration/hooks",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Always use absolute paths when referencing scripts in hook commands. Hooks execute from Droid's current working directory, which may not be "
+    },
+    {
+      "file": "advanced-configuration/hooks.mdx",
+      "route": "/tracks/advanced-configuration/hooks",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Exit code 2 is the key mechanism for blocking tool calls. When a PreToolUse hook exits with code 2, the tool call is prevented and Droid rec"
+    },
+    {
+      "file": "advanced-configuration/hooks.mdx",
+      "route": "/tracks/advanced-configuration/hooks",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Combine file protection hooks with descriptive stderr messages so Droid understands why the action was blocked. Instead of a bare exit code,"
+    },
+    {
+      "file": "advanced-configuration/hooks.mdx",
+      "route": "/tracks/advanced-configuration/hooks",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Always review and understand any hook commands before adding them to your configuration. Hooks run automatically during Droid's execution \u2014 "
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "MCP servers extend Droid's capabilities without modifying Droid itself. You add servers, Droid discovers their tools, and those tools become"
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "When both HTTP and Stdio options exist for a service, prefer the HTTP server. HTTP servers are maintained by the service provider, require n"
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Changes made through the `/mcp` manager take effect immediately. Droid automatically reloads when the configuration file changes, so servers"
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Many HTTP servers require OAuth authentication. After adding a server via CLI, open the `/mcp` interactive manager to complete the authentic"
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "OAuth tokens survive Droid restarts and project switches. Authenticate once, and the server works everywhere. If you need to switch accounts"
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Disabling specific tools provides a convenience layer, not a security boundary. For production-critical operations, combine `disabledTools` "
+    },
+    {
+      "file": "advanced-configuration/mcp.mdx",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutIndex": 7,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "When using hooks alongside MCP, you can match MCP tool calls with the pattern `mcp__<server>__<tool>`. For example, a PreToolUse hook with m"
+    },
+    {
+      "file": "advanced-configuration/skills.mdx",
+      "route": "/tracks/advanced-configuration/skills",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Custom slash commands have been merged into skills. A file at `.factory/commands/review.md` and a skill at `.factory/skills/review/SKILL.md`"
+    },
+    {
+      "file": "advanced-configuration/skills.mdx",
+      "route": "/tracks/advanced-configuration/skills",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Project skills are the primary way to share and standardize capabilities inside an engineering organization. Personal skills are ideal for i"
+    },
+    {
+      "file": "advanced-configuration/skills.mdx",
+      "route": "/tracks/advanced-configuration/skills",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The `description` field serves double duty. It is displayed in the UI and it is how Droid decides whether a skill applies to the current tas"
+    },
+    {
+      "file": "advanced-configuration/skills.mdx",
+      "route": "/tracks/advanced-configuration/skills",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Create a simple skill in `.factory/skills/commit-message/SKILL.md` that formats commit messages according to your team's conventions. Includ"
+    },
+    {
+      "file": "advanced-configuration/skills.mdx",
+      "route": "/tracks/advanced-configuration/skills",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "For security-sensitive workflows, include explicit \"never do\" constraints and escalation conditions in the skill definition. Skills execute "
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "When you encounter an error, copy and paste the full error message into your prompt. Droid can parse stack traces, compiler errors, and test"
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "For features that touch more than five files or involve architectural decisions, use Spec Mode (`Shift+Tab`). Having Droid create a specific"
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Use `@filename` when you know exactly which files are relevant. This focuses Droid's context on the right code and reduces the chance of it "
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Keep your `AGENTS.md` under 150 lines. Focus on concrete commands and actionable patterns rather than abstract principles. Droid processes t"
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Resist the temptation to cram everything into one prompt. Focused, sequential prompts produce better results than a single overloaded reques"
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Challenge yourself: for your next five Droid interactions, spend at least 30 seconds reviewing each proposed diff before accepting. Look for"
+    },
+    {
+      "file": "getting-started/how-to-talk-to-a-droid.mdx",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutIndex": 7,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Consider creating a `PROMPTS.md` file in your project repository with template prompts for common tasks. New team members can use these temp"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Factory is built for enterprise from the ground up. It supports on-premise deployment options, SOC-2 compliance, and air-gapped environments"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Droid is not a replacement for your engineering judgment. It is a force multiplier. Every change Droid proposes goes through your approval b"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Droid operates on your local filesystem. Always work in a Git branch so that any changes can be easily reviewed or reverted. This is standar"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Linux users should ensure `xdg-utils` is installed for proper functionality. Install it with `sudo apt-get install xdg-utils` on Debian-base"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Windows users should use WSL 2 (Windows Subsystem for Linux) for the best experience. Native Windows support is in beta and may have limitat"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Open a terminal right now, navigate to a project directory, and run `droid`. Spend a few minutes exploring: ask Droid to explain your projec"
+    },
+    {
+      "file": "getting-started/what-is-factory.mdx",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutIndex": 7,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": true,
+      "preview": "Invest time in writing a comprehensive `AGENTS.md` for each project. The more context you provide about your conventions and architectural d"
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Droid sessions are project-scoped. The agent's context is based on the directory where you started the session. If you need to work on a dif"
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Memorize `Enter`, `Shift+Enter`, and `Shift+Tab` first \u2014 these three shortcuts cover the vast majority of your interactions. You can always "
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Pressing `Enter` sends your message immediately. If you are composing a multi-line prompt, remember to use `Shift+Enter` for line breaks. Th"
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Slash commands are context-sensitive. For example, `/review` automatically detects your Git state and offers appropriate review options base"
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Start a Droid session in a project with some uncommitted changes and type `/review`. Walk through the review process and examine the severit"
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Always review proposed changes carefully, especially for large refactoring operations. While Droid is highly accurate, edge cases can occur "
+    },
+    {
+      "file": "getting-started/your-first-session.mdx",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutIndex": 7,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Use bash mode for quick verification steps during a Droid session. For example, after Droid makes code changes, toggle to bash mode to run y"
+    },
+    {
+      "file": "project-setup/agents-md.mdx",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "`AGENTS.md` is not a Factory-specific file format. The same document is recognized by a growing ecosystem of AI coding tools, including Curs"
+    },
+    {
+      "file": "project-setup/agents-md.mdx",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Use inline backticks generously for commands, file paths, and environment variable names. Agents parse backtick-delimited text as executable"
+    },
+    {
+      "file": "project-setup/agents-md.mdx",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "If you have conflicting instructions in multiple `AGENTS.md` files (for example, one says \"use Tailwind\" and another says \"use CSS modules\")"
+    },
+    {
+      "file": "project-setup/agents-md.mdx",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Include only what future you will care about. Brevity beats an encyclopaedia-length file. A 50-line `AGENTS.md` that covers your core build "
+    },
+    {
+      "file": "project-setup/agents-md.mdx",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Open one of your active projects right now and create an `AGENTS.md` file at the repository root. Start with just three sections: Build & Te"
+    },
+    {
+      "file": "project-setup/agents-md.mdx",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Enterprise teams that invest in `AGENTS.md` quality see the largest return on AI tooling investment. A comprehensive, accurate briefing file"
+    },
+    {
+      "file": "project-setup/choosing-your-model.mdx",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": true,
+      "preview": "This stack rank changes as new models are released. Factory updates the CLI defaults and the [Choosing Your Model guide](https://docs.factor"
+    },
+    {
+      "file": "project-setup/choosing-your-model.mdx",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "If you switch between different providers (for example, from Anthropic to OpenAI), the CLI converts the session transcript between formats. "
+    },
+    {
+      "file": "project-setup/choosing-your-model.mdx",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "**Max** reasoning is exclusive to Claude Opus 4.6 and delivers the deepest analysis available. **Extra High** is available on GPT-5.1-Codex-"
+    },
+    {
+      "file": "project-setup/choosing-your-model.mdx",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "API keys in `settings.json` support environment variable references (like `$ANTHROPIC_API_KEY`) so you never need to hardcode secrets in con"
+    },
+    {
+      "file": "project-setup/choosing-your-model.mdx",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "MiniMax M2.5 at 0.12\u00d7 is uniquely cost-effective for high-volume automation tasks. If your CI/CD pipeline runs hundreds of Droid tasks per d"
+    },
+    {
+      "file": "project-setup/choosing-your-model.mdx",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The biggest cost optimization is also the simplest: use the right model for the job. Teams that default to Sonnet 4.5 for daily work and res"
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The `/review` command is context-sensitive. It automatically detects your Git state \u2014 whether you have uncommitted changes, staged files, re"
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Treat P0 and P1 findings seriously \u2014 they represent real issues worth addressing before your code reaches production. While P2 and P3 findin"
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The \"introduced in changes\" criterion is particularly important. Droid only flags issues that were added in the code you are reviewing \u2014 it "
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Start with automated review as an advisory step \u2014 it posts review comments but does not block the pipeline. Once your team has confidence in"
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Your `AGENTS.md` file enhances code review quality. When Droid knows your project's conventions, its review findings flag convention violati"
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Start a Droid session in a project where you have uncommitted changes. Run `/review` and select \"Review uncommitted changes.\" Read through t"
+    },
+    {
+      "file": "project-setup/code-review.mdx",
+      "route": "/tracks/project-setup/code-review",
+      "calloutIndex": 7,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "AI-powered review complements human review, not replaces it. Droid excels at pattern-based issues and convention violations. Human reviewers"
+    },
+    {
+      "file": "scaling-up/large-features.mdx",
+      "route": "/tracks/scaling-up/large-features",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The multi-phase workflow is not just about file count. Consider it whenever a change requires preserving backward compatibility during migra"
+    },
+    {
+      "file": "scaling-up/large-features.mdx",
+      "route": "/tracks/scaling-up/large-features",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Write your initial request with enough detail for Droid to produce a useful plan. Include the scope, systems affected, constraints (backward"
+    },
+    {
+      "file": "scaling-up/large-features.mdx",
+      "route": "/tracks/scaling-up/large-features",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Do not attempt to implement multiple phases in a single session. Even if phases appear simple, splitting them across sessions prevents conte"
+    },
+    {
+      "file": "scaling-up/large-features.mdx",
+      "route": "/tracks/scaling-up/large-features",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Try this workflow on your next large migration: open Droid, press Shift+Tab to enter Spec Mode, and describe a 50+ file change you have been"
+    },
+    {
+      "file": "scaling-up/large-features.mdx",
+      "route": "/tracks/scaling-up/large-features",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Never skip the analysis step after a failed phase. Rolling back and immediately retrying with the same approach usually produces the same fa"
+    },
+    {
+      "file": "scaling-up/missions.mdx",
+      "route": "/tracks/scaling-up/missions",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Missions are currently available as a research preview. Factory is actively exploring open questions around parallelization strategies, corr"
+    },
+    {
+      "file": "scaling-up/missions.mdx",
+      "route": "/tracks/scaling-up/missions",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Do not try to specify every detail in your initial prompt. The planning phase is designed to extract those details through conversation. Sta"
+    },
+    {
+      "file": "scaling-up/missions.mdx",
+      "route": "/tracks/scaling-up/missions",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Choose milestone boundaries carefully. Each milestone triggers a validation cycle, which adds time and cost. Too few milestones risk accumul"
+    },
+    {
+      "file": "scaling-up/missions.mdx",
+      "route": "/tracks/scaling-up/missions",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The formula `#features + 2 \u00d7 #milestones` is a floor estimate, not a ceiling. Validation may surface issues that require follow-up work, and"
+    },
+    {
+      "file": "scaling-up/missions.mdx",
+      "route": "/tracks/scaling-up/missions",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The skillset for working with missions looks less like traditional debugging and more like project management of agents. You are not steppin"
+    },
+    {
+      "file": "scaling-up/missions.mdx",
+      "route": "/tracks/scaling-up/missions",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Try starting a mission for a project you have been planning. Run `/missions` in a Droid session and describe the project at a high level. Sp"
+    },
+    {
+      "file": "workflow-optimization/auto-run.mdx",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Auto-Run always shows streamed output and highlights every file change, regardless of autonomy level. You always see what Droid is doing \u2014 t"
+    },
+    {
+      "file": "workflow-optimization/auto-run.mdx",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The risk classification is determined by Droid based on command content and context. While generally accurate, treat it as a recommendation."
+    },
+    {
+      "file": "workflow-optimization/auto-run.mdx",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Safety interlocks cannot be disabled. They are hard-coded protections at every autonomy level, ensuring Auto-Run never becomes a vector for "
+    },
+    {
+      "file": "workflow-optimization/auto-run.mdx",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "A common pattern is to start in Normal mode, activate Spec Mode for planning, then approve the specification with Medium autonomy for implem"
+    },
+    {
+      "file": "workflow-optimization/auto-run.mdx",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Auto-Run settings are per-user preferences, not project-level configurations. Each team member chooses their own comfort level. Organization"
+    },
+    {
+      "file": "workflow-optimization/auto-run.mdx",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Start your next Droid session and cycle through modes with `Shift+Tab`. Watch the status banner change as you move from Normal through Spec "
+    },
+    {
+      "file": "workflow-optimization/become-a-power-user.mdx",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Install the Factory IDE plugin as your first optimization step. It delivers the fastest time-to-value of any power feature because it requir"
+    },
+    {
+      "file": "workflow-optimization/become-a-power-user.mdx",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Specification Mode is read-only during analysis. Droid cannot edit files, create files, or run modifying commands until you approve the plan"
+    },
+    {
+      "file": "workflow-optimization/become-a-power-user.mdx",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The most common `AGENTS.md` failure mode is staleness. When your build command changes but the file is not updated, Droid runs the wrong com"
+    },
+    {
+      "file": "workflow-optimization/become-a-power-user.mdx",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The faster your verification tools run, the more self-correction iterations Droid can perform. A linter in 1 second, type checker in 3 secon"
+    },
+    {
+      "file": "workflow-optimization/become-a-power-user.mdx",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Teams that adopt all four power features report the largest improvements in first-pass quality \u2014 the percentage of Droid's output accepted w"
+    },
+    {
+      "file": "workflow-optimization/become-a-power-user.mdx",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Before your next session, complete this power user audit: (1) Is the Factory IDE plugin installed? (2) Does your project have `AGENTS.md` wi"
+    },
+    {
+      "file": "workflow-optimization/specification-mode.mdx",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutIndex": 1,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "The separation between planning and implementation is enforced by the system, not by convention. During the Spec phase, Droid literally cann"
+    },
+    {
+      "file": "workflow-optimization/specification-mode.mdx",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutIndex": 2,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Use Spec Mode whenever you would normally sketch an approach on a whiteboard before writing code. Good candidates include features that touc"
+    },
+    {
+      "file": "workflow-optimization/specification-mode.mdx",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutIndex": 3,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Avoid overly vague requests like \"improve the user experience\" or \"make it faster.\" Be specific about what aspect should improve and what pe"
+    },
+    {
+      "file": "workflow-optimization/specification-mode.mdx",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutIndex": 4,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "For complex features, start with option 1 (manual execution) until you trust the specification quality. As confidence builds, experiment wit"
+    },
+    {
+      "file": "workflow-optimization/specification-mode.mdx",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutIndex": 5,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Saved specifications serve as living documentation. Teams that review specs alongside code changes find that specifications provide valuable"
+    },
+    {
+      "file": "workflow-optimization/specification-mode.mdx",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutIndex": 6,
+      "hasCodeBlock": false,
+      "hasList": false,
+      "hasLink": false,
+      "preview": "Choose a medium-complexity feature from your backlog \u2014 something that touches three to five files. Activate Spec Mode with `Shift+Tab`, desc"
+    }
+  ],
+  "summary": {
+    "calloutCount": 92,
+    "withCodeBlock": 0,
+    "withList": 0,
+    "withLink": 2,
+    "withAllThree": 0
+  }
+}

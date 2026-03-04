@@ -1,0 +1,47 @@
+{
+  "milestone": "misc-deferred",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 3,
+    "passed": 2,
+    "failed": 1,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-INTERACT-010",
+    "VAL-INTERACT-011"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-LESSON-020",
+      "reason": "Current lesson content does not include any CalloutBox with nested code blocks or lists; audit found link-only nesting in two callouts and no callout satisfying nested code/list/link coverage."
+    }
+  ],
+  "blockedAssertions": [],
+  "appliedUpdates": [],
+  "flowReports": [
+    ".factory/validation/misc-deferred/user-testing/flows/deferred-content-assertions.json"
+  ],
+  "toolsUsed": [
+    "agent-browser",
+    "curl",
+    "python3",
+    "grep"
+  ],
+  "frictions": [
+    {
+      "source": "deferred-content-assertions.json",
+      "detail": {
+        "description": "During automated per-route browser audit, some gated lesson navigations briefly reported /login?returnUrl before client auth state settled.",
+        "resolved": true,
+        "resolution": "Added a short wait and retry before reading DOM counts; final captured counts were from stabilized lesson routes.",
+        "affectedAssertions": [
+          "VAL-INTERACT-011"
+        ]
+      }
+    }
+  ],
+  "blockers": [],
+  "previousRound": null
+}

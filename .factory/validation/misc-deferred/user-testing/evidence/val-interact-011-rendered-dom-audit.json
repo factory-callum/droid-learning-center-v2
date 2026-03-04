@@ -1,0 +1,174 @@
+{
+  "results": [
+    {
+      "url": "http://localhost:3100/tracks/getting-started/what-is-factory",
+      "title": "What is Factory & Droid?",
+      "calloutCount": 7,
+      "quizCount": 1,
+      "expandableCount": 2,
+      "route": "/tracks/getting-started/what-is-factory",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/getting-started/your-first-session",
+      "title": "Your First Session",
+      "calloutCount": 7,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/getting-started/your-first-session",
+      "engagingTotal": 11,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/getting-started/how-to-talk-to-a-droid",
+      "title": "How to Talk to a Droid",
+      "calloutCount": 7,
+      "quizCount": 2,
+      "expandableCount": 1,
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/project-setup/agents-md",
+      "title": "AGENTS.md: Your Project Briefing",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/project-setup/agents-md",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/project-setup/code-review",
+      "title": "AI-Powered Code Review",
+      "calloutCount": 7,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/project-setup/code-review",
+      "engagingTotal": 11,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/project-setup/choosing-your-model",
+      "title": "Choosing Your Model",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/project-setup/choosing-your-model",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/workflow-optimization/specification-mode",
+      "title": "Specification Mode",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/workflow-optimization/auto-run",
+      "title": "Auto-Run Mode",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/workflow-optimization/auto-run",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/workflow-optimization/become-a-power-user",
+      "title": "Become a Power User",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 3,
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "engagingTotal": 11,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/advanced-configuration/mcp",
+      "title": "Model Context Protocol (MCP)",
+      "calloutCount": 7,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/advanced-configuration/mcp",
+      "engagingTotal": 11,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/advanced-configuration/custom-droids",
+      "title": "Custom Droids",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/advanced-configuration/skills",
+      "title": "Skills",
+      "calloutCount": 5,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/advanced-configuration/skills",
+      "engagingTotal": 9,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/advanced-configuration/hooks",
+      "title": "Hooks",
+      "calloutCount": 5,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/advanced-configuration/hooks",
+      "engagingTotal": 9,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/scaling-up/large-features",
+      "title": "Implementing Large Features",
+      "calloutCount": 5,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/scaling-up/large-features",
+      "engagingTotal": 9,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    },
+    {
+      "url": "http://localhost:3100/tracks/scaling-up/missions",
+      "title": "Missions",
+      "calloutCount": 6,
+      "quizCount": 2,
+      "expandableCount": 2,
+      "route": "/tracks/scaling-up/missions",
+      "engagingTotal": 10,
+      "hasQuizOrExpandable": true,
+      "meetsContract": true
+    }
+  ],
+  "summary": {
+    "lessonCount": 15,
+    "passingLessons": 15,
+    "failingLessons": []
+  }
+}

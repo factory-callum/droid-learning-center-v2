@@ -1,0 +1,159 @@
+{
+  "lessons": [
+    {
+      "track": "advanced-configuration",
+      "lesson": "custom-droids",
+      "route": "/tracks/advanced-configuration/custom-droids",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    },
+    {
+      "track": "advanced-configuration",
+      "lesson": "hooks",
+      "route": "/tracks/advanced-configuration/hooks",
+      "calloutBox": 5,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 9,
+      "meetsContract": true
+    },
+    {
+      "track": "advanced-configuration",
+      "lesson": "mcp",
+      "route": "/tracks/advanced-configuration/mcp",
+      "calloutBox": 7,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 11,
+      "meetsContract": true
+    },
+    {
+      "track": "advanced-configuration",
+      "lesson": "skills",
+      "route": "/tracks/advanced-configuration/skills",
+      "calloutBox": 5,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 9,
+      "meetsContract": true
+    },
+    {
+      "track": "getting-started",
+      "lesson": "how-to-talk-to-a-droid",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "calloutBox": 7,
+      "quiz": 2,
+      "expandableExample": 3,
+      "engagingTotal": 12,
+      "meetsContract": true
+    },
+    {
+      "track": "getting-started",
+      "lesson": "what-is-factory",
+      "route": "/tracks/getting-started/what-is-factory",
+      "calloutBox": 7,
+      "quiz": 1,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    },
+    {
+      "track": "getting-started",
+      "lesson": "your-first-session",
+      "route": "/tracks/getting-started/your-first-session",
+      "calloutBox": 7,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 11,
+      "meetsContract": true
+    },
+    {
+      "track": "project-setup",
+      "lesson": "agents-md",
+      "route": "/tracks/project-setup/agents-md",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    },
+    {
+      "track": "project-setup",
+      "lesson": "choosing-your-model",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    },
+    {
+      "track": "project-setup",
+      "lesson": "code-review",
+      "route": "/tracks/project-setup/code-review",
+      "calloutBox": 7,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 11,
+      "meetsContract": true
+    },
+    {
+      "track": "scaling-up",
+      "lesson": "large-features",
+      "route": "/tracks/scaling-up/large-features",
+      "calloutBox": 5,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 9,
+      "meetsContract": true
+    },
+    {
+      "track": "scaling-up",
+      "lesson": "missions",
+      "route": "/tracks/scaling-up/missions",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    },
+    {
+      "track": "workflow-optimization",
+      "lesson": "auto-run",
+      "route": "/tracks/workflow-optimization/auto-run",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    },
+    {
+      "track": "workflow-optimization",
+      "lesson": "become-a-power-user",
+      "route": "/tracks/workflow-optimization/become-a-power-user",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 3,
+      "engagingTotal": 11,
+      "meetsContract": true
+    },
+    {
+      "track": "workflow-optimization",
+      "lesson": "specification-mode",
+      "route": "/tracks/workflow-optimization/specification-mode",
+      "calloutBox": 6,
+      "quiz": 2,
+      "expandableExample": 2,
+      "engagingTotal": 10,
+      "meetsContract": true
+    }
+  ],
+  "summary": {
+    "lessonCount": 15,
+    "passingLessons": 15,
+    "failingLessons": []
+  }
+}
