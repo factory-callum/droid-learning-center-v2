@@ -1,3 +1,416 @@
-{/* Lesson content will be provided by the content worker */}
+{/* Lesson 4 — AGENTS.md: Your Project Briefing */}
 
-This lesson is under development. Full content for "AGENTS.md: Your Project Briefing" will cover writing and maintaining project briefing documents.
+## Introduction
+
+Every engineering team accumulates institutional knowledge — build commands that only the senior engineers remember, architectural decisions documented in a Confluence page that nobody reads, coding conventions that exist only in pull request comments. When a new team member joins, this knowledge transfers slowly through pair programming, code reviews, and the occasional Slack message. When an AI coding agent joins, it has none of that context at all — unless you give it a briefing.
+
+`AGENTS.md` is that briefing. It is a Markdown file that lives in your repository and acts as a knowledge packet for AI coding agents, including Droid. Unlike `README.md` files that are written for human contributors with quick-start guides and project descriptions, `AGENTS.md` contains the detailed, precise context that coding agents need: exact build commands, testing procedures, architectural conventions, security boundaries, and domain-specific vocabulary. Droid reads `AGENTS.md` automatically at the start of every session, giving it the same tribal knowledge that your senior engineers carry in their heads.
+
+This lesson covers the purpose and value of `AGENTS.md`, its file structure and syntax, how Droid discovers and loads the file, the most common sections teams include, best practices for keeping it effective, and strategies for rolling out `AGENTS.md` across an enterprise organization. By the end, you will be able to write an `AGENTS.md` that transforms Droid from a generic AI assistant into a context-aware team member that follows your conventions on the first attempt.
+
+## Why AGENTS.md Matters
+
+The quality of Droid's output is directly proportional to the quality of the context it receives. Without an `AGENTS.md`, Droid makes reasonable but generic assumptions: it might use default exports when your team requires named exports, generate CSS modules when you use Tailwind, or create test files in the wrong directory. Each of these misses requires a correction cycle — you review the change, reject it, explain the convention, and wait for Droid to try again.
+
+With a well-written `AGENTS.md`, these correction cycles disappear. Droid reads your conventions before planning any change, so the first proposal already uses your naming patterns, import styles, testing framework, and folder structure. For enterprise teams where consistency across dozens of contributors is critical, this elimination of back-and-forth translates into measurable productivity gains.
+
+<CalloutBox type="info">
+`AGENTS.md` is not a Factory-specific file format. The same document is recognized by a growing ecosystem of AI coding tools, including Cursor, Aider, Gemini CLI, Jules, Codex, Zed, and Phoenix. Writing a single `AGENTS.md` provides consistent guidance regardless of which tool your team members prefer.
+</CalloutBox>
+
+### The Difference AGENTS.md Makes
+
+Consider a practical example. You ask Droid to add a new API endpoint to your Node.js application. Without `AGENTS.md`, Droid might generate code like this:
+
+```typescript
+// Without AGENTS.md — generic assumptions
+export default function handler(req, res) {
+  const users = db.query("SELECT * FROM users");
+  res.json(users);
+}
+```
+
+With an `AGENTS.md` that specifies your team's conventions, Droid produces code that matches your standards:
+
+```typescript
+// With AGENTS.md — convention-aware output
+import { z } from "zod";
+import { prisma } from "@/lib/db";
+import type { NextApiHandler } from "next";
+
+const querySchema = z.object({
+  page: z.coerce.number().positive().default(1),
+  limit: z.coerce.number().positive().max(100).default(20),
+});
+
+export const listUsers: NextApiHandler = async (req, res) => {
+  const { page, limit } = querySchema.parse(req.query);
+  const users = await prisma.user.findMany({
+    skip: (page - 1) * limit,
+    take: limit,
+  });
+  res.json({ data: users, error: null });
+};
+```
+
+The second example uses named exports, Zod validation, Prisma ORM, the `@/` import alias, the `{ data, error }` response shape, and TypeScript types — all because `AGENTS.md` specified these conventions.
+
+<ExpandableExample title="Example: How AGENTS.md transforms Droid's behavior">
+**Without AGENTS.md** — Droid guesses at your conventions:
+
+```
+You: Add a user profile endpoint to the API
+
+Droid: I'll create a new route handler.
+
+// Creates src/api/profile.js (wrong directory, wrong extension)
+// Uses express.Router() (you use Next.js API routes)
+// No input validation (you require Zod schemas)
+// Returns raw data (you use { data, error } shape)
+```
+
+**With AGENTS.md** specifying your project conventions:
+
+```
+You: Add a user profile endpoint to the API
+
+Droid: I'll create the endpoint following your API conventions.
+
+// Creates src/pages/api/users/profile.ts (correct directory, TypeScript)
+// Uses NextApiHandler type (matches your framework)
+// Validates input with Zod schema (your validation standard)
+// Returns { data, error } shape (your response convention)
+// Adds test in tests/api/users/profile.test.ts (your test location)
+```
+
+The `AGENTS.md` file told Droid: "API routes go in `src/pages/api/`, use TypeScript, validate with Zod, return `{ data, error }` shape, and test files go in `tests/`." Droid followed every convention without you needing to specify them in each prompt.
+</ExpandableExample>
+
+## File Structure and Syntax
+
+`AGENTS.md` is plain Markdown. There is no special schema, no YAML frontmatter requirement, and no proprietary syntax. Headings provide semantic hints that agents use to locate relevant sections quickly.
+
+The basic structure uses top-level headings (`#`) as section dividers and standard Markdown formatting for content:
+
+```markdown
+# Build & Test
+- Build: `npm run build`
+- Test: `npm test -- --runInBand`
+- Lint: `npx eslint .`
+- Type check: `npx tsc --noEmit`
+
+# Architecture Overview
+Next.js 14 App Router with TypeScript strict mode.
+Prisma ORM for database access. Vitest for testing.
+
+# Conventions
+- Named exports only (no default exports)
+- Use `@/` import alias for all internal imports
+- Error handling uses Result<T, E> pattern
+
+# Security
+- Never log PII or credentials
+- All user input validated with Zod schemas
+- SQL queries use parameterized statements (Prisma)
+
+# Git Workflows
+- Branch from `main` with `feature/<slug>` or `fix/<slug>`
+- Squash merge to `main`, keep atomic commits on feature branches
+```
+
+Agents recognize several structural patterns:
+
+| Pattern | How Agents Use It |
+| --- | --- |
+| Top-level headings (`#`) | Section boundaries for targeted lookup |
+| Bullet lists | Commands, rules, or sequential steps |
+| Inline code (`` ` ``) | Exact commands, filenames, environment variables |
+| Code blocks (` ``` `) | Multi-line commands, configuration snippets |
+| Links | References to external documentation |
+| Bold/emphasis | Important terms or warnings |
+
+<CalloutBox type="tip">
+Use inline backticks generously for commands, file paths, and environment variable names. Agents parse backtick-delimited text as executable or referential content, which means `npm run build` is more useful to Droid than "the build command."
+</CalloutBox>
+
+## Discovery Hierarchy
+
+Droid does not require `AGENTS.md` to be in a single fixed location. The agent searches for the file using a discovery hierarchy, checking multiple locations and merging the results. This flexibility supports monorepos, sub-projects, and personal overrides.
+
+The discovery order is:
+
+1. **Current working directory** — `./AGENTS.md` in the directory where you started the session
+2. **Parent directories** — The nearest `AGENTS.md` walking up the directory tree to the repository root
+3. **Sub-folder AGENTS.md** — Any `AGENTS.md` in sub-folders the agent is working inside (useful for package-specific conventions in monorepos)
+4. **Personal override** — `~/.factory/AGENTS.md` for user-specific preferences that apply across all projects
+
+When multiple files are found, the closer file to the code being edited takes precedence. This means a sub-folder `AGENTS.md` can override project-root conventions for a specific package or module.
+
+<CalloutBox type="warning">
+If you have conflicting instructions in multiple `AGENTS.md` files (for example, one says "use Tailwind" and another says "use CSS modules"), the file closest to the code being edited wins. Keep your root-level file authoritative and use sub-folder files only for genuinely different conventions — not contradictions.
+</CalloutBox>
+
+### Monorepo Strategy
+
+In a monorepo with multiple packages, use a layered approach:
+
+```
+my-monorepo/
+├── AGENTS.md               ← Shared conventions (Git workflow, CI, coding style)
+├── packages/
+│   ├── api/
+│   │   └── AGENTS.md       ← API-specific: Express routes, Prisma, test patterns
+│   ├── web/
+│   │   └── AGENTS.md       ← Frontend-specific: React, Tailwind, Storybook
+│   └── shared/
+│       └── AGENTS.md       ← Shared library conventions
+```
+
+The root `AGENTS.md` covers organization-wide standards. Each package's `AGENTS.md` adds context specific to that module. When Droid works on files inside `packages/api/`, it loads both the root file and the `api/AGENTS.md`, with the package-level file taking precedence for any overlapping sections.
+
+## Common Sections
+
+Based on patterns observed across thousands of repositories, these are the sections that teams find most valuable in their `AGENTS.md`. You do not need all of them — include only what is relevant to your project.
+
+### Build and Test
+
+This is the most impactful section. Exact commands for building and testing your project eliminate guessing and ensure Droid can verify its own work.
+
+```markdown
+# Build & Test
+- Install dependencies: `npm ci`
+- Build: `npm run build`
+- Test all: `npm test`
+- Test single file: `npm test -- --testPathPattern <path>`
+- Lint: `npx eslint .`
+- Type check: `npx tsc --noEmit`
+- Dev server: `npm run dev` (port 3000)
+```
+
+### Architecture Overview
+
+A concise description of your system's major components and how they connect. One paragraph is often sufficient.
+
+```markdown
+# Architecture
+The application uses Next.js App Router with React Server Components.
+Data layer is Prisma with PostgreSQL. Authentication via NextAuth.js
+with JWT sessions. Background jobs run on BullMQ with Redis.
+```
+
+### Security
+
+Document authentication flows, API key handling, sensitive data boundaries, and any security-specific coding requirements. This helps Droid avoid introducing security vulnerabilities.
+
+### Git Workflows
+
+Branching strategy, commit message conventions, and PR requirements. Droid uses this to create appropriately named branches and write commit messages that match your team's style.
+
+### Conventions and Patterns
+
+Folder structure, naming patterns, code style rules, and architectural patterns. This section has the most direct impact on the quality of Droid's code generation.
+
+<CalloutBox type="info">
+Include only what future you will care about. Brevity beats an encyclopaedia-length file. A 50-line `AGENTS.md` that covers your core build commands, architecture, and conventions is more effective than a 500-line document that Droid has to parse through for every request.
+</CalloutBox>
+
+<Quiz
+  question="What is the primary purpose of AGENTS.md?"
+  options={[
+    "To store API keys and environment variables for Droid",
+    "To provide project-specific context and conventions so Droid follows your team's standards",
+    "To configure which AI model Droid should use by default",
+    "To track which files Droid has modified in previous sessions"
+  ]}
+  correctIndex={1}
+  explanation="AGENTS.md serves as a briefing document that gives Droid project-specific context: build commands, architectural patterns, coding conventions, security rules, and domain vocabulary. This context ensures Droid's output follows your team's established standards from the first attempt."
+/>
+
+## Best Practices
+
+The difference between a good `AGENTS.md` and a great one comes down to six principles that the Factory documentation recommends.
+
+### Keep It Short
+
+Aim for 150 lines or fewer. Long files slow the agent by consuming context window space and burying signal in noise. If you need more detail on a specific topic, link to external documentation rather than inlining it.
+
+### Use Concrete Commands
+
+Wrap every command in backticks so agents can identify and execute them without guessing. Instead of writing "run the test suite," write `` `npm test` ``. Instead of "build the project," write `` `npm run build` ``.
+
+### Update Alongside Code
+
+Treat `AGENTS.md` like code. When build steps change, when a new testing framework is adopted, or when architectural patterns evolve, update `AGENTS.md` in the same pull request. PR reviewers should nudge updates when they spot stale instructions.
+
+### One Source of Truth
+
+Avoid duplicating documentation that exists elsewhere. Link to your README, design docs, or wiki pages instead of pasting their contents into `AGENTS.md`. Duplicated content inevitably drifts out of sync.
+
+### Make Requests Precise
+
+The more precise your guidance, the more likely Droid is to accomplish the task to your liking. Instead of "follow good practices," write "use named exports, validate inputs with Zod, and include integration tests for all new endpoints."
+
+### Verify Before Merging
+
+Require objective proof that Droid's work meets your standards. Include verification commands in your `AGENTS.md` so Droid knows how to self-check: run tests, lint, type check, and confirm the diff is confined to agreed-upon paths.
+
+| Practice | Why It Matters |
+| --- | --- |
+| ≤ 150 lines | Keeps context window focused, prevents signal burial |
+| Concrete commands in backticks | Agents can copy-paste without guessing syntax |
+| Update with code changes | Prevents stale instructions that cause failures |
+| Link, do not duplicate | Avoids documentation drift and inconsistency |
+| Precise requests | Reduces ambiguity, improves first-pass accuracy |
+| Include verification commands | Enables agent self-checking before presenting results |
+
+<CalloutBox type="try">
+Open one of your active projects right now and create an `AGENTS.md` file at the repository root. Start with just three sections: Build & Test (exact commands), Architecture (one paragraph), and Conventions (your top five coding rules). Then start a Droid session and ask it to make a small change. Compare the output quality with and without the file.
+</CalloutBox>
+
+## How Agents Use AGENTS.md
+
+Understanding how Droid processes `AGENTS.md` helps you write a more effective one. The lifecycle has four phases:
+
+**1. Ingestion** — When you start a session, Droid loads the nearest `AGENTS.md` into its context window. The entire file is read and incorporated into the agent's working knowledge before any task begins.
+
+**2. Planning** — Build and test commands from `AGENTS.md` feed directly into Droid's execution plan. When Droid decides to verify its work, it uses the exact commands you specified rather than guessing at your toolchain.
+
+**3. Tool Selection** — Folder conventions and naming patterns guide how Droid creates and edits files. If your `AGENTS.md` says "React components go in `src/components/`," Droid creates new components in that directory.
+
+**4. Validation** — Domain vocabulary, gotchas, and architectural constraints improve Droid's reasoning and reduce hallucinations. When your `AGENTS.md` says "never use raw SQL queries," Droid avoids that pattern even when it might seem like the quickest solution.
+
+<ExpandableExample title="Example: What happens when AGENTS.md is wrong">
+If your `AGENTS.md` contains stale or incorrect instructions, Droid follows them faithfully — which leads to failures that can be confusing to debug.
+
+**Scenario:** Your team migrated from Jest to Vitest three months ago, but `AGENTS.md` still says `npm test` runs Jest.
+
+```markdown
+# Build & Test
+- Test: `npm test` ← Still references the old Jest config
+```
+
+**What happens:**
+1. Droid makes a code change and runs `npm test` to verify
+2. The test command fails because the Jest config no longer exists
+3. Droid tries to fix the "test failure" by modifying test configuration
+4. You get a confusing pull request that includes unnecessary Jest-related changes
+
+**The fix:** Update `AGENTS.md` to reflect the current state:
+```markdown
+# Build & Test
+- Test: `npx vitest run`
+- Test watch: `npx vitest`
+```
+
+**Recovery playbook when things go wrong:**
+1. Tighten the spec — narrow the directories or tests the agent may touch
+2. Salvage the good — keep valid artifacts, revert noisy edits
+3. Restart clean — launch a fresh session with corrected instructions
+4. Take over — pair-program the final changes if the agent is struggling
+</ExpandableExample>
+
+## Warning Signs of Agent Drift
+
+Even with a good `AGENTS.md`, agents can occasionally drift from the intended path. Watch for these warning signs:
+
+- Plans that rewrite themselves mid-execution
+- Edits outside the declared file paths or directories
+- Fixes claimed without failing tests to prove they work
+- Diffs bloated with unrelated changes
+
+When you spot these signs, the recovery playbook is straightforward: tighten the specification, salvage valid work, restart with improved instructions, or take over the final changes yourself.
+
+<Quiz
+  question="In the AGENTS.md discovery hierarchy, which file takes precedence when Droid is editing a file in packages/api/src/?"
+  options={[
+    "~/.factory/AGENTS.md (personal override)",
+    "The root-level AGENTS.md at the repository root",
+    "packages/api/AGENTS.md (closest to the file being edited)",
+    "The first AGENTS.md file found in alphabetical order"
+  ]}
+  correctIndex={2}
+  explanation="Droid uses a proximity-based hierarchy. The AGENTS.md closest to the file being edited takes precedence. When editing files in packages/api/src/, the packages/api/AGENTS.md is the nearest and therefore wins over the root-level file for any overlapping instructions."
+/>
+
+## Enterprise Team Rollout
+
+Rolling out `AGENTS.md` across an enterprise organization requires a deliberate approach. The following strategy has proven effective for teams ranging from ten to several hundred engineers.
+
+### Phase 1: Champion Team
+
+Start with a single team that is already enthusiastic about AI-assisted development. Have them write an `AGENTS.md` for their primary repository and use Droid for two weeks. Collect feedback on what works and what is missing.
+
+### Phase 2: Template Creation
+
+Based on the champion team's experience, create organization-wide templates for different project types: frontend applications, backend services, data pipelines, and infrastructure repositories. Each template includes the sections most relevant to that project type.
+
+```markdown
+# Template: Backend Service AGENTS.md
+
+## Build & Test
+- Build: `<your-build-command>`
+- Test: `<your-test-command>`
+- Lint: `<your-lint-command>`
+
+## Architecture
+<One paragraph describing the service architecture>
+
+## Conventions
+- <Your top coding conventions>
+
+## Security
+- <Authentication and authorization patterns>
+- <Sensitive data handling rules>
+
+## Git Workflows
+- <Branching strategy>
+- <Commit message format>
+```
+
+### Phase 3: Organization-Wide Rollout
+
+Distribute templates through your internal developer portal or wiki. Include `AGENTS.md` as a required file in your project scaffolding tools. Add a CI check that warns when `AGENTS.md` is missing from a repository.
+
+### Phase 4: Continuous Improvement
+
+Establish a quarterly review cadence where teams update their `AGENTS.md` files. Pair this with retrospectives on Droid usage — which sessions went well, where did Droid struggle, and what additional context would have helped.
+
+<CalloutBox type="info">
+Enterprise teams that invest in `AGENTS.md` quality see the largest return on AI tooling investment. A comprehensive, accurate briefing file is the single highest-leverage action you can take to improve Droid's output quality across your organization.
+</CalloutBox>
+
+### Cross-Agent Compatibility
+
+Because `AGENTS.md` is a plain Markdown file with no proprietary syntax, it works across the entire AI development ecosystem. Teams where some engineers prefer Cursor, others prefer Aider, and others use Droid can all benefit from the same file. This reduces the maintenance burden — you write one document, and every AI tool in your organization benefits.
+
+The compatible tools include Droid, Cursor, Aider, Gemini CLI, Jules, Codex, Zed, Phoenix, and many more. Rather than introducing another proprietary file format, `AGENTS.md` uses a standard that works everywhere.
+
+<CalloutBox type="tip">
+When rolling out `AGENTS.md` across your organization, frame it as a tool-agnostic investment. Even if your team switches AI tools in the future, the conventions and context documented in `AGENTS.md` remain valuable. It is documentation that happens to be machine-readable — not a vendor lock-in.
+</CalloutBox>
+
+## Getting Started
+
+The fastest path to a productive `AGENTS.md` is to start small and iterate. Follow these steps:
+
+1. Create an `AGENTS.md` file at your repository root
+2. Add your Build & Test section with exact commands
+3. Write a one-paragraph Architecture Overview
+4. List your top five coding conventions
+5. Start a Droid session and test the output quality
+6. Iterate based on where Droid's output diverges from your expectations
+
+Pick one modest bug or small feature from your backlog. Write three clear sentences that state where to begin, how to reproduce the issue, and what proof signals completion. Run Droid through Explore → Plan → Code → Verify, review the evidence, and merge. Then expand your `AGENTS.md` based on what you learned.
+
+## Summary
+
+In this lesson, you learned:
+
+- **`AGENTS.md`** is a Markdown briefing file that gives AI coding agents — including Droid — project-specific context about your build commands, architecture, conventions, and security boundaries.
+- **Discovery hierarchy** follows CWD → parent directories → sub-folders → `~/.factory/AGENTS.md`, with closer files taking precedence for overlapping instructions.
+- **Common sections** include Build & Test, Architecture Overview, Security, Git Workflows, and Conventions & Patterns — include only what is relevant to your project.
+- **Best practices** emphasize brevity (≤ 150 lines), concrete commands in backticks, keeping the file in sync with code changes, and including verification commands for agent self-checking.
+- **Cross-agent compatibility** means the same file works with Droid, Cursor, Aider, Gemini CLI, and other tools — a single investment that benefits your entire AI tooling ecosystem.
+- **Enterprise rollout** follows a phased approach: champion team → template creation → organization-wide distribution → continuous improvement.
+
+In the next lesson, you will learn how to use Droid's built-in code review capabilities to catch issues before they reach your pull request reviewers. Refer to the [AGENTS.md documentation](https://docs.factory.ai/cli/configuration/agents-md) for the complete reference guide.

@@ -1,3 +1,447 @@
-{/* Lesson content will be provided by the content worker */}
+{/* Lesson 5 — AI-Powered Code Review */}
 
-This lesson is under development. Full content for "AI-Powered Code Review" will cover the /review command, severity levels, and CI integration.
+## Introduction
+
+Code review is one of the most critical quality gates in professional software development. It catches bugs before they reach production, enforces coding standards, transfers knowledge across the team, and prevents architectural drift. Yet manual code review is also one of the most time-consuming activities in the development lifecycle — reviewers context-switch away from their own work, spend time understanding unfamiliar code, and often lack the bandwidth to give thorough feedback on every pull request.
+
+Droid's `/review` command brings AI-powered analysis to your code review workflow. It provides structured, severity-based feedback on your code changes with the rigor of a senior engineer — identifying bugs, security vulnerabilities, performance issues, and convention violations across every file in a changeset. Unlike generic linting tools that check syntax, Droid reviews understand the semantic meaning of your code, the intent behind your changes, and how modifications interact across multiple files.
+
+This lesson covers the `/review` slash command, the four review types available, the severity classification system (P0 through P3), bug detection criteria that ensure actionable feedback, and how to integrate AI-powered review into your CI/CD pipeline for automated quality enforcement. By the end, you will be able to use `/review` as a consistent pre-PR quality gate that catches issues before human reviewers ever see your code.
+
+## The /review Command
+
+The `/review` command launches an interactive workflow for analyzing code changes. When you type `/review` in a Droid session, the agent guides you through selecting a review type, configuring parameters, and then performs a comprehensive analysis based on industry-standard review guidelines.
+
+```bash
+# Start a code review in any Droid session
+> /review
+```
+
+After you invoke the command, Droid presents a selection interface where you choose how you want your code reviewed. The review flow supports navigation with arrow keys, real-time filtering by typing, and `Esc` to go back at any step.
+
+<CalloutBox type="info">
+The `/review` command is context-sensitive. It automatically detects your Git state — whether you have uncommitted changes, staged files, recent commits, or an active branch — and tailors the available review options accordingly. You do not need to specify any parameters upfront.
+</CalloutBox>
+
+## Four Review Types
+
+Droid offers four distinct review modes, each designed for a specific development scenario. Understanding when to use each type maximizes the value you get from AI-powered review.
+
+### Review Against a Base Branch
+
+This mode compares your current branch against a base branch, simulating a pull request review. It is the most comprehensive review type and is ideal for pre-PR quality checks.
+
+**How it works:**
+
+1. Select "Review against a base branch" from the review menu
+2. Choose your target base branch from the list (local and remote branches are shown)
+3. Droid finds the merge base and reviews the complete diff
+
+**When to use:** Before creating a pull request, to catch issues that would otherwise be found during human review. This mode reviews every line of change between your branch and the base, providing the same scope of analysis a reviewer would see on a PR.
+
+```bash
+# Pre-PR review against main
+> /review
+# Select: Review against a base branch
+# Choose: origin/main
+# Droid reviews all changes that would be merged
+```
+
+### Review Uncommitted Changes
+
+This mode analyzes all current working directory changes — staged files, unstaged modifications, and untracked files. It provides immediate feedback on work in progress without requiring a commit.
+
+**When to use:** During active development, as a quick sanity check before staging and committing. This catches issues early when they are cheapest to fix.
+
+```bash
+# Quick check of work in progress
+> /review
+# Select: Review uncommitted changes
+# Droid immediately reviews all working directory changes
+```
+
+### Review a Commit
+
+This mode examines the changes introduced by a specific commit in your repository history. Droid presents an interactive list of recent commits with hash, message, author, and date, and you select which one to review.
+
+**When to use:** For post-merge review of a teammate's work, understanding what a specific commit changed, or auditing historical changes that may have introduced a regression.
+
+```bash
+# Review a specific commit from history
+> /review
+# Select: Review a commit
+# Browse and select: abc1234 - "Add user authentication"
+# Droid reviews that commit's changes
+```
+
+### Custom Review Instructions
+
+This mode lets you define your own review criteria for specialized analysis. Instead of a general-purpose review, you specify exactly what Droid should look for.
+
+**When to use:** For security-focused audits, performance analysis, accessibility checks, or enforcing domain-specific coding standards that a general review might not emphasize.
+
+```bash
+# Targeted security review
+> /review
+# Select: Custom review instructions
+# Enter: "Check for SQL injection vulnerabilities and ensure
+#         all database queries use parameterized statements"
+```
+
+| Review Type | Best For | Scope |
+| --- | --- | --- |
+| Base branch | Pre-PR quality gate | All changes vs. target branch |
+| Uncommitted | WIP sanity check | Staged + unstaged + untracked |
+| Commit | Post-merge audit | Single commit's changes |
+| Custom | Specialized analysis | User-defined criteria |
+
+<ExpandableExample title="Example: Using base branch review before opening a PR">
+You have been working on a feature branch `feature/user-preferences` for two days. Before opening a pull request, you run a base branch review to catch any issues:
+
+```
+> /review
+Select review type: Review against a base branch
+Select base branch: origin/main
+
+Droid analyzing 12 changed files (247 additions, 31 deletions)...
+
+Review findings:
+
+[P1] Add null check for user preferences lookup
+  File: src/services/preferences.ts:42
+  The getUserPreferences() call can return null for new users
+  who haven't set any preferences yet. The current code
+  destructures the result without a null check, which would
+  throw a TypeError in production.
+  Suggested fix: Add a null coalesce or early return.
+
+[P2] Missing index on preferences lookup query
+  File: src/models/preferences.ts:15
+  The findMany query filters by userId without a database
+  index. This will cause full table scans as the preferences
+  table grows.
+
+[P3] Consider extracting validation schema
+  File: src/routes/preferences.ts:28
+  The inline Zod schema could be extracted to a shared
+  schemas file for reuse in the frontend validation layer.
+
+Overall: Changes are functionally correct with one P1 null
+safety issue that should be addressed before merge.
+```
+
+You fix the P1 finding, add the database index for the P2, and note the P3 suggestion for a follow-up task. Your PR is now significantly cleaner before any human reviewer sees it.
+</ExpandableExample>
+
+<Quiz
+  question="Which review type is most appropriate for catching issues before opening a pull request?"
+  options={[
+    "Review uncommitted changes",
+    "Review a commit",
+    "Review against a base branch",
+    "Custom review instructions"
+  ]}
+  correctIndex={2}
+  explanation="Review against a base branch is the best choice for pre-PR quality checks because it reviews the complete diff between your feature branch and the target branch (e.g., main). This gives you the same scope of analysis that a human reviewer would see on the pull request, catching issues across all your changes."
+/>
+
+## Severity Levels
+
+Every finding in a Droid code review is classified with a priority level from P0 (critical) to P3 (low priority). Understanding these severity levels helps you triage findings effectively and focus your attention on the issues that matter most.
+
+### P0 — Critical
+
+Critical issues that block release or operations. These represent bugs, security vulnerabilities, or data integrity problems that would cause immediate harm in production. P0 findings should always be addressed before merging.
+
+**Examples:** Unhandled null pointer that crashes the application, exposed credentials in source code, SQL injection vulnerability, data loss on edge case input.
+
+### P1 — Urgent
+
+Urgent issues that should be addressed in the current development cycle. These are significant bugs or quality problems that would likely cause incidents or customer complaints, though they may not be immediately catastrophic.
+
+**Examples:** Missing error handling on external API calls, race condition in concurrent operations, incorrect validation that allows invalid data, missing authentication check on a new endpoint.
+
+### P2 — Normal
+
+Normal priority issues that should be fixed eventually. These represent code quality concerns, potential performance problems, or maintainability issues that do not pose an immediate risk but will create technical debt if left unaddressed.
+
+**Examples:** Missing database index on a growing table, duplicated logic that should be extracted, inconsistent naming conventions, missing test coverage for an edge case.
+
+### P3 — Low Priority
+
+Low priority suggestions and nice-to-have improvements. These are stylistic preferences, minor optimizations, or recommendations that would improve the code but are not strictly necessary.
+
+**Examples:** Suggesting a more idiomatic language construct, recommending a utility function extraction, noting an opportunity for a cleaner API design, pointing out a minor documentation gap.
+
+| Severity | Label | Action Required | SLA Guidance |
+| --- | --- | --- | --- |
+| P0 | Critical | Must fix before merge | Immediate |
+| P1 | Urgent | Should fix before merge | Current cycle |
+| P2 | Normal | Fix eventually | Next sprint |
+| P3 | Low | Nice-to-have improvement | Backlog |
+
+<CalloutBox type="warning">
+Treat P0 and P1 findings seriously — they represent real issues worth addressing before your code reaches production. While P2 and P3 findings are valuable for improving code quality, they should not block your development flow. Use your judgment to balance thoroughness with velocity.
+</CalloutBox>
+
+## Bug Detection Criteria
+
+Droid does not flag every possible concern as a "bug." The review system applies eight strict criteria to determine whether an issue qualifies as a genuine finding. This rigor ensures that review feedback is actionable and not cluttered with false positives or speculative concerns.
+
+An issue is flagged only when it meets **all** of these criteria:
+
+1. **Meaningful impact** — The issue affects accuracy, performance, security, or maintainability in a way that matters
+2. **Discrete and actionable** — The problem is specific and has a clear fix, not a vague concern about code quality
+3. **Appropriate rigor** — The suggested fix does not demand more engineering rigor than the rest of the codebase
+4. **Introduced in changes** — The bug was added in the reviewed changes, not a pre-existing issue in untouched code
+5. **Worth fixing** — The author would likely fix the issue if made aware of it
+6. **No unstated assumptions** — The finding is based on verifiable facts, not speculation about what the code should do
+7. **Provably affected** — The reviewer can identify specific code that would be impacted, not just a theoretical concern
+8. **Not intentional** — The pattern is clearly not a deliberate design choice
+
+<CalloutBox type="info">
+The "introduced in changes" criterion is particularly important. Droid only flags issues that were added in the code you are reviewing — it does not report pre-existing bugs in files that were not modified. This keeps review feedback focused on what you can control and prevents noise from legacy technical debt.
+</CalloutBox>
+
+### Review Output Format
+
+Each finding in a Droid review follows a structured format:
+
+- **Clear title** — 80 characters or fewer, imperative mood ("Add null check for..." not "There is a null check missing")
+- **Explanation** — Why this is a problem, with specific affected scenarios
+- **File path and line numbers** — Exact location of the issue
+- **Priority level** — P0 through P3 classification
+- **Suggested fix** — Concrete replacement code when available (limited to 3 lines)
+- **Overall assessment** — Whether the changes are correct or incorrect, with a 1-3 sentence summary
+
+The comment style is matter-of-fact, avoids accusatory language, and focuses on actionable feedback. Findings are immediately graspable — no excessive flattery or verbose explanations.
+
+<ExpandableExample title="Example: What a structured review finding looks like">
+Here is an actual Droid review finding demonstrating the output format:
+
+```
+[P1] Handle timeout errors in payment gateway integration
+
+File: src/services/payment.ts:67-72
+
+The processPayment() function calls the external payment gateway
+without a timeout configuration. If the gateway is slow or
+unresponsive, the request will hang indefinitely, eventually
+causing connection pool exhaustion under load.
+
+Suggested fix:
+  const response = await gateway.charge(amount, {
+    timeout: 30_000,    // 30 second timeout
+    retries: 2,         // Retry on transient failures
+  });
+
+This is categorized as P1 because it affects reliability under
+real-world conditions but is not an immediate data safety concern.
+```
+
+The finding has a clear title, specific file location, explanation of the business impact, concrete fix with actual code, and justification for the severity level.
+</ExpandableExample>
+
+## CI/CD Integration with droid exec
+
+While the `/review` command is designed for interactive sessions, Droid also supports automated code review in CI/CD pipelines through the `droid exec` command. This enables you to run AI-powered review on every pull request automatically, regardless of whether the developer remembered to run `/review` locally.
+
+### Setting Up Pipeline Review
+
+The `droid exec` command runs Droid non-interactively from scripts and automation:
+
+```bash
+# Run an automated code review in a CI pipeline
+droid exec "Review the changes in this PR for security issues,
+  performance regressions, and adherence to our coding standards.
+  Focus on P0 and P1 issues."
+```
+
+This command starts a headless Droid session, performs the review, and outputs findings to stdout. You can parse the output in your pipeline to fail builds on P0 findings or post review comments on the PR.
+
+### GitHub Actions Example
+
+A typical GitHub Actions workflow for automated review:
+
+```yaml
+name: AI Code Review
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Droid Review
+        run: |
+          droid exec "Review the changes in this pull request.
+            Report P0 and P1 findings. Check for security
+            vulnerabilities, missing error handling, and
+            convention violations per AGENTS.md."
+        env:
+          FACTORY_API_KEY: ${{ secrets.FACTORY_API_KEY }}
+```
+
+<CalloutBox type="tip">
+Start with automated review as an advisory step — it posts review comments but does not block the pipeline. Once your team has confidence in the review quality, you can configure it to block merges on P0 findings. This gradual adoption prevents frustration from false positives during the initial calibration period.
+</CalloutBox>
+
+### Enterprise PR Workflow
+
+For enterprise teams, AI-powered code review fits into a multi-layered quality process:
+
+1. **Developer runs `/review`** locally before pushing — catches obvious issues early
+2. **CI pipeline runs `droid exec`** on every PR — automated review for consistency
+3. **Human reviewer** examines the code with Droid's findings as context — focused attention on complex logic
+4. **Merge checks** enforce that P0 findings are resolved — automated quality gate
+
+This layered approach reduces the burden on human reviewers by handling routine checks automatically, while preserving human judgment for architectural decisions and business logic validation.
+
+| Layer | Who/What | Catches | When |
+| --- | --- | --- | --- |
+| Local `/review` | Developer | Obvious bugs, convention violations | Before push |
+| CI `droid exec` | Pipeline | Security issues, missed edge cases | On PR creation |
+| Human review | Reviewer | Architecture, business logic, design | Before merge |
+| Merge checks | Automation | Unresolved P0/P1 findings | Before merge |
+
+<Quiz
+  question="What command enables automated AI-powered code review in a CI/CD pipeline?"
+  options={[
+    "/review --ci",
+    "droid exec with a review prompt",
+    "droid review --automated",
+    "factory pipeline review"
+  ]}
+  correctIndex={1}
+  explanation="The droid exec command runs Droid non-interactively from scripts and CI/CD pipelines. You provide a review prompt as an argument, and Droid performs the analysis and outputs findings to stdout. This is separate from the interactive /review slash command used in terminal sessions."
+/>
+
+## Tips and Best Practices
+
+These practices help you get the most value from Droid's code review capabilities.
+
+### Review Frequently, Not Just Before Commits
+
+Run `/review` with "uncommitted changes" throughout your development session, not just as a final check before committing. Early feedback catches issues when they are easiest and cheapest to fix. Reviewing frequently also helps you learn patterns — over time, you will internalize the kinds of issues Droid catches and write code that avoids them from the start.
+
+### Use Custom Instructions for Domain-Specific Concerns
+
+Every team has unique quality concerns that general-purpose reviews may not emphasize. Use custom review instructions to target what matters most to your organization:
+
+```bash
+# Security-focused review for a financial application
+> /review
+# Custom: "Check for PCI-DSS compliance issues, ensure no
+#  cardholder data is logged, verify all payment flows use
+#  encrypted channels."
+
+# Accessibility-focused review for a consumer application
+> /review
+# Custom: "Check for WCAG 2.1 AA compliance: proper aria
+#  attributes, keyboard navigation, screen reader support,
+#  color contrast ratios."
+```
+
+### Triage by Severity
+
+Not all findings require the same urgency. Establish a team convention for how each severity level maps to action:
+
+- **P0**: Fix immediately — do not merge until resolved
+- **P1**: Fix before merge — address in the current PR
+- **P2**: Track as follow-up — create a ticket, fix in the next sprint
+- **P3**: Optional — address during routine refactoring or ignore if trivial
+
+<CalloutBox type="info">
+Droid's review findings include specific file locations and line numbers, making it easy to navigate directly to each issue. When working through findings, address P0 and P1 items first, then decide which P2 items are worth the effort in the current PR versus deferring to a follow-up.
+</CalloutBox>
+
+### Combine with AGENTS.md
+
+Your `AGENTS.md` file enhances code review quality. When Droid knows your project's conventions, its review findings are more relevant — it can flag convention violations specific to your team, not just generic best practices. Include your coding standards, architecture patterns, and security requirements in `AGENTS.md` to get reviews tailored to your project.
+
+## Common Review Scenarios
+
+### Pre-PR Review
+
+The most common use case. Before opening a pull request, run a base branch review to simulate what a human reviewer would see:
+
+```bash
+droid
+> /review
+# Select: Review against a base branch
+# Choose: origin/main
+# Address P0/P1 findings, then open your PR
+```
+
+### Quick WIP Check
+
+During active development, verify your work-in-progress does not have obvious issues:
+
+```bash
+> /review
+# Select: Review uncommitted changes
+# Get instant feedback, keep developing
+```
+
+### Post-Merge Audit
+
+After merging a teammate's PR, review their commit to understand the changes and catch anything the original review missed:
+
+```bash
+> /review
+# Select: Review a commit
+# Browse recent commits, select the merge commit
+```
+
+### Security Audit
+
+Before a release or compliance check, run a targeted security review:
+
+```bash
+> /review
+# Select: Custom review instructions
+# Enter: "Comprehensive security audit: check for injection
+#  vulnerabilities, authentication bypasses, data exposure,
+#  insecure dependencies, and OWASP Top 10 issues."
+```
+
+<CalloutBox type="try">
+Start a Droid session in a project where you have uncommitted changes. Run `/review` and select "Review uncommitted changes." Read through the findings, paying attention to the severity levels. Fix any P0 or P1 issues, then run `/review` again to see if the findings are resolved. This feedback loop builds intuition for the kinds of issues Droid catches.
+</CalloutBox>
+
+## Enterprise Considerations
+
+For organizations deploying AI-powered code review at scale, several additional factors improve the return on investment.
+
+### Standardized Review Process
+
+Establish a team convention that every PR receives at least one AI review before human review. This ensures a consistent baseline of quality regardless of team workload, reviewer availability, or the complexity of the changeset. The AI review catches routine issues, freeing human reviewers to focus on architectural decisions and business logic.
+
+### Review Metrics
+
+Track the distribution of findings by severity level across your organization. A high ratio of P0/P1 findings may indicate areas where developers need additional training or where `AGENTS.md` conventions need to be clearer. A consistently low ratio of significant findings suggests the team is producing high-quality code and the review process is working effectively.
+
+### Custom Review Guidelines
+
+Enterprise teams can configure review guidelines that reflect their organization's specific standards. These guidelines layer on top of Droid's built-in review rubric, adding domain-specific checks for compliance requirements, internal coding standards, and architectural patterns unique to your organization.
+
+<CalloutBox type="warning">
+AI-powered review is a complement to human review, not a replacement. Droid excels at catching pattern-based issues, convention violations, and common bugs across large changesets. Human reviewers remain essential for evaluating architectural decisions, business logic correctness, and the overall design direction of a feature.
+</CalloutBox>
+
+## Summary
+
+In this lesson, you learned:
+
+- **The `/review` command** launches an interactive code review workflow with AI-powered analysis that provides structured, severity-based feedback on your code changes.
+- **Four review types** cover different scenarios: base branch (pre-PR), uncommitted changes (WIP check), commit (post-merge audit), and custom instructions (specialized analysis).
+- **Severity levels P0 through P3** classify findings from critical blocking issues to nice-to-have improvements, enabling efficient triage and consistent response.
+- **Bug detection criteria** ensure findings are actionable — issues must have meaningful impact, be discrete, be introduced in the reviewed changes, and meet six additional quality criteria.
+- **CI/CD integration** via `droid exec` enables automated review on every pull request, creating a consistent quality gate that runs regardless of individual developer habits.
+- **Enterprise PR workflow** layers AI review with human review and automated merge checks for a comprehensive quality process.
+
+In the next lesson, you will learn how to choose the right AI model for different tasks, switch models mid-session, and optimize cost and quality across your team. Refer to the [Code Review documentation](https://docs.factory.ai/cli/features/code-review) for the complete command reference and automation examples.

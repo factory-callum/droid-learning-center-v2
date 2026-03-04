@@ -1,3 +1,408 @@
-{/* Lesson content will be provided by the content worker */}
+{/* Lesson 6 — Choosing Your Model */}
 
-This lesson is under development. Full content for "Choosing Your Model" will cover the model stack rank, matching models to tasks, and BYOK configuration.
+## Introduction
+
+The AI model powering your Droid session has a direct impact on the quality, speed, and cost of every interaction. Choosing the wrong model for a task is like using a sledgehammer to hang a picture frame — you might get the job done, but you will spend more than necessary and the results may not be what you hoped for. Conversely, using a lightweight model for complex architectural planning is like bringing a pocket knife to a construction site.
+
+Factory supports a wide range of AI models from multiple providers, each with different strengths, speed characteristics, and cost profiles. Unlike platforms locked into a single provider, Droid gives you the flexibility to choose the best model for each task and switch mid-session without losing context. This model flexibility is one of Factory's most significant advantages for enterprise teams that need to optimize the balance between output quality and operational cost.
+
+This lesson covers the current model stack rank as of February 2026, how to match models to specific task types, switching models mid-session with the `/model` command, reasoning effort settings that control depth versus speed, Bring Your Own Key (BYOK) configuration for custom providers, open-source model options, and enterprise cost optimization strategies. By the end, you will be able to select the optimal model for any development task and configure your team's model strategy for maximum productivity per dollar spent.
+
+## Current Stack Rank (February 2026)
+
+Factory regularly evaluates and ranks available models based on real-world coding performance. The following stack rank reflects the state as of February 2026 and is updated as new models are released and benchmarked.
+
+| Rank | Model | Why You Reach For It |
+| --- | --- | --- |
+| 1 | **Claude Opus 4.6** | Latest Anthropic flagship with Max reasoning; best depth and safety for complex work |
+| 2 | **Claude Opus 4.6 Fast** | Opus 4.6 tuned for faster response times; 12× cost multiplier |
+| 3 | **Claude Opus 4.5** | Proven quality-and-safety balance; strong default for TUI and exec |
+| 4 | **GPT-5.1-Codex-Max** | Fast coding loops with Extra High reasoning; great for heavy implementation |
+| 5 | **Claude Sonnet 4.5** | Strong daily driver with balanced cost/quality; great general-purpose choice |
+| 6 | **GPT-5.3-Codex** | Newest OpenAI coding model with Extra High reasoning and verbosity support |
+| 7 | **GPT-5.2-Codex** | Proven OpenAI coding model with Extra High reasoning |
+| 8 | **GPT-5.1-Codex** | Quick iteration with solid code quality at lower cost |
+| 9 | **GPT-5.1** | Good generalist with flexible reasoning effort |
+| 10 | **GPT-5.2** | Advanced OpenAI model with verbosity support and Extra High reasoning |
+| 11 | **Claude Haiku 4.5** | Fast, cost-efficient for routine tasks and high-volume automation |
+| 12-14 | **Gemini 3.1 Pro / 3 Pro / 3 Flash** | Google models for research-heavy tasks and structured outputs |
+| 15-18 | **Droid Core** (MiniMax M2.5, GLM-5, GLM-4.7, Kimi K2.5) | Open-source models for cost-sensitive and air-gapped environments |
+
+<CalloutBox type="info">
+This stack rank changes as new models are released. Factory updates the CLI defaults and the [Choosing Your Model guide](https://docs.factory.ai/cli/user-guides/choosing-your-model) when a new release overtakes the list. Check the documentation for the latest rankings before making long-term model strategy decisions.
+</CalloutBox>
+
+### Understanding the Tiers
+
+The models fall into four practical tiers that map to different use cases:
+
+**Tier 1 — Flagship models** (Opus 4.6, Opus 4.5): Maximum depth, strongest reasoning, best safety guarantees. These are the models you use for complex architectural decisions, ambiguous product specifications, and work where correctness matters more than speed.
+
+**Tier 2 — Strong daily drivers** (Sonnet 4.5, GPT-5.x-Codex variants): Balanced quality and cost for everyday development work. These models handle feature implementation, refactoring, debugging, and code review with high accuracy at a reasonable cost.
+
+**Tier 3 — Fast and efficient** (Haiku 4.5, Gemini Flash): Speed and cost optimization for routine tasks. Ideal for boilerplate generation, summarization, repeatable edits, and high-volume automation where per-task cost matters more than maximum accuracy.
+
+**Tier 4 — Open source** (Droid Core models): Lowest cost, suitable for air-gapped environments and privacy-critical workflows. MiniMax M2.5 is the cheapest option at 0.12× multiplier with reasoning support.
+
+## Matching Models to Tasks
+
+Selecting the right model for a task is the single most impactful decision you make for both quality and cost. The following guidelines help you match models to scenarios.
+
+### Deep Planning and Architecture
+
+For tasks involving complex architectural decisions, ambiguous requirements, or safety-critical analysis, use a flagship model:
+
+- **Primary choice:** Claude Opus 4.6 for best depth and safety
+- **Faster alternative:** Claude Opus 4.6 Fast when you need quicker turnaround
+- **Budget option:** Claude Sonnet 4.5 for balanced cost/quality
+
+These tasks include system design reviews, breaking down large features into implementation plans, evaluating tradeoffs between different approaches, and Spec Mode planning sessions where the quality of the plan determines the quality of the implementation.
+
+```bash
+# Use Opus 4.6 for architectural planning
+> /model
+# Select: Claude Opus 4.6
+> Plan a migration from our monolith to microservices.
+  Start with the user authentication service.
+```
+
+### Daily Development
+
+For everyday coding tasks — implementing features, writing tests, fixing bugs, and refactoring — a strong daily driver provides the best balance:
+
+- **Primary choice:** Claude Sonnet 4.5 for consistent quality
+- **Implementation-heavy:** GPT-5.1-Codex-Max or GPT-5.3-Codex for fast coding loops with strong reasoning
+- **Budget-conscious:** GPT-5.1-Codex for quick iteration at lower cost
+
+Most teams find that 80% of their Droid usage falls into this category, making the daily driver selection the most cost-impactful decision.
+
+### Boilerplate and Automation
+
+For routine, repeatable tasks where speed and cost matter more than maximum depth:
+
+- **Primary choice:** Claude Haiku 4.5 for fast, cost-efficient execution
+- **Cheapest option:** Droid Core (MiniMax M2.5) at 0.12× multiplier
+- **CI/CD automation:** Haiku 4.5 or Droid Core for predictable, low-cost throughput
+
+These tasks include generating API endpoint scaffolding, writing test boilerplate, creating configuration files, documentation updates, and CI pipeline review steps.
+
+| Task Type | Recommended Model | Why |
+| --- | --- | --- |
+| Architecture review | Opus 4.6 | Maximum reasoning depth |
+| Feature implementation | Sonnet 4.5 / Codex-Max | Balance of quality and speed |
+| Bug fixing | Sonnet 4.5 / GPT-5.1-Codex | Fast debugging with solid reasoning |
+| Code review | Sonnet 4.5 | Thorough analysis at reasonable cost |
+| Boilerplate generation | Haiku 4.5 | Speed and cost efficiency |
+| CI/CD automation | Haiku 4.5 / Droid Core | Predictable low-cost throughput |
+| Spec Mode planning | Opus 4.6 | Plan quality determines implementation quality |
+
+<ExpandableExample title="Example: Switching models during a development session">
+You start a session to plan and implement a new feature. The workflow naturally progresses from planning to implementation, and you switch models at each phase:
+
+**Phase 1 — Planning (Opus 4.6):**
+```
+> /model
+Select: Claude Opus 4.6
+
+> I need to add real-time notifications to our application.
+  Users should receive push notifications for order updates,
+  mentions, and system alerts. Plan the architecture including
+  message queuing, delivery channels, and failure handling.
+```
+
+Opus 4.6 produces a comprehensive plan covering WebSocket connections, message queue design, retry strategies, and database schema changes.
+
+**Phase 2 — Implementation (Sonnet 4.5):**
+```
+> /model
+Select: Claude Sonnet 4.5
+
+> Implement the WebSocket notification service based on the plan
+  above. Start with the server-side connection handler in
+  src/services/notifications/.
+```
+
+Sonnet 4.5 implements the code efficiently, following the Opus-generated plan. The quality is high because the plan was thorough, and Sonnet handles straightforward implementation well.
+
+**Phase 3 — Testing (Sonnet 4.5 continues):**
+```
+> Write comprehensive integration tests for the notification
+  service. Cover connection lifecycle, message delivery,
+  reconnection, and error scenarios.
+```
+
+You stay on Sonnet 4.5 for testing — it handles test generation effectively without needing flagship-level reasoning.
+</ExpandableExample>
+
+<Quiz
+  question="Which model tier should you typically use for writing boilerplate code and API scaffolding?"
+  options={[
+    "Tier 1 (Opus 4.6) for maximum accuracy on every task",
+    "Tier 2 (Sonnet 4.5 / Codex) for balanced development work",
+    "Tier 3 (Haiku 4.5 / Gemini Flash) for speed and cost efficiency",
+    "Tier 4 (Droid Core) exclusively, regardless of code complexity"
+  ]}
+  correctIndex={2}
+  explanation="Tier 3 models like Haiku 4.5 and Gemini Flash are optimized for routine, repeatable tasks where speed and cost matter more than maximum reasoning depth. Boilerplate generation is well-suited for these models because the patterns are straightforward and the output is easily verifiable."
+/>
+
+## Switching Models Mid-Session
+
+One of Droid's most powerful capabilities is the ability to switch models within an active session without losing your conversation history or context. This lets you escalate to a more capable model when a task proves complex, or downshift to a faster model for routine follow-up work.
+
+### Using the /model Command
+
+Type `/model` in any Droid session to open the model selection interface:
+
+```bash
+> /model
+# Droid presents available models with current selection highlighted
+# Use arrow keys to navigate, Enter to select
+# Model change takes effect immediately for subsequent prompts
+```
+
+You can also access model settings through `Shift+Tab` → Settings → Model for a more detailed configuration view.
+
+### When to Switch
+
+The best time to switch models is at natural milestones in your workflow:
+
+- **After completing a plan** — Switch from Opus (planning) to Sonnet (implementation)
+- **After a commit** — Good breakpoint for switching in either direction
+- **When a task proves harder than expected** — Escalate from Sonnet to Opus
+- **When moving to routine work** — Downshift from Sonnet to Haiku for boilerplate
+
+<CalloutBox type="warning">
+If you switch between different providers (for example, from Anthropic to OpenAI), the CLI converts the session transcript between formats. This translation is lossy — provider-specific metadata is dropped — but Factory has not observed accuracy regressions in practice. For the best context continuity, switch at natural milestones rather than mid-thought.
+</CalloutBox>
+
+### Provider Switching
+
+Droid supports seamless switching between model providers:
+
+- **Anthropic ↔ OpenAI** — Transcript is automatically converted between formats
+- **Within same provider** — No conversion needed, context is fully preserved
+- **To/from Gemini or Droid Core** — Conversion applies, same lossy but functional approach
+
+If you switch back and forth rapidly, the assistant may spend a turn re-grounding itself. Consider summarizing recent progress when you switch to help the model catch up.
+
+## Reasoning Effort Settings
+
+Beyond choosing a model, you can control how deeply the model reasons about your request. Higher reasoning effort produces more thorough, accurate responses but increases latency and cost. Lower reasoning effort is faster and cheaper but may miss nuances in complex problems.
+
+### Available Settings by Model
+
+Each model supports a specific range of reasoning effort levels:
+
+| Model | Reasoning Levels | Default |
+| --- | --- | --- |
+| Claude Opus 4.6 / 4.6 Fast | Off / Low / Medium / High / **Max** | High |
+| Claude Opus 4.5 / Sonnet 4.5 / Haiku 4.5 | Off / Low / Medium / High | Off |
+| GPT-5.1 | None / Low / Medium / High | None |
+| GPT-5.1-Codex / GPT-5.2-Codex / GPT-5.3-Codex | None/Low / Medium / High / **Extra High** | Medium |
+| GPT-5.1-Codex-Max | Low / Medium / High / **Extra High** | Medium |
+| Gemini 3.1 Pro / 3 Pro | Low / Medium / High | High |
+| Gemini 3 Flash | Minimal / Low / Medium / High | High |
+| Droid Core (MiniMax M2.5) | Low / Medium / High | High |
+| Droid Core (GLM-5, GLM-4.7, Kimi K2.5) | None only | None |
+
+<CalloutBox type="info">
+**Max** reasoning is exclusive to Claude Opus 4.6 and delivers the deepest analysis available. **Extra High** is available on GPT-5.1-Codex-Max, GPT-5.2, GPT-5.2-Codex, and GPT-5.3-Codex. Both settings significantly increase latency and cost — reserve them for tasks where thorough reasoning genuinely matters.
+</CalloutBox>
+
+### Matching Reasoning to Tasks
+
+The general principle: start low and escalate as needed.
+
+- **Off/None** — Simple questions, file lookups, straightforward edits
+- **Low** — Bug fixes with clear error messages, small refactors
+- **Medium** — Feature implementation, moderate debugging, test writing
+- **High** — Complex multi-file changes, architectural decisions, nuanced code review
+- **Max/Extra High** — Critical architecture, safety-sensitive code, ambiguous requirements
+
+```bash
+# Change reasoning effort via /model
+> /model
+# Select current model, then navigate to Reasoning Effort
+# Choose the appropriate level for your task
+```
+
+<ExpandableExample title="Example: Adjusting reasoning effort for different tasks in one session">
+You are working on a feature that involves both routine and complex work:
+
+**Task 1 — Simple rename (Low reasoning):**
+```
+Reasoning: Low
+> Rename the getUserById function to findUserById across all files.
+```
+Low reasoning handles this mechanical task efficiently — it is a straightforward search-and-replace with import updates.
+
+**Task 2 — Complex logic (High reasoning):**
+```
+Reasoning: High
+> The payment reconciliation logic in src/services/reconciliation.ts
+  has a race condition when two webhooks arrive simultaneously for
+  the same transaction. Design and implement a locking mechanism
+  that prevents duplicate processing.
+```
+High reasoning ensures Droid carefully analyzes the concurrency patterns, considers edge cases, and produces a robust solution.
+
+**Task 3 — Boilerplate tests (Medium reasoning):**
+```
+Reasoning: Medium
+> Write integration tests for the reconciliation service covering
+  normal flow, duplicate webhook, timeout, and partial failure.
+```
+Medium reasoning is sufficient for test generation — the patterns are well-established and the expected behavior was already defined in the previous task.
+</ExpandableExample>
+
+## Bring Your Own Keys (BYOK)
+
+Factory ships with managed access to Anthropic and OpenAI models — you can start using Droid immediately without configuring any API keys. For organizations that prefer to run against their own accounts, the Bring Your Own Key (BYOK) system provides opt-in integration with your existing API subscriptions.
+
+### Why Use BYOK
+
+- **Existing contracts** — Your organization already has negotiated pricing with AI providers
+- **Billing consolidation** — Route all AI costs through your existing cloud billing
+- **Compliance requirements** — Your procurement process requires using approved vendor accounts
+- **Custom models** — Access to fine-tuned models or preview releases not yet in Factory's default lineup
+
+### Configuration
+
+BYOK is configured through `settings.json`, where you define custom model entries with your API credentials:
+
+```json
+{
+  "customModels": [
+    {
+      "id": "my-opus",
+      "name": "Opus 4.6 (Team Account)",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "apiKey": "$ANTHROPIC_API_KEY",
+      "provider": "anthropic",
+      "maxOutputTokens": 16384
+    }
+  ]
+}
+```
+
+Key configuration fields include the model ID, display name, API endpoint, API key (supporting environment variable references for security), provider type (`anthropic`, `openai`, or `generic-chat-completion-api`), and optional parameters like `maxOutputTokens`, `supportsImages`, and custom headers.
+
+<CalloutBox type="warning">
+API keys in `settings.json` support environment variable references (like `$ANTHROPIC_API_KEY`) so you never need to hardcode secrets in configuration files. Always use environment variables for API keys, especially in team settings where configuration files may be shared or committed to version control.
+</CalloutBox>
+
+### Supported Providers
+
+| Provider Type | Format | Examples |
+| --- | --- | --- |
+| `anthropic` | Anthropic Messages API | Claude models via direct API |
+| `openai` | OpenAI Chat Completions API | GPT models, Azure OpenAI |
+| `generic-chat-completion-api` | Standard chat completion | Local inference, custom endpoints |
+
+Custom models configured via BYOK appear in your model selection interface and can be used exactly like Factory's managed models — including mid-session switching, reasoning effort adjustment, and mixed model configurations.
+
+## Open-Source Models
+
+Factory includes several open-source models under the **Droid Core** brand, designed for specific scenarios where commercial models are not suitable or cost-effective.
+
+### Available Droid Core Models
+
+- **Droid Core (MiniMax M2.5)** — 0.12× cost multiplier, cheapest available model, supports reasoning (Low/Medium/High), no image support
+- **Droid Core (GLM-5)** — 0.4× multiplier, updated GLM capabilities, no image support
+- **Droid Core (GLM-4.7)** — 0.25× multiplier, stable for bulk automation, no image support
+- **Droid Core (Kimi K2.5)** — 0.25× multiplier, supports images, good for cost-sensitive work
+
+### When to Use Open-Source Models
+
+Open-source models are particularly valuable in these scenarios:
+
+- **Air-gapped environments** — Where external API calls are not permitted by security policy
+- **Cost-sensitive projects** — Where budget constraints require minimizing per-task cost
+- **Privacy requirements** — Where code cannot leave your infrastructure under any circumstances
+- **Experimentation** — Testing open-source model capabilities for potential wider adoption
+
+<CalloutBox type="tip">
+MiniMax M2.5 at 0.12× is uniquely cost-effective for high-volume automation tasks. If your CI/CD pipeline runs hundreds of Droid tasks per day (code review, documentation generation, test scaffolding), using MiniMax M2.5 instead of a commercial model can reduce your automation costs by 90% or more.
+</CalloutBox>
+
+To use open-source models, configure them via BYOK with a local inference server (such as Ollama) or a hosted provider. See the [BYOK documentation](https://docs.factory.ai/cli/configuration/byok) for detailed setup instructions.
+
+<Quiz
+  question="Which of the following is a valid reason to use a Droid Core (open-source) model?"
+  options={[
+    "They always produce higher quality output than commercial models",
+    "They are the only models that support the /review command",
+    "They enable deployment in air-gapped environments where external API calls are prohibited",
+    "They automatically switch to commercial models when the task is too complex"
+  ]}
+  correctIndex={2}
+  explanation="Droid Core open-source models are specifically designed for environments where external API calls are not permitted. They run locally or on infrastructure you control, making them essential for air-gapped deployments, strict privacy requirements, and cost-sensitive high-volume automation."
+/>
+
+## Enterprise Cost Optimization
+
+For organizations running Droid across many engineers, model selection strategy has a significant impact on monthly costs. The following approaches help optimize spending without sacrificing quality.
+
+### Tiered Model Policy
+
+Establish an organization-wide model policy that maps task types to recommended models:
+
+```markdown
+# Model Policy — Engineering Department
+
+## Default Models
+- Planning and architecture: Opus 4.6 (approve via lead)
+- Daily development: Sonnet 4.5
+- Code review: Sonnet 4.5
+- CI/CD automation: Haiku 4.5
+- Bulk operations: Droid Core (MiniMax M2.5)
+
+## Escalation Rules
+- Start with Sonnet 4.5 for new tasks
+- Escalate to Opus only if task requires multi-system reasoning
+- Use Haiku for any task with >10 instances per day
+```
+
+### Mixed Model Configuration
+
+Factory supports configuring separate models for different modes within the same session. You can set one model for Spec Mode (planning) and a different model for regular coding, automatically routing each task to the most cost-effective model:
+
+- **Spec Mode model:** Opus 4.6 (thorough planning)
+- **Coding model:** Sonnet 4.5 (efficient implementation)
+
+This configuration is available through `/model` → Mixed Models, where you select compatible model pairs. Note that OpenAI models can only pair with other OpenAI models, and Anthropic reasoning models must pair within their provider.
+
+### Cost Tracking
+
+Monitor your team's model usage through the Factory dashboard. Track:
+
+- Cost per developer per month
+- Model distribution across task types
+- Cost trends as team adoption increases
+
+Use this data to refine your model policy — if developers are using Opus for routine tasks, adjust the defaults to reduce unnecessary cost.
+
+<CalloutBox type="info">
+The biggest cost optimization is also the simplest: use the right model for the job. Teams that default to Sonnet 4.5 for daily work and reserve Opus for genuine architectural complexity typically see 40-60% cost reduction compared to teams that use Opus for everything, with no measurable quality decrease in day-to-day output.
+</CalloutBox>
+
+### Keep Notes on What Works
+
+Track which combinations of model and reasoning effort produce the best results for your team's specific workflows. What works well for one codebase may not be optimal for another — a team working on a complex distributed system may need Opus more frequently than a team building a CRUD application.
+
+Share these observations across your engineering organization so teams benefit from each other's experience. When you notice a model regression or a particularly effective configuration, report it through your Factory contact or community channels so the broader ecosystem can benchmark and adapt.
+
+## Summary
+
+In this lesson, you learned:
+
+- **The current stack rank** (February 2026) places Claude Opus 4.6 at the top for complex work, with Sonnet 4.5, GPT Codex variants, and Haiku 4.5 filling different tiers of the quality-cost spectrum.
+- **Matching models to tasks** is the most impactful cost and quality decision: Opus for planning, Sonnet/Codex for daily development, Haiku/Droid Core for automation and boilerplate.
+- **Mid-session switching** via `/model` lets you change models without losing context, with automatic transcript conversion between providers.
+- **Reasoning effort settings** control the depth-versus-speed tradeoff within a model — start low and escalate as needed, with Max and Extra High reserved for critical work.
+- **BYOK** lets you run Droid against your own API accounts for billing consolidation, compliance, or access to custom models.
+- **Open-source Droid Core models** serve air-gapped environments, cost-sensitive automation, and privacy-critical workflows at a fraction of commercial model costs.
+- **Enterprise cost optimization** combines tiered model policies, mixed model configurations, and usage tracking to maximize productivity per dollar.
+
+This completes the Project Setup track. You now know how to brief Droid with `AGENTS.md`, leverage AI-powered code review to catch issues early, and choose the optimal model for every task. The next track covers advanced workflow optimization — Specification Mode, Auto-Run, and becoming a power user. Refer to the [Choosing Your Model guide](https://docs.factory.ai/cli/user-guides/choosing-your-model) for the latest model rankings and detailed configuration options.
