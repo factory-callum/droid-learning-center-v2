@@ -2,22 +2,22 @@
 
 ## Introduction
 
-Code review is one of the most critical quality gates in professional software development. It catches bugs before they reach production, enforces coding standards, transfers knowledge across the team, and prevents architectural drift. Yet manual code review is also one of the most time-consuming activities in the development lifecycle — reviewers context-switch away from their own work, spend time understanding unfamiliar code, and often lack the bandwidth to give thorough feedback on every pull request.
+Code review is one of the most critical quality gates in professional software development — catching bugs, enforcing standards, and transferring knowledge. Yet manual review is time-consuming: reviewers context-switch, parse unfamiliar code, and often lack bandwidth for thorough feedback on every pull request.
 
-Droid's `/review` command brings AI-powered analysis to your code review workflow. It provides structured, severity-based feedback on your code changes with the rigor of a senior engineer — identifying bugs, security vulnerabilities, performance issues, and convention violations across every file in a changeset. Unlike generic linting tools that check syntax, Droid reviews understand the semantic meaning of your code, the intent behind your changes, and how modifications interact across multiple files.
+Droid's `/review` command brings AI-powered analysis to your workflow with structured, severity-based feedback that identifies bugs, security vulnerabilities, performance issues, and convention violations across entire changesets. Unlike generic linting tools, Droid reviews understand semantic meaning, change intent, and cross-file interactions.
 
-This lesson covers the `/review` slash command, the four review types available, the severity classification system (P0 through P3), bug detection criteria that ensure actionable feedback, and how to integrate AI-powered review into your CI/CD pipeline for automated quality enforcement. By the end, you will be able to use `/review` as a consistent pre-PR quality gate that catches issues before human reviewers ever see your code.
+This lesson covers the `/review` command, four review types, severity levels (P0–P3), bug detection criteria, and CI/CD integration. By the end, you will use `/review` as a consistent pre-PR quality gate.
 
 ## The /review Command
 
-The `/review` command launches an interactive workflow for analyzing code changes. When you type `/review` in a Droid session, the agent guides you through selecting a review type, configuring parameters, and then performs a comprehensive analysis based on industry-standard review guidelines.
+The `/review` command launches an interactive workflow for analyzing code changes. Droid guides you through selecting a review type and then performs comprehensive analysis.
 
 ```bash
 # Start a code review in any Droid session
 > /review
 ```
 
-After you invoke the command, Droid presents a selection interface where you choose how you want your code reviewed. The review flow supports navigation with arrow keys, real-time filtering by typing, and `Esc` to go back at any step.
+The review flow supports arrow-key navigation, real-time filtering, and `Esc` to go back.
 
 <CalloutBox type="info">
 The `/review` command is context-sensitive. It automatically detects your Git state — whether you have uncommitted changes, staged files, recent commits, or an active branch — and tailors the available review options accordingly. You do not need to specify any parameters upfront.
@@ -205,16 +205,7 @@ The "introduced in changes" criterion is particularly important. Droid only flag
 
 ### Review Output Format
 
-Each finding in a Droid review follows a structured format:
-
-- **Clear title** — 80 characters or fewer, imperative mood ("Add null check for..." not "There is a null check missing")
-- **Explanation** — Why this is a problem, with specific affected scenarios
-- **File path and line numbers** — Exact location of the issue
-- **Priority level** — P0 through P3 classification
-- **Suggested fix** — Concrete replacement code when available (limited to 3 lines)
-- **Overall assessment** — Whether the changes are correct or incorrect, with a 1-3 sentence summary
-
-The comment style is matter-of-fact, avoids accusatory language, and focuses on actionable feedback. Findings are immediately graspable — no excessive flattery or verbose explanations.
+Each finding follows a structured format: clear title (imperative mood, ≤80 characters), explanation of the problem, file path and line numbers, priority level (P0–P3), and a suggested fix with concrete code when available. The overall assessment summarizes whether changes are correct or incorrect in 1–3 sentences. The style is matter-of-fact and actionable.
 
 <ExpandableExample title="Example: What a structured review finding looks like">
 Here is an actual Droid review finding demonstrating the output format:
@@ -322,19 +313,17 @@ This layered approach reduces the burden on human reviewers by handling routine 
 
 ## Tips and Best Practices
 
-These practices help you get the most value from Droid's code review capabilities.
+### Review Frequently
 
-### Review Frequently, Not Just Before Commits
+Run `/review` with "uncommitted changes" throughout development, not just before commits. Early feedback catches issues when they are cheapest to fix.
 
-Run `/review` with "uncommitted changes" throughout your development session, not just as a final check. Early feedback catches issues when they are cheapest to fix. Over time, you will internalize the patterns Droid catches and write code that avoids them.
+### Use Custom Instructions
 
-### Use Custom Instructions for Domain-Specific Concerns
-
-Use custom review instructions to target what matters most to your organization — PCI-DSS compliance for financial applications, WCAG accessibility checks for consumer applications, or any domain-specific standards that general-purpose reviews may not emphasize.
+Target domain-specific concerns — PCI-DSS compliance, WCAG accessibility, or organization-specific standards that general reviews may not emphasize.
 
 ### Triage by Severity
 
-Establish a team convention: P0 findings must be fixed before merge, P1 should be addressed in the current PR, P2 goes to the next sprint, and P3 is optional. Address P0 and P1 items first, then decide which P2 items are worth the effort in the current PR.
+Establish a team convention: P0 must be fixed before merge, P1 addressed in the current PR, P2 in the next sprint, P3 is optional.
 
 <CalloutBox type="info">
 Your `AGENTS.md` file enhances code review quality. When Droid knows your project's conventions, its review findings flag convention violations specific to your team, not just generic best practices. Include your coding standards, architecture patterns, and security requirements for tailored reviews.
@@ -346,10 +335,10 @@ Start a Droid session in a project where you have uncommitted changes. Run `/rev
 
 ## Enterprise Considerations
 
-For organizations deploying AI-powered code review at scale, establish a convention that every PR receives at least one AI review before human review. This ensures a consistent quality baseline regardless of team workload or reviewer availability. Track finding severity distributions across your organization — a high P0/P1 ratio may indicate areas needing additional training or clearer `AGENTS.md` conventions.
+Establish a convention that every PR receives at least one AI review before human review. Track finding severity distributions — a high P0/P1 ratio may indicate areas needing additional training or clearer `AGENTS.md` conventions.
 
 <CalloutBox type="warning">
-AI-powered review is a complement to human review, not a replacement. Droid excels at catching pattern-based issues, convention violations, and common bugs across large changesets. Human reviewers remain essential for evaluating architectural decisions, business logic correctness, and the overall design direction of a feature.
+AI-powered review complements human review, not replaces it. Droid excels at pattern-based issues and convention violations. Human reviewers remain essential for architectural decisions, business logic, and design direction.
 </CalloutBox>
 
 ## Summary

@@ -4,13 +4,11 @@
 
 The quality of your interaction with Droid directly determines the quality of the output you receive. Like pairing with a skilled engineer, the more context, specificity, and clarity you provide, the better the results on the first attempt. Vague requests lead to generic output. Precise, well-structured prompts lead to code that matches your team's conventions and solves the right problem.
 
-This lesson covers the principles of effective prompting, how to manage context within a session, common workflow patterns that teams use daily, and the anti-patterns that waste time and lead to frustrating results. You will also learn how to use `AGENTS.md` and `@filename` references to give Droid the context it needs without repeating yourself in every prompt.
-
-By the end of this lesson, you will be able to write prompts that get accurate results on the first try, structure multi-step workflows efficiently, and avoid the most common mistakes that teams make when working with Droid.
+This lesson covers effective prompting principles, context management within sessions, common workflow patterns, and anti-patterns that waste time. By the end, you will be able to write prompts that get accurate results on the first try and avoid the most common mistakes teams make when working with Droid.
 
 ## Core Principles of Effective Prompting
 
-Four principles underpin every successful interaction with Droid. Mastering these principles will make the difference between productive sessions that save hours and frustrating sessions that burn time.
+Four principles underpin every successful Droid interaction.
 
 ### Principle 1: Be Explicit About What You Want
 
@@ -161,10 +159,6 @@ A well-structured `AGENTS.md` includes:
 <CalloutBox type="warning">
 Keep your `AGENTS.md` under 150 lines. Focus on concrete commands and actionable patterns rather than abstract principles. Droid processes the entire file at session start, so concise, specific guidance produces the best results. If you need more detail, reference separate documentation files.
 </CalloutBox>
-
-### AGENTS.md Cross-Agent Compatibility
-
-A well-written `AGENTS.md` is not Factory-specific. The same file works with other AI coding tools like Cursor and Aider, which also look for project configuration files. By maintaining a single `AGENTS.md`, you provide consistent guidance regardless of which tool team members prefer.
 
 <ExpandableExample title="Example: How AGENTS.md improves Droid output">
 Without an `AGENTS.md`, Droid makes reasonable but generic assumptions about your project. With a well-written `AGENTS.md`, Droid follows your exact conventions.
@@ -366,19 +360,11 @@ How you manage your Droid sessions affects productivity. These practices help yo
 
 ### Start Fresh When Context Gets Cluttered
 
-If a session has accumulated a long conversation history with failed attempts and tangential discussions, start a new session. Fresh context often works better than a cluttered conversation.
-
-```bash
-# Exit the current session
-# Press Ctrl+C
-
-# Start a new session with a clean slate
-droid
-```
+If a session has accumulated a long history with failed attempts, start a new session. Fresh context often works better than a cluttered conversation.
 
 ### Break Large Work Into Phases
 
-For large features, structure your work as a series of focused sessions rather than one long session:
+For large features, structure your work as a series of focused sessions:
 
 ```bash
 # Phase 1: Database changes
@@ -397,7 +383,7 @@ For large features, structure your work as a series of focused sessions rather t
 
 ### Use AGENTS.md for Persistent Context
 
-Rather than repeating project conventions in every prompt, invest time in your `AGENTS.md`. Information in `AGENTS.md` is loaded automatically at the start of every session, so every Droid interaction benefits from it.
+Rather than repeating project conventions in every prompt, invest in your `AGENTS.md`. It loads automatically at session start, so every interaction benefits from it.
 
 <Quiz
   question="What is the purpose of using @filename references in Droid prompts?"
@@ -413,23 +399,12 @@ Rather than repeating project conventions in every prompt, invest time in your `
 
 ## Enterprise Considerations
 
-Organizations deploying Droid across multiple teams benefit from establishing shared prompting guidelines and conventions.
+Organizations deploying Droid across multiple teams benefit from establishing shared prompting guidelines. Create a section in your team's `AGENTS.md` that defines prompting standards: required context (file paths), verification steps (test commands), scope limits (single concern per prompt), and review expectations.
 
-### Team Prompting Standards
-
-Create a section in your team's `AGENTS.md` or internal documentation that defines prompting standards:
-
-- **Required context** — All prompts for code changes must include the target file path
-- **Verification step** — All prompts must end with a test or validation command
-- **Scope limits** — Each prompt should address a single concern
-- **Review expectations** — All changes must be reviewed before approval
-
-### Knowledge Sharing Across Teams
-
-When one team discovers effective prompting patterns for common tasks, share them across the organization. A shared repository of prompt templates for recurring workflows (such as adding a new API endpoint, creating a database migration, or setting up a new microservice) accelerates adoption and improves consistency.
+When one team discovers effective prompting patterns, share them across the organization. A shared repository of prompt templates for recurring workflows accelerates adoption and improves consistency.
 
 <CalloutBox type="info">
-Consider creating a `PROMPTS.md` or similar file in your project repository with template prompts for common tasks. New team members can use these templates as starting points, which also serves as documentation for your team's standard workflows.
+Consider creating a `PROMPTS.md` file in your project repository with template prompts for common tasks. New team members can use these templates as starting points, which also serves as documentation for your team's standard workflows.
 </CalloutBox>
 
 ## Summary
