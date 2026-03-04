@@ -25,7 +25,29 @@ const AUTH_STORAGE_KEY = "dlc-auth";
 
 let listeners: Array<() => void> = [];
 
+/**
+ * Cached snapshot of the current auth user. Only re-parsed from
+ * localStorage inside emitChange(), so getSnapshot() always returns
+ * a referentially stable value — required by useSyncExternalStore.
+ */
+let cachedSnapshot: User | null = null;
+let snapshotInitialized = false;
+
+function readFromStorage(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (stored) {
+      return JSON.parse(stored) as User;
+    }
+  } catch {
+    // Invalid JSON in localStorage
+  }
+  return null;
+}
+
 function emitChange(): void {
+  cachedSnapshot = readFromStorage();
   for (const listener of listeners) {
     listener();
   }
@@ -39,16 +61,11 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getSnapshot(): User | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored) as User;
-    }
-  } catch {
-    // Invalid JSON in localStorage
+  if (!snapshotInitialized) {
+    cachedSnapshot = readFromStorage();
+    snapshotInitialized = true;
   }
-  return null;
+  return cachedSnapshot;
 }
 
 function getServerSnapshot(): User | null {
@@ -95,4 +112,14 @@ export function useAuth(): AuthContextValue {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
+}
+
+/**
+ * Reset the cached auth snapshot. Only needed in tests to avoid stale
+ * state across test cases.
+ */
+export function resetAuthCache(): void {
+  cachedSnapshot = null;
+  snapshotInitialized = false;
+  listeners = [];
 }

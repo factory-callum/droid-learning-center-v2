@@ -18,7 +18,7 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const redirectTo = searchParams.get("redirect") ?? "/tracks";
+  const redirectTo = searchParams.get("returnUrl") ?? "/";
 
   // If already authenticated, redirect immediately
   if (isAuthenticated) {

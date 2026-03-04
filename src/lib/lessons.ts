@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 
+type LessonImporter = () => Promise<{ default: ComponentType }>;
+
 /**
  * Dynamic import mapping for track-slug/lesson-slug → MDX component.
  *
@@ -10,10 +12,7 @@ import type { ComponentType } from "react";
  * NOTE: We must use explicit static import paths for Next.js to discover
  * them at build time. This map covers all 15 lessons.
  */
-const lessonImports: Record<
-  string,
-  () => Promise<{ default: ComponentType }>
-> = {
+const lessonImports: Record<string, LessonImporter> = {
   // Track 1 — Getting Started
   "getting-started/what-is-factory": () =>
     import("@/content/getting-started/what-is-factory.mdx"),
@@ -56,15 +55,28 @@ const lessonImports: Record<
 };
 
 /**
+ * All valid lesson import keys (trackSlug/lessonSlug).
+ * Exported for testing to verify coverage without importing MDX files.
+ */
+export const lessonImportKeys: ReadonlyArray<string> =
+  Object.keys(lessonImports);
+
+/**
  * Load the MDX component for a specific lesson.
  * Returns the React component, or null if the lesson content is not found.
+ *
+ * @param trackSlug - The track slug (e.g. "getting-started")
+ * @param lessonSlug - The lesson slug (e.g. "what-is-factory")
+ * @param importMap - Optional override for the import map (used in testing)
  */
 export async function getLessonContent(
   trackSlug: string,
   lessonSlug: string,
+  importMap?: Record<string, LessonImporter>,
 ): Promise<ComponentType | null> {
+  const map = importMap ?? lessonImports;
   const key = `${trackSlug}/${lessonSlug}`;
-  const importer = lessonImports[key];
+  const importer = map[key];
 
   if (!importer) {
     return null;
