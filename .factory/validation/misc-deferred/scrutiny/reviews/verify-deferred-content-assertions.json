@@ -1,0 +1,26 @@
+{
+  "featureId": "verify-deferred-content-assertions",
+  "reviewedAt": "2026-03-04T22:32:55Z",
+  "commitId": "3cf2989b2e8522c2a9ce1123719466f4238e4de8",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Verification claims are accurate for the deferred assertions. Transcript evidence shows baseline checks were run (vitest/tsc/eslint/next build), and repository state corroborates the three targets: CalloutBox supports nested content and has tests for nested code/list/link rendering; sampled ExpandableExamples in the cited lessons contain realistic session/workflow content; and all 15 lesson MDX files contain well above the required minimum of interactive components.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Worker again started in the wrong sibling repository path before correcting to the mission repo.",
+      "evidence": "Transcript skeleton for session 8119e688-1d44-4248-bdd0-7640bb5bb36c shows early reads under /Users/callummiles/Documents/code/droid-learning-center/... before switching to /Users/callummiles/Documents/code/droid-learning-center-v2; AGENTS.md explicitly marks the non-v2 path as off-limits."
+    },
+    {
+      "area": "skills",
+      "observation": "Skill availability/state is inconsistent: feature metadata points to platform-worker, but worker reported platform-worker as not found.",
+      "evidence": "features.json sets skillName to platform-worker for verify-deferred-content-assertions; handoff.skillFeedback.suggestedChanges states platform-worker was not found, while .factory/skills/platform-worker/SKILL.md exists in the project repo."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "PASS. The verification-only feature’s conclusions for VAL-LESSON-020, VAL-INTERACT-010, and VAL-INTERACT-011 are supported by transcript evidence and current repository content/state, with no blocking or non-blocking code issues identified."
+}
