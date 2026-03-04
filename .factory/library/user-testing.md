@@ -33,6 +33,7 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 - Responsive components can render both desktop and mobile markup in jsdom (hidden via CSS only), so tests should scope queries (`within(...)`) or use specific containers to avoid duplicate-element false failures.
 - In headless `agent-browser`, `navigator.clipboard.readText()` can be blocked; for copy assertions, validate by observing UI copied-state and/or instrumenting `clipboard.writeText` in-session.
 - During browser validation, Track progress updates can emit non-blocking React hydration mismatch warnings because server-rendered 0% differs from client localStorage state; treat as known noise unless UI state is incorrect.
+- After bulk completion changes (e.g., full-certification setup), `/profile` can briefly show a transient `Loading...` state before badges/progress settle. Wait for final rendered state before capturing assertion evidence.
 
 ## Flow Validator Guidance: web-ui
 - Use only your assigned account email and data namespace in notes/screenshots.

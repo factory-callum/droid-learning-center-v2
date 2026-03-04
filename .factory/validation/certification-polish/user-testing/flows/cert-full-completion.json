@@ -1,0 +1,161 @@
+{
+  "groupId": "cert-full-completion",
+  "testedAt": "2026-03-04T20:33:54Z",
+  "credentials": {
+    "account": "validator-cert-b+265e@factory.ai",
+    "namespace": "cert-b-265e"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CERT-006",
+      "title": "Droid Whisperer not awarded prematurely",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From fully completed state, open /tracks/scaling-up/missions and toggle completion off",
+          "expected": "Progress becomes 14/15",
+          "observed": "Missions changed from 'Completed ✓' to 'Mark as Complete'"
+        },
+        {
+          "action": "Open /profile",
+          "expected": "Droid Whisperer remains locked at 14/15",
+          "observed": "Profile shows Scaling Up 1/2 lessons (50%), 4 unlocked + 2 locked badges, and master-badge prompt to complete all 15 lessons"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cert-006-14of15-profile-full.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cert-006-14of15-profile-locked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "curl route checks: /profile -> 200, /tracks/scaling-up/missions -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-005",
+      "title": "Droid Whisperer badge on full completion",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Remove celebration flag in localStorage and re-complete final lesson (/tracks/scaling-up/missions)",
+          "expected": "On reaching 15/15, Droid Whisperer unlocks with a visible celebratory effect",
+          "observed": "Droid Whisperer unlocked and congratulations copy rendered on /profile"
+        },
+        {
+          "action": "Check celebration visibility on /profile",
+          "expected": "Visible celebration effect (animation/confetti/modal/equivalent)",
+          "observed": "No confetti container rendered during 25 checks over ~5 seconds and no celebratory modal/banner animation observed"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cert-005-01-final-lesson-mark-complete.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cert-005-04-profile-post-15of15-immediate.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cross-006-15of15-profile-full-all-badges.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "curl route checks: /tracks/scaling-up/missions -> 200, /profile -> 200"
+      },
+      "reasonIfNotPass": "Full completion unlocks the badge, but no visible celebratory effect was observed in the UI during immediate post-unlock capture or confetti DOM polling."
+    },
+    {
+      "id": "VAL-CERT-011",
+      "title": "Badge persistence across reloads",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From 15/15 completion state, reload /profile",
+          "expected": "All earned badges remain unlocked after refresh",
+          "observed": "After reload, 6 badges remained unlocked and all 5 track progress rows stayed at 100%"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cert-011-reload-profile-full.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "curl route check: /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CROSS-006",
+      "title": "Full certification journey",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Log in with assigned email-only account and complete all 15 lessons across all tracks",
+          "expected": "Profile shows 100% on all tracks and all 6 badges unlocked",
+          "observed": "Profile shows 100% for all five tracks and 6 unlocked badges including Droid Whisperer"
+        },
+        {
+          "action": "Verify celebration requirement at full certification",
+          "expected": "Unlock includes a visible celebration",
+          "observed": "No visible confetti/modal animation observed at unlock point despite badge unlock"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-full-completion/val-cross-006-15of15-profile-full-all-badges.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "curl route checks: /profile -> 200, /tracks -> 200, /tracks/scaling-up/missions -> 200"
+      },
+      "reasonIfNotPass": "Core completion criteria passed (100% + six badges), but the required celebration behavior was not visibly present."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "On long lesson pages, completion control was labeled 'Completed ✓' / 'Mark as Complete' and did not always appear in interactive snapshots.",
+      "resolved": true,
+      "resolution": "Used role-based click by button name and DOM button-text checks via agent-browser eval.",
+      "affectedAssertions": [
+        "VAL-CERT-006",
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:3100",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e open http://localhost:3100/login",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e eval \"localStorage.removeItem('dlc-progress'); localStorage.removeItem('dlc-auth');\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e find label \"Email Address\" fill \"validator-cert-b+265e@factory.ai\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e find role button click --name \"Log In\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e open http://localhost:3100/tracks/<track>/<lesson> && agent-browser --session cert-full-completion-265e find role button click --name \"Mark as Complete\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e open http://localhost:3100/profile",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e screenshot [artifact-path]",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e eval \"Boolean(document.querySelector('[data-testid=\\\"confetti-container\\\"]'))\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && for route in /profile /tracks/scaling-up/missions /tracks /login; do curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100$route; done",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-full-completion-265e errors --json"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Email-only login with assigned account",
+      "observed": "Login succeeded and routed into authenticated experience"
+    },
+    {
+      "action": "14/15 pre-completion badge check",
+      "observed": "Droid Whisperer remained locked with prompt to complete all 15 lessons"
+    },
+    {
+      "action": "15/15 completion verification",
+      "observed": "All track progress rows displayed 100% and all 6 badges were unlocked on profile"
+    },
+    {
+      "action": "Celebration visibility check at unlock",
+      "observed": "No visible confetti/modal animation observed; confetti DOM check remained false during repeated polling"
+    },
+    {
+      "action": "Reload persistence check",
+      "observed": "After reload, all badge/progress states remained persisted"
+    }
+  ],
+  "summary": "Tested 4 assigned assertions: 2 passed (VAL-CERT-006, VAL-CERT-011) and 2 failed (VAL-CERT-005, VAL-CROSS-006). Full completion and persistence behavior worked, but a visible celebration effect at Droid Whisperer unlock was not observed."
+}

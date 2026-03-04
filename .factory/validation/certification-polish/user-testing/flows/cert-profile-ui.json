@@ -1,0 +1,277 @@
+{
+  "groupId": "cert-profile-ui",
+  "testedAt": "2026-03-04T20:33:07Z",
+  "credentials": {
+    "account": "validator-cert-a+265e@factory.ai",
+    "namespace": "cert-a-265e"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CERT-002",
+      "title": "Badge locked visual state",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Login with assigned account and navigate to /profile",
+          "expected": "Unearned badges show locked styling",
+          "observed": "Profile badge section showed LOCKED states for unearned badges"
+        },
+        {
+          "action": "Complete Track 1 only and revisit /profile",
+          "expected": "Remaining unearned badges stay visually locked",
+          "observed": "4 track badges + Droid Whisperer remained LOCKED with neutral locked styling"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/04-profile-badges-section.png"
+        ],
+        "observedText": [
+          "Badges section text included LOCKED labels for unearned badges",
+          "DOM check: data-badge-state summary => locked: 5, unlocked: 1"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked GET /profile?_rsc=<token>; curl route check GET /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-003",
+      "title": "Badge unlocked visual state",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Complete all 3 lessons in Track 1",
+          "expected": "Track 1 badge unlocks with earned visuals",
+          "observed": "Getting Started badge rendered as EARNED/unlocked in profile"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/tracks/getting-started/what-is-factory",
+          "http://localhost:3100/tracks/getting-started/your-first-session",
+          "http://localhost:3100/tracks/getting-started/how-to-talk-to-a-droid",
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/02-profile-track1-complete.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/04-profile-badges-section.png"
+        ],
+        "observedText": [
+          "Track badges text included EARNED for Getting Started",
+          "DOM check: data-badge-state summary => unlocked: 1"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked lesson route fetches and profile fetch; curl route checks returned 200 for tested lesson routes"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-004",
+      "title": "5 unique track badges",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open profile badge section",
+          "expected": "Five distinct track badges are displayed",
+          "observed": "Displayed track badges: Getting Started, Project Setup, Workflow Optimization, Advanced Config, Scaling Up"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/03-profile-track1-complete-full.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/04-profile-badges-section.png"
+        ],
+        "observedText": [
+          "DOM check names: Getting Started, Project Setup, Workflow Optimization, Advanced Config, Scaling Up",
+          "All five track badge labels present and unique"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked GET /profile?_rsc=<token>; curl route check GET /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-008",
+      "title": "Profile page displays all badges",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open profile and inspect badge slots/states",
+          "expected": "6 badge slots shown (5 track + Droid Whisperer) with accurate lock/unlock states",
+          "observed": "Badge slots total 6 with 1 unlocked and 5 locked after completing Track 1 only"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/03-profile-track1-complete-full.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/04-profile-badges-section.png"
+        ],
+        "observedText": [
+          "DOM check: total badges=6, locked=5, unlocked=1",
+          "Badge labels included Droid Whisperer plus all 5 track badges"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked GET /profile?_rsc=<token>; curl route check GET /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-009",
+      "title": "Profile page per-track progress bars",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Complete all lessons in Track 1 and open profile",
+          "expected": "Profile displays one progress row/bar per track with correct values",
+          "observed": "Five progress rows present: Getting Started 3/3 (100%), remaining tracks 0%"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/05-profile-progress-bars.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/03-profile-track1-complete-full.png"
+        ],
+        "observedText": [
+          "Track progress entries count: 5",
+          "Getting Started 3/3 lessons · 100%; Project Setup 0/3 · 0%; Workflow Optimization 0/3 · 0%; Advanced Configuration 0/4 · 0%; Scaling Up 0/2 · 0%"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked profile fetches; curl route check GET /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-010",
+      "title": "Profile page accessible via header",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From authenticated home page, click Profile in header",
+          "expected": "Navigate to /profile with profile content visible",
+          "observed": "Header Profile link navigated to /profile and showed user info, track progress, and badges"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/",
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/06-home-header-profile-link.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/07-profile-after-header-click.png"
+        ],
+        "observedText": [
+          "Header displayed Profile link in authenticated state",
+          "Profile page showed validator-cert-a+265e user identity, Track Progress, and Badges sections"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked GET /profile?_rsc=<token> after header click; curl route checks GET / -> 200 and GET /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CERT-012",
+      "title": "Badge images load correctly",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect rendered badge icon elements on profile after earning one badge",
+          "expected": "All 6 badge icons render (locked and unlocked) with no broken-image state",
+          "observed": "All 6 badge slots rendered with inline SVG icons; 1 unlocked + 5 locked, each slot contained an SVG icon"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/profile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/04-profile-badges-section.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-profile-ui/03-profile-track1-complete-full.png"
+        ],
+        "observedText": [
+          "DOM check: total badges=6, withSvg=6, locked=5, unlocked=1",
+          "Badges are implemented with inline SVG icons (no broken image placeholders observed)"
+        ],
+        "consoleErrors": "One non-blocking hydration mismatch warning observed (known localStorage progress quirk); no assertion-blocking runtime failure.",
+        "network": "agent-browser tracked profile fetch; curl route check GET /profile -> 200"
+      },
+      "reasonIfNotPass": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Semantic locator for 'Tracks' was ambiguous because both header and footer had a Tracks link in strict mode.",
+      "resolved": true,
+      "resolution": "Switched to snapshot refs and clicked the header link directly.",
+      "affectedAssertions": [
+        "VAL-CERT-010"
+      ]
+    },
+    {
+      "description": "agent-browser reported a React hydration mismatch warning after progress state changed from localStorage.",
+      "resolved": true,
+      "resolution": "Treated as known non-blocking quirk documented in user-testing guidance and continued validating rendered UI states.",
+      "affectedAssertions": [
+        "VAL-CERT-002",
+        "VAL-CERT-003",
+        "VAL-CERT-004",
+        "VAL-CERT-008",
+        "VAL-CERT-009",
+        "VAL-CERT-010",
+        "VAL-CERT-012"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui open http://localhost:3100",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui click @e4",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui fill @e6 \"validator-cert-a+265e@factory.ai\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui click @e7",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui click @e45",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui click @e51",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui click @e58",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui eval <badge/progress DOM checks>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui network requests",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100/",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100/profile",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100/tracks/getting-started/what-is-factory",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-profile-ui close"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Authenticated via email-only login using assigned account",
+      "observed": "Login succeeded and header switched to authenticated state with Profile link"
+    },
+    {
+      "action": "Navigated to Profile from header",
+      "observed": "Reached /profile and profile content rendered"
+    },
+    {
+      "action": "Completed all Track 1 lessons via lesson completion toggles",
+      "observed": "Track progress advanced to 3/3 and Getting Started badge unlocked"
+    },
+    {
+      "action": "Rechecked profile badges and progress",
+      "observed": "6 badge slots visible with mixed lock states; 5 per-track progress entries displayed with correct percentages"
+    }
+  ],
+  "summary": "Tested 7 assigned certification assertions (VAL-CERT-002, 003, 004, 008, 009, 010, 012): all passed with screenshot evidence, URL/DOM checks, console review, and local route status verification."
+}

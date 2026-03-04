@@ -1,0 +1,227 @@
+{
+  "groupId": "cert-revocation-persistence",
+  "testedAt": "2026-03-04T20:33:06Z",
+  "credentials": {
+    "account": "validator-cert-c+265e@factory.ai",
+    "namespace": "cert-c-265e"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CERT-001",
+      "title": "Track badge awarded on completion",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /profile after login with fresh session state",
+          "expected": "Track 1 starts at 0/3 with badge locked",
+          "observed": "Profile showed Getting Started 0/3 (0%) and locked track badges"
+        },
+        {
+          "action": "Complete all 3 Track 1 lessons via Mark as Complete on each lesson page",
+          "expected": "Track completion reaches 3/3",
+          "observed": "Track 1 lessons were marked complete and persisted in progress state"
+        },
+        {
+          "action": "Return to /profile and inspect localStorage",
+          "expected": "Track 1 badge unlocks and completion is persisted",
+          "observed": "Profile showed Getting Started 3/3 (100%) with badge EARNED; dlc-progress contained all 3 Track 1 lesson slugs"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-003-01-profile-zero-state.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-003-02-profile-track1-complete-badge.png"
+        ],
+        "consoleErrors": "Hydration mismatch warnings observed while switching from SSR 0-state to persisted client progress; no blocking runtime exceptions.",
+        "network": "Route checks returned 200 for /profile and Track 1 lesson routes; completion state handled via localStorage (dlc-progress)."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CERT-007",
+      "title": "Badge revocation on uncompletion",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Reach fully completed certification state",
+          "expected": "All tracks 100% and all badges earned",
+          "observed": "Profile showed all tracks at 100% with all track badges + Droid Whisperer earned"
+        },
+        {
+          "action": "Uncomplete Track 3 lesson /tracks/workflow-optimization/specification-mode",
+          "expected": "Track 3 badge revoked (and Droid Whisperer revoked)",
+          "observed": "Droid Whisperer revoked, but Workflow Optimization badge remained EARNED"
+        },
+        {
+          "action": "Inspect other badge states after uncompletion",
+          "expected": "Unrelated track badges remain unchanged",
+          "observed": "Project Setup badge incorrectly flipped to LOCKED despite Project Setup still at 3/3"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-007-01b-profile-full-certification-loaded.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-007-02-profile-after-track3-uncomplete.png"
+        ],
+        "consoleErrors": "No blocking runtime errors surfaced during the revocation interaction; hydration mismatch warnings were observed elsewhere in the session when persisted progress differed from SSR defaults.",
+        "network": "UI route transitions remained successful (200 responses on checked routes); issue reproduced in client-visible badge state on /profile."
+      },
+      "issues": "Revocation logic is inconsistent: uncompleting a Track 3 lesson did not revoke the Track 3 badge, and an unrelated Project Setup badge was incorrectly revoked."
+    },
+    {
+      "id": "VAL-CROSS-003",
+      "title": "Full track completion to badge",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Start from 0% Track 1 state on profile",
+          "expected": "Track 1 shows 0/3 and locked badge",
+          "observed": "Profile showed Getting Started 0/3 and locked state"
+        },
+        {
+          "action": "Complete all three Track 1 lessons through lesson UI",
+          "expected": "Track 1 reaches 100%",
+          "observed": "Track 1 completion reached 3/3"
+        },
+        {
+          "action": "Open profile after completion",
+          "expected": "Earned Track 1 badge + 100% bar",
+          "observed": "Profile displayed Getting Started 3/3 (100%) and EARNED badge"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-003-01-profile-zero-state.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-003-02-profile-track1-complete-badge.png"
+        ],
+        "consoleErrors": "Hydration mismatch warnings observed during client hydration with persisted progress; no uncaught exceptions.",
+        "network": "200 responses for /profile and Track 1 lesson routes; URL transitions stayed on expected lesson/profile pages."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-007",
+      "title": "Badge revocation cascade",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "From full certification state, unmark one Track 3 lesson",
+          "expected": "Track 3 badge reverts, Droid Whisperer reverts, other track badges remain earned",
+          "observed": "Droid Whisperer reverted, but Workflow Optimization badge stayed EARNED and Project Setup badge unexpectedly became LOCKED"
+        },
+        {
+          "action": "Re-complete the same Track 3 lesson",
+          "expected": "Track 3 and Droid Whisperer become earned again",
+          "observed": "After re-completion, all badges returned to EARNED"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-007-01b-profile-full-certification-loaded.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-007-02-profile-after-track3-uncomplete.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-007-03-profile-after-recomplete.png"
+        ],
+        "consoleErrors": "No blocking runtime exceptions observed during cascade test interactions.",
+        "network": "Route transitions /tracks/workflow-optimization/specification-mode -> /profile succeeded; checked routes returned 200."
+      },
+      "issues": "Cascade behavior partially broken at revocation step: target track badge did not revoke and an unrelated badge changed state."
+    },
+    {
+      "id": "VAL-CROSS-008",
+      "title": "Auth persistence with progress",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "With completed progress state, inspect localStorage and log out",
+          "expected": "Logout removes auth but preserves progress",
+          "observed": "After logout, URL redirected to /login?returnUrl=%2Fprofile; dlc-auth was removed while dlc-progress remained"
+        },
+        {
+          "action": "Log back in using assigned email",
+          "expected": "Persisted progress is still visible",
+          "observed": "After re-login, profile showed prior progress (all tracks 100%) and earned badges"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-008-01-after-logout.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-008-02-after-relogin-profile-progress.png"
+        ],
+        "consoleErrors": "Hydration mismatch warnings observed in session when persisted progress loaded over SSR defaults; no blocking exceptions.",
+        "network": "Observed redirect to /login?returnUrl=%2Fprofile on logout, then successful return to /profile after email login; checked routes returned 200."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-011",
+      "title": "Clear localStorage resets all state",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From progressed/badged state, execute localStorage.clear() and refresh",
+          "expected": "Session becomes unauthenticated and storage is empty",
+          "observed": "Browser redirected to /login?returnUrl=%2Fprofile and localStorage became {}"
+        },
+        {
+          "action": "Open /tracks while unauthenticated",
+          "expected": "All tracks show 0%",
+          "observed": "Tracks page displayed 0% for all five tracks"
+        },
+        {
+          "action": "Login again and open /profile",
+          "expected": "All badges locked and progress reset",
+          "observed": "Profile showed 0/3, 0/4, 0/2 across tracks and all track/master badges LOCKED"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-011-01-after-clear-unauth.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-011-02-tracks-zero-progress.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/certification-polish/user-testing/flows/artifacts-cert-revocation-persistence/cert-c-265e-val-cross-011-03-profile-all-badges-locked-after-reset.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json returned empty errors array after reset flow)",
+        "network": "Route checks: /tracks 200, /profile 200 (when authenticated), and auth-guard redirect to /login immediately after clear."
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Profile intermittently rendered a temporary 'Loading...' state after large progress changes/full completion.",
+      "resolved": true,
+      "resolution": "Added explicit waits before capturing assertion screenshots and text evidence.",
+      "affectedAssertions": [
+        "VAL-CERT-007",
+        "VAL-CROSS-007"
+      ]
+    },
+    {
+      "description": "Hydration mismatch warnings appeared when client localStorage progress differed from server-rendered 0% defaults.",
+      "resolved": false,
+      "resolution": "Known non-blocking warning; captured in console evidence and continued validation via visible UI states.",
+      "affectedAssertions": [
+        "VAL-CERT-001",
+        "VAL-CROSS-003",
+        "VAL-CROSS-008"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e open http://localhost:3100/login",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e find label \"Email Address\" fill \"validator-cert-c+265e@factory.ai\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e find role button click --name \"Log In\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e open http://localhost:3100/tracks/<track>/<lesson> && agent-browser --session cert-revocation-265e find role button click --name \"Mark as Complete\"",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e eval \"localStorage.clear(); 'cleared';\" && agent-browser --session cert-revocation-265e reload",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e storage local --json",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e errors --json",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session cert-revocation-265e screenshot <artifact-path>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && for route in \"/\" \"/login\" \"/tracks\" \"/profile\"; do curl -s -o /dev/null -w \"%{http_code}\" \"http://localhost:3100${route}\"; done"
+  ],
+  "summary": "Tested 6 assigned assertions: 4 passed (VAL-CERT-001, VAL-CROSS-003, VAL-CROSS-008, VAL-CROSS-011) and 2 failed (VAL-CERT-007, VAL-CROSS-007). Failures are due to inconsistent badge revocation behavior after uncompleting a Track 3 lesson (target badge did not revoke and an unrelated badge was revoked)."
+}
