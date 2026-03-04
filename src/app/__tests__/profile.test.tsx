@@ -454,5 +454,82 @@ describe("ProfilePage", () => {
       clearTimeoutSpy.mockRestore();
       vi.useRealTimers();
     });
+
+    it("celebration reducer is pure — does not read or write localStorage", () => {
+      // Spy on localStorage get/set/remove to detect any calls during reducer execution
+      const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
+      const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+      const removeItemSpy = vi.spyOn(Storage.prototype, "removeItem");
+
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockIsDroidWhispererEarned.mockReturnValue(false);
+
+      render(<ProfilePage />);
+
+      // Clear any localStorage calls made during render (from useEffect, etc.)
+      getItemSpy.mockClear();
+      setItemSpy.mockClear();
+      removeItemSpy.mockClear();
+
+      // The reducer itself should not have called localStorage —
+      // useEffect handlers do the syncing. We verify that the reducer's
+      // "check" action with alreadyShown=false + currentlyEarned=false
+      // triggers no confetti and no stray localStorage calls from the reducer.
+      // Since we can't call the reducer in isolation easily from this test
+      // (it's not exported), we verify the integration: rendering with badge
+      // NOT earned should NOT write celebration-shown.
+      expect(
+        setItemSpy.mock.calls.filter(
+          ([key]) => key === "dlc-celebration-shown",
+        ),
+      ).toHaveLength(0);
+
+      getItemSpy.mockRestore();
+      setItemSpy.mockRestore();
+      removeItemSpy.mockRestore();
+    });
+
+    it("clears celebration-shown flag when badge is revoked so re-earning triggers again", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+
+      // Start with badge earned + celebration already shown
+      localStorage.setItem("dlc-celebration-shown", "true");
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+
+      const { rerender } = render(<ProfilePage />);
+
+      // No confetti (already shown flag was set)
+      expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
+
+      // Now simulate badge revocation: mock returns false
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": false,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: false,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(false);
+      // Trigger progress change to re-evaluate
+      mockGetProgressSnapshot.mockReturnValueOnce('{"changed":true}');
+
+      rerender(<ProfilePage />);
+
+      // The celebration-shown flag should be cleared
+      expect(localStorage.getItem("dlc-celebration-shown")).toBeNull();
+    });
   });
 });

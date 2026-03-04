@@ -37,9 +37,18 @@ interface CelebrationState {
 }
 
 type CelebrationAction =
-  | { type: "check"; currentlyEarned: boolean }
+  | { type: "check"; currentlyEarned: boolean; alreadyShown: boolean }
   | { type: "dismiss" };
 
+/**
+ * Pure reducer — NO localStorage reads or writes.
+ *
+ * React 18 StrictMode double-invokes reducers; side-effects here would cause
+ * the first invocation to write `celebration-shown=true` and the second
+ * (which React actually uses) to read that flag and skip celebration.
+ *
+ * localStorage syncing is handled by a dedicated useEffect below.
+ */
 function celebrationReducer(
   state: CelebrationState,
   action: CelebrationAction,
@@ -50,13 +59,7 @@ function celebrationReducer(
       // and we haven't shown the celebration before, trigger it now.
       const isFirstCheck = state.prevWhisperer === null;
       if (isFirstCheck) {
-        const alreadyShown =
-          typeof window !== "undefined" &&
-          localStorage.getItem(CELEBRATION_SHOWN_KEY) === "true";
-        const shouldCelebrate = action.currentlyEarned && !alreadyShown;
-        if (shouldCelebrate && typeof window !== "undefined") {
-          localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
-        }
+        const shouldCelebrate = action.currentlyEarned && !action.alreadyShown;
         return {
           showCelebration: shouldCelebrate,
           prevWhisperer: action.currentlyEarned,
@@ -66,13 +69,6 @@ function celebrationReducer(
       // Subsequent updates: standard locked→unlocked transition.
       const wasLocked = state.prevWhisperer === false;
       const justEarned = wasLocked && action.currentlyEarned;
-      if (justEarned && typeof window !== "undefined") {
-        localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
-      }
-      // Clear the flag when the badge is revoked so re-earning triggers again.
-      if (!action.currentlyEarned && typeof window !== "undefined") {
-        localStorage.removeItem(CELEBRATION_SHOWN_KEY);
-      }
       return {
         showCelebration: justEarned || state.showCelebration,
         prevWhisperer: action.currentlyEarned,
@@ -115,10 +111,25 @@ export default function ProfilePage() {
 
   // Check for Droid Whisperer transition on each progress change.
   // useReducer dispatch is stable and safe within effects.
+  // localStorage is read HERE (outside the reducer) to keep the reducer pure.
   useEffect(() => {
     const currentlyEarned = isDroidWhispererEarned();
-    dispatchCelebration({ type: "check", currentlyEarned });
+    const alreadyShown =
+      localStorage.getItem(CELEBRATION_SHOWN_KEY) === "true";
+    dispatchCelebration({ type: "check", currentlyEarned, alreadyShown });
   }, [progressSnapshot, dispatchCelebration]);
+
+  // Sync localStorage based on celebration state changes:
+  // - Write flag when showing celebration (so subsequent visits skip it).
+  // - Clear flag when badge is revoked (so re-earning can trigger again).
+  useEffect(() => {
+    if (celebration.showCelebration) {
+      localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
+    } else if (celebration.prevWhisperer === false) {
+      // Badge was revoked — clear the flag so re-earning can trigger again.
+      localStorage.removeItem(CELEBRATION_SHOWN_KEY);
+    }
+  }, [celebration.showCelebration, celebration.prevWhisperer]);
 
   // Auth gate: redirect unauthenticated users
   useEffect(() => {

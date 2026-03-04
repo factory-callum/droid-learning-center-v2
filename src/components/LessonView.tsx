@@ -93,8 +93,10 @@ export function LessonView({
       {/* Bottom bar: completion toggle + prev/next */}
       <div className="border-t border-dashed border-neutral-800 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Completion toggle */}
+          {/* Completion toggle — key forces remount on navigation so stale
+              trackSlug/lessonSlug props from the previous page can't fire. */}
           <CompletionToggle
+            key={`${track.slug}/${lesson.slug}`}
             trackSlug={track.slug}
             lessonSlug={lesson.slug}
           />

@@ -67,13 +67,30 @@ function writeStore(data: Record<string, string[]>): void {
 // ---------------------------------------------------------------------------
 
 /**
+ * Validate that a lesson actually belongs to the given track.
+ * Returns true when the combination is valid, false otherwise.
+ * Used as a guard in markLessonComplete / markLessonIncomplete to
+ * prevent stale props from corrupting progress data during navigation.
+ */
+function isValidTrackLessonPair(
+  trackSlug: string,
+  lessonSlug: string,
+): boolean {
+  const trackLessons = getTrackLessons(trackSlug);
+  return trackLessons.some((l) => l.slug === lessonSlug);
+}
+
+/**
  * Mark a lesson as complete.
  * Updates localStorage and notifies all subscribers.
+ * Silently rejects invalid track/lesson combinations.
  */
 export function markLessonComplete(
   trackSlug: string,
   lessonSlug: string,
 ): void {
+  if (!isValidTrackLessonPair(trackSlug, lessonSlug)) return;
+
   const data = readStore();
   const completed = data[trackSlug] ?? [];
   if (!completed.includes(lessonSlug)) {
@@ -86,11 +103,14 @@ export function markLessonComplete(
 /**
  * Mark a lesson as incomplete (un-complete).
  * Updates localStorage and notifies all subscribers.
+ * Silently rejects invalid track/lesson combinations.
  */
 export function markLessonIncomplete(
   trackSlug: string,
   lessonSlug: string,
 ): void {
+  if (!isValidTrackLessonPair(trackSlug, lessonSlug)) return;
+
   const data = readStore();
   const completed = data[trackSlug] ?? [];
   const index = completed.indexOf(lessonSlug);

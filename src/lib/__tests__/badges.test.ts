@@ -236,5 +236,40 @@ describe("badges", () => {
       expect(states.trackBadges["advanced-configuration"]).toBe(true);
       expect(states.trackBadges["scaling-up"]).toBe(true);
     });
+
+    it("badge revocation for Track 3 only affects Track 3 and Droid Whisperer", () => {
+      completeAllLessons();
+      let states = getAllBadgeStates();
+      expect(states.trackBadges["workflow-optimization"]).toBe(true);
+      expect(states.droidWhisperer).toBe(true);
+
+      // Uncomplete a lesson in Track 3
+      markLessonIncomplete("workflow-optimization", "specification-mode");
+      states = getAllBadgeStates();
+
+      // Track 3 badge should be revoked
+      expect(states.trackBadges["workflow-optimization"]).toBe(false);
+      // Droid Whisperer should be revoked
+      expect(states.droidWhisperer).toBe(false);
+      // All other track badges should remain
+      expect(states.trackBadges["getting-started"]).toBe(true);
+      expect(states.trackBadges["project-setup"]).toBe(true);
+      expect(states.trackBadges["advanced-configuration"]).toBe(true);
+      expect(states.trackBadges["scaling-up"]).toBe(true);
+    });
+
+    it("Track 3 badge is re-earned after re-completing the uncompleted lesson", () => {
+      completeAllLessons();
+      markLessonIncomplete("workflow-optimization", "auto-run");
+
+      let states = getAllBadgeStates();
+      expect(states.trackBadges["workflow-optimization"]).toBe(false);
+      expect(states.droidWhisperer).toBe(false);
+
+      markLessonComplete("workflow-optimization", "auto-run");
+      states = getAllBadgeStates();
+      expect(states.trackBadges["workflow-optimization"]).toBe(true);
+      expect(states.droidWhisperer).toBe(true);
+    });
   });
 });

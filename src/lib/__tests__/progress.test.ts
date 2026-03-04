@@ -61,6 +61,28 @@ describe("progress", () => {
       expect(stored["project-setup"]).toContain("agents-md");
     });
 
+    it("silently rejects invalid track/lesson combination", () => {
+      // "agents-md" belongs to "project-setup", not "getting-started"
+      markLessonComplete("getting-started", "agents-md");
+
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
+      expect(stored["getting-started"]).toBeUndefined();
+    });
+
+    it("silently rejects completely nonexistent lesson slug", () => {
+      markLessonComplete("getting-started", "nonexistent-lesson-xyz");
+
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
+      expect(stored["getting-started"]).toBeUndefined();
+    });
+
+    it("silently rejects nonexistent track slug", () => {
+      markLessonComplete("nonexistent-track", "what-is-factory");
+
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
+      expect(stored["nonexistent-track"]).toBeUndefined();
+    });
+
     it("notifies subscribers when marking complete", () => {
       const listener = vi.fn();
       const unsub = subscribeProgress(listener);
@@ -117,6 +139,25 @@ describe("progress", () => {
       expect(stored).toEqual({});
 
       unsub();
+    });
+
+    it("silently rejects invalid track/lesson combination (lesson from wrong track)", () => {
+      // Complete a lesson in project-setup
+      markLessonComplete("project-setup", "agents-md");
+      // Try to uncomplete it from getting-started (wrong track)
+      markLessonIncomplete("getting-started", "agents-md");
+
+      // The lesson should still be complete in its actual track
+      expect(isLessonComplete("project-setup", "agents-md")).toBe(true);
+    });
+
+    it("silently rejects nonexistent track/lesson combo on uncomplete", () => {
+      markLessonComplete("getting-started", "what-is-factory");
+      // Try to uncomplete a valid lesson under a nonexistent track
+      markLessonIncomplete("nonexistent-track", "what-is-factory");
+
+      // The lesson should still be complete in its actual track
+      expect(isLessonComplete("getting-started", "what-is-factory")).toBe(true);
     });
 
     it("notifies subscribers on successful uncomplete", () => {
