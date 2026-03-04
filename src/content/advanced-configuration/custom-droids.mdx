@@ -1,3 +1,443 @@
-{/* Lesson content will be provided by the content worker */}
+{/* Lesson 11 — Custom Droids */}
 
-This lesson is under development. Full content for "Custom Droids" will cover creating specialized sub-agents with custom tools and models.
+## Introduction
+
+As your team's use of Droid matures, you will encounter tasks that benefit from specialized handling. A security review requires different instructions, tools, and scrutiny than a documentation update. A code reviewer should only read files and search patterns — it should not execute shell commands or edit code. A research assistant needs web access but not filesystem write permissions.
+
+Custom Droids solve this by letting you define purpose-built sub-agents, each with its own system prompt, model preference, and tool policy. You write a Markdown file with YAML frontmatter, place it in the `.factory/droids/` directory, and Droid can spin up that specialized agent mid-session using the Task tool. The sub-agent runs with a fresh context window, executes its focused task, and returns results to the parent session.
+
+This lesson covers what Custom Droids are and why they matter, the file structure and YAML frontmatter configuration, tool categories and how to restrict agent capabilities, managing droids via the `/droids` UI, importing Claude Code sub-agents, choosing models strategically, and enterprise examples including code reviewers and security sweepers.
+
+## What Are Custom Droids?
+
+Custom Droids are reusable sub-agent definitions stored as Markdown files. Each file contains a system prompt (the body) and metadata (YAML frontmatter) that specifies the agent's name, model, description, and tool access. The CLI scans these files, validates each definition, and exposes them as targets for the Task tool.
+
+When the primary Droid session encounters a task that matches a custom droid's description, it can delegate that task to the specialized agent. The sub-agent runs in an isolated context window, preventing prompt bloat in the parent session, and returns a structured result.
+
+```markdown
+---
+name: code-reviewer
+description: Reviews diffs for correctness, tests, and migration risks
+model: inherit
+tools: read-only
+---
+
+You are the team's senior reviewer. Examine the diff the parent agent
+shares and:
+
+- Flag correctness, security, and migration risks
+- List targeted follow-up tasks if changes are required
+- Confirm tests or manual validation needed before merge
+
+Respond with:
+Summary: <one-line finding>
+Findings:
+- <bullet>
+- <bullet>
+```
+
+<CalloutBox type="info">
+Custom Droids are enabled by default. You can toggle them off in Settings (`/settings`) under the Experimental section if needed. Changes to droid files are picked up on the next menu open or Task tool invocation — no restart required.
+</CalloutBox>
+
+## Why Use Custom Droids?
+
+Custom Droids provide four key advantages for engineering teams.
+
+**Faster delegation** — Encode complex checklists, review criteria, or analysis steps once and reuse them with a single tool call. Instead of re-typing instructions each session, define the droid and let the Task tool invoke it.
+
+**Stricter safety** — Limit what an agent can do. A code reviewer that can only read files cannot accidentally edit your codebase. A security scanner that cannot execute commands cannot accidentally run destructive operations.
+
+**Context isolation** — Each sub-agent runs with a fresh context window. This prevents long-running sessions from accumulating prompt bloat when delegating multiple specialized tasks.
+
+**Repeatable processes** — Capture team-specific review gates, testing procedures, and release checklists as versioned code. Your droids evolve alongside your codebase through pull requests.
+
+| Benefit | Without Custom Droids | With Custom Droids |
+| --- | --- | --- |
+| **Delegation** | Re-type instructions every session | Define once, invoke by name |
+| **Safety** | Agent has full tool access | Restrict to specific tool categories |
+| **Context** | All tasks share one context window | Each sub-agent gets fresh context |
+| **Consistency** | Instructions vary between sessions | Version-controlled, team-shared |
+
+## File Structure and Storage
+
+Custom Droids live as `.md` files in two possible locations:
+
+- **Project droids**: `<repo>/.factory/droids/` — shared with teammates, committed to the repository.
+- **Personal droids**: `~/.factory/droids/` — follow you across workspaces, not shared.
+
+Project definitions override personal ones when the names match. The CLI scans top-level files only in these directories.
+
+```
+.factory/
+  droids/
+    code-reviewer.md      # Team-shared code reviewer
+    security-sweeper.md   # Team-shared security scanner
+    task-coordinator.md   # Multi-step task orchestrator
+
+~/.factory/
+  droids/
+    research-assistant.md # Personal research helper
+    summarizer.md         # Personal code summarizer
+```
+
+<CalloutBox type="tip">
+Commit project droids to your repository so teammates benefit from shared definitions. Personal droids are ideal for individual workflows or experimental agents you are still refining. When a personal droid proves valuable to the team, move it to the project directory.
+</CalloutBox>
+
+## YAML Frontmatter Configuration
+
+Each droid file is Markdown with YAML frontmatter defining its configuration. The frontmatter is required and must include at least the `name` field, followed by a non-empty body containing the system prompt.
+
+```yaml
+---
+name: code-reviewer
+description: Reviews diffs for correctness, tests, and migration risks
+model: inherit
+tools: read-only
+---
+
+Your system prompt instructions go here...
+```
+
+### Required and Optional Fields
+
+| Field | Required | Default | Description |
+| --- | --- | --- | --- |
+| `name` | Yes | — | Unique identifier. Lowercase letters, digits, hyphens, and underscores only. |
+| `description` | Recommended | — | Shown in the UI list. Keep under 500 characters. |
+| `model` | No | `inherit` | `inherit` (use parent session's model) or a specific model identifier. |
+| `reasoningEffort` | No | — | Set reasoning effort: `low`, `medium`, `high`. Ignored when model is `inherit`. |
+| `tools` | No | All tools | Tool access policy: omit for all tools, use a category string, or specify an array. |
+
+### Model Selection
+
+The `model` field accepts `inherit` to match the parent session's model, or a specific model identifier for when you need particular capabilities.
+
+```yaml
+# Inherit the parent session's model (most common)
+model: inherit
+
+# Use a specific model for complex analysis
+model: claude-sonnet-4-5-20250929
+
+# Use a custom model (BYOK — Bring Your Own Key)
+model: custom:gpt-4o-mini
+```
+
+<CalloutBox type="warning">
+When specifying custom models (BYOK), use the `custom:` prefix followed by the `model` field value from your configuration — not the `model_display_name`. For example, use `custom:gpt-4o-mini` rather than `custom:GPT-4o Mini`. Check the pricing page for built-in model identifiers.
+</CalloutBox>
+
+## Tool Categories
+
+The `tools` field controls what capabilities a sub-agent has. You can use a category name, an explicit array of tool IDs, or omit the field entirely for full access.
+
+### Category Reference
+
+| Category | Tool IDs | Purpose |
+| --- | --- | --- |
+| `read-only` | `Read`, `LS`, `Grep`, `Glob` | Safe analysis and file exploration |
+| `edit` | `Create`, `Edit`, `ApplyPatch` | Code generation and modifications |
+| `execute` | `Execute` | Shell command execution |
+| `web` | `WebSearch`, `FetchUrl` | Internet research and content fetching |
+| `mcp` | Dynamically populated | Model Context Protocol tools from connected servers |
+
+```yaml
+# Category-based access
+tools: read-only
+
+# Explicit tool array for precise control
+tools: ["Read", "Grep", "Glob", "WebSearch"]
+
+# Omit for full access (default)
+# tools: (not specified)
+```
+
+<CalloutBox type="info">
+`TodoWrite` is automatically included for all droids to enable task tracking — you do not need to add it to your tools list. When using `Edit` with OpenAI models, `ApplyPatch` is automatically included for compatibility. When `model` is `inherit`, both tools are enabled to ensure coverage across model providers.
+</CalloutBox>
+
+### Choosing the Right Tool Set
+
+Match the tool set to the agent's purpose:
+
+- **Code reviewer**: `read-only` — only needs to read files and search patterns. Cannot accidentally modify code.
+- **Security scanner**: `["Read", "Grep", "WebSearch"]` — reads code, searches patterns, and looks up CVE databases. Cannot edit or execute.
+- **Feature implementer**: `["Read", "Edit", "Execute"]` — full development capabilities without web access.
+- **Research assistant**: `web` — internet access for looking up documentation and references. Cannot modify your project.
+
+<ExpandableExample title="Example: A code reviewer sub-agent in action">
+Here is how a custom droid handles a code review delegation:
+
+```bash
+# You ask Droid to review your changes
+> Review the staged diff for the payments refactor
+
+# Droid invokes the code-reviewer sub-agent via the Task tool
+# The sub-agent:
+# 1. Reads the staged diff
+# 2. Analyzes changed files for correctness risks
+# 3. Checks for missing tests
+# 4. Flags migration or rollback hazards
+
+# Sub-agent response:
+# Summary: Payments refactor introduces new Stripe webhook handler
+#          with missing error recovery path
+#
+# Findings:
+# - src/api/webhooks/stripe.ts: New handler lacks retry logic
+#   for transient network errors (line 45-60)
+# - src/services/payment.ts: Removed idempotency key check
+#   that prevents duplicate charge processing
+# - Missing test: No test for webhook signature verification
+#   failure path
+#
+# Follow-up:
+# - Add exponential backoff to webhook handler
+# - Restore idempotency check or add equivalent guard
+# - Add test for invalid webhook signatures
+```
+
+Because the code-reviewer droid uses `read-only` tools, it cannot accidentally modify your code during the review. It analyzes and reports — nothing more.
+</ExpandableExample>
+
+## Managing Droids in the UI
+
+The `/droids` command opens a modal for creating, viewing, editing, and managing your custom droids.
+
+### Creating a New Droid
+
+1. Run `/droids` to open the Droids menu
+2. Choose **Create a new Droid**
+3. Pick a storage location (project or personal)
+4. Describe what the droid should do
+5. Generate or manually edit the system prompt
+6. Confirm the identifier, model, and tools
+7. Save — the CLI writes `<name>.md` into the chosen directory
+
+The wizard auto-generates a system prompt based on your description. You can accept it as-is or refine it manually. Filenames are normalized to lowercase, hyphenated format.
+
+### Managing Existing Droids
+
+The `/droids` modal displays all available droids with their name, model, description preview, location badge (Project or Personal), and tools summary. Actions include viewing the full definition, editing the configuration, deleting the droid, and reloading to refresh the list.
+
+```bash
+# Open the droids management UI
+/droids
+
+# Example display:
+# > code-reviewer (inherit)
+#   Reviews diffs for correctness, tests, and migration risks
+#   Location: Project  •  Tools: read-only
+#
+#   security-sweeper (inherit)
+#   Looks for insecure patterns in recently edited files
+#   Location: Personal  •  Tools: 3 selected
+```
+
+## Importing Claude Code Sub-Agents
+
+If your team previously used Claude Code, you can import existing agents as Custom Droids. This preserves your investment in prompt engineering and agent configuration.
+
+### Import Process
+
+1. Run `/droids` and press **I** to start the import flow
+2. The CLI scans Claude Code agent directories:
+   - **Project scope**: `<repo>/.claude/agents/`
+   - **Personal scope**: `~/.claude/agents/`
+3. Review the list — agents already imported are pre-deselected
+4. Press **Space** to toggle selections, **A** to toggle all
+5. Press **Enter** to import selected agents
+
+### What Happens During Import
+
+The import process converts Claude Code agents into Droid format. Agent names become droid names. Agent descriptions become droid descriptions. Agent instructions become the system prompt body. Models are mapped from Claude Code families (sonnet, haiku, opus) to Factory model identifiers. Tools are mapped to Factory equivalents where possible.
+
+<CalloutBox type="warning">
+Some Claude Code tools do not have direct Factory equivalents. Common unmapped tools include `Write` (replace with `Edit` or `Create`), `NotebookEdit` (no equivalent), and `BrowseURL` (replace with `WebSearch` or `FetchUrl`). After importing, review tool lists and replace invalid tools with Factory equivalents, or remove the `tools` section entirely to enable all tools.
+</CalloutBox>
+
+<Quiz
+  question="Which tool category should you assign to a custom droid that performs security analysis of code without modifying any files?"
+  options={[
+    "edit — because the droid needs to fix security issues it finds",
+    "execute — because the droid needs to run security scanning tools",
+    "read-only — because the droid only needs to read and search through files",
+    "All tools (omit the tools field) — because security requires comprehensive access"
+  ]}
+  correctIndex={2}
+  explanation="A security analysis droid that only examines code without modifying it should use the 'read-only' category, which includes Read, LS, Grep, and Glob. This ensures the droid can explore and search your codebase but cannot accidentally modify files, execute commands, or access external resources."
+/>
+
+## Using Custom Droids Effectively
+
+### Invocation
+
+Custom Droids are invoked through the Task tool. You can request delegation directly or let Droid decide when a custom droid is appropriate.
+
+```bash
+# Direct request
+> Use the subagent code-reviewer to review the staged diff
+
+# Droid may also invoke subagents autonomously when it recognizes
+# a task matches a configured droid's description
+```
+
+### Live Progress
+
+The Task tool streams live progress as the sub-agent executes, showing tool calls, results, and TodoWrite updates in real time. You can monitor what the sub-agent is doing without waiting for the full result.
+
+### Prompt Structure
+
+Structure your droid's system prompt to emit organized output. Use sections like `Summary:` and `Findings:` so the Task tool UI can present results clearly.
+
+```markdown
+---
+name: dependency-auditor
+description: Audits project dependencies for security and licensing issues
+model: inherit
+tools: ["Read", "Grep", "Execute", "WebSearch"]
+---
+
+You are a dependency security auditor. Analyze the project's dependency
+tree for:
+
+1. Known vulnerabilities (check CVE databases)
+2. License compliance issues
+3. Outdated packages with available security patches
+4. Typosquatting or suspicious packages
+
+Respond with:
+Summary: <one-line overall assessment>
+Critical: <list of critical issues requiring immediate action>
+Warnings: <list of non-critical concerns>
+Recommendations: <prioritized list of improvements>
+```
+
+## Enterprise Examples
+
+### Code Reviewer (Project Scope)
+
+A read-only reviewer that checks diffs for correctness, missing tests, and migration risks. Shared with the team via the project directory.
+
+```markdown
+---
+name: code-reviewer
+description: Reviews diffs for correctness, tests, and migration fallout
+model: inherit
+tools: ["Read", "LS", "Grep", "Glob"]
+---
+
+You are the team's principal reviewer. Given the diff and context:
+
+- Summarize the intent of the change.
+- Flag correctness risks, missing tests, or rollback hazards.
+- Call out any migrations or data changes that need coordination.
+
+Reply with:
+Summary: <one-line>
+Findings:
+- <issue or ✅ No blockers>
+Follow-up:
+- <action or leave blank>
+```
+
+### Security Sweeper (Personal Scope)
+
+A security-focused scanner that checks recently edited files for insecure patterns. Uses web access to reference CVE databases.
+
+```markdown
+---
+name: security-sweeper
+description: Looks for insecure patterns in recently edited files
+model: inherit
+tools: ["Read", "Grep", "WebSearch"]
+---
+
+Investigate the files referenced in the prompt for security issues:
+
+- Identify injection, insecure transport, privilege escalation,
+  or secrets exposure.
+- Suggest concrete mitigations.
+- Link to relevant CWE or internal standards when helpful.
+
+Respond with:
+Summary: <headline>
+Findings:
+- <file>: <issue>
+Mitigations:
+- <recommendation>
+```
+
+### Task Coordinator (Multi-Step Orchestration)
+
+A full-capability droid that breaks complex tasks into steps and tracks progress using TodoWrite.
+
+```markdown
+---
+name: task-coordinator
+description: Coordinates multi-step tasks with live progress updates
+model: inherit
+tools: ["Read", "Edit", "Execute"]
+---
+
+You are a task coordinator. Break down the goal into actionable steps:
+
+1. Use TodoWrite to create and update a task list
+2. For each task, read relevant files and execute commands as needed
+3. Report progress in real-time using TodoWrite updates
+
+Keep the task list updated with completion status.
+```
+
+<ExpandableExample title="Example: Enterprise droid library for a platform team">
+A platform engineering team might maintain a library of specialized droids in their repository:
+
+```
+.factory/droids/
+├── code-reviewer.md        # PR review with team standards
+├── security-sweeper.md     # OWASP-aware security analysis
+├── api-reviewer.md         # REST/GraphQL API design review
+├── migration-checker.md    # Database migration safety check
+├── perf-analyzer.md        # Performance regression analysis
+├── doc-generator.md        # API documentation generation
+└── onboarding-helper.md    # Codebase onboarding assistance
+```
+
+Each droid encodes the team's specific standards, conventions, and checklists. New team members benefit from these codified practices immediately.
+
+The security sweeper might reference the company's specific compliance requirements. The API reviewer might enforce the team's REST naming conventions. The migration checker might verify rollback strategies exist for every schema change.
+
+By committing these droids to the repository, the team's engineering knowledge is versioned, reviewable, and continuously improved through the same pull request process as code.
+</ExpandableExample>
+
+<CalloutBox type="try">
+Create your first Custom Droid by running `/droids` and choosing "Create a new Droid." Start with a simple code reviewer using `read-only` tools. Give it a clear description of what it should check for, save it, and then ask Droid to use it on your latest changes.
+</CalloutBox>
+
+<Quiz
+  question="What happens when a project droid and a personal droid have the same name?"
+  options={[
+    "Both droids are available and you choose which to invoke",
+    "The personal droid takes priority over the project droid",
+    "The project droid takes priority over the personal droid",
+    "Droid raises a validation error and requires you to rename one"
+  ]}
+  correctIndex={2}
+  explanation="Project definitions override personal ones when the names match. This ensures team-standard droids take precedence over individual configurations in a project context."
+/>
+
+## Summary
+
+In this lesson, you learned:
+
+- **Custom Droids** are reusable sub-agent definitions stored as Markdown files with YAML frontmatter, providing specialized instructions, model preferences, and tool policies.
+- Droids live in **`.factory/droids/`** (project, shared) or **`~/.factory/droids/`** (personal). Project droids override personal droids with the same name.
+- **YAML frontmatter** configures the name, description, model (inherit or specific), reasoning effort, and tool access.
+- **Tool categories** — `read-only`, `edit`, `execute`, `web`, and `mcp` — restrict sub-agent capabilities. Explicit arrays provide granular control.
+- The **`/droids` UI** provides a wizard for creating, viewing, editing, and managing droids without editing files manually.
+- **Claude Code import** converts existing agents to Custom Droids, preserving prompt engineering investments.
+- **Enterprise patterns** include shared code reviewers, security sweepers, and task coordinators that encode team standards as versioned, reviewable code.
+
+In the next lesson, you will learn about Skills — reusable workflow definitions that encode how your team does work, not just what agents should do. Refer to the [Custom Droids documentation](https://docs.factory.ai/cli/configuration/custom-droids) for the complete reference guide.

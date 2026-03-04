@@ -1,3 +1,375 @@
-{/* Lesson content will be provided by the content worker */}
+{/* Lesson 12 — Skills */}
 
-This lesson is under development. Full content for "Skills" will cover encoding repeatable team workflows as Droid skills.
+## Introduction
+
+Custom Droids define what an agent can do — its model, tools, and identity. But in enterprise engineering, the harder problem is encoding how work should be done. Every team has playbooks: how to implement a frontend feature against an existing API, how to safely roll out a database migration, how to run a performance analysis before a release. These playbooks exist as tribal knowledge — sometimes documented in wikis, sometimes only in senior engineers' heads.
+
+Skills turn these playbooks into executable, composable capabilities that Droid can invoke. A skill is a Markdown file with structured instructions, inputs, success criteria, and optional supporting files. When Droid encounters a task that matches a skill's description, it loads the skill and follows the prescribed workflow. You can also invoke skills directly with a slash command — type `/skill-name` and Droid executes the encoded procedure.
+
+This lesson covers what skills are and how they differ from other configuration, the SKILL.md file format and frontmatter, where skills live and how they are discovered, invocation control (user, droid, or both), the frontmatter reference, cookbook families for enterprise workflows, and best practices for encoding team knowledge as skills.
+
+## What Is a Skill?
+
+A skill is a directory containing a `SKILL.md` (or `skill.mdx`) file with YAML frontmatter and Markdown instructions. Optionally, the directory can include supporting files — schemas, checklists, type definitions, and reference documents — that Droid uses when the skill is active.
+
+```
+.factory/skills/
+  frontend-ui-integration/
+    SKILL.md              # Main skill specification
+    references.md         # Links to types, APIs, and modules
+    schemas/              # JSON/YAML schemas referenced by the skill
+    checklists.md         # Reusable validation or rollout checklists
+```
+
+Each skill defines what problem it solves, what inputs it expects, and what success looks like. A small, focused skill can be just a short `SKILL.md`:
+
+```markdown
+---
+name: summarize-diff
+description: Summarize the staged git diff in 3-5 bullets. Use when
+  the user asks for a summary of pending changes.
+---
+
+# Summarize Diff
+
+## Instructions
+
+1. Run `git diff --staged`.
+2. Summarize the changes in 3-5 bullets, focusing on user-visible
+   behavior.
+3. Call out any migrations, risky areas, or tests that should be run.
+```
+
+<CalloutBox type="info">
+Custom slash commands have been merged into skills. A file at `.factory/commands/review.md` and a skill at `.factory/skills/review/SKILL.md` both create `/review` and work the same way. Your existing `.factory/commands/` files continue to work. Skills add optional features: a directory for supporting files, frontmatter to control invocation, and automatic discovery by Droid.
+</CalloutBox>
+
+## Key Properties
+
+Skills have three key properties that distinguish them from other Droid configuration.
+
+**Flexible invocation** — Both you and Droid can invoke skills. Type `/skill-name` to trigger one directly, or let Droid decide when a skill matches the current task. Frontmatter fields give fine-grained control over who can invoke what.
+
+**Composable** — Skills can be chained together as part of larger workflows. Droid can invoke multiple skills within a single plan, orchestrating them to accomplish complex tasks.
+
+**Token-efficient** — Skills are lightweight and focused. Rather than bloating a single prompt with all possible instructions, skills load only when relevant, keeping the context window clean.
+
+### What a Skill Can Be
+
+A skill can represent a **workflow** — step-by-step instructions like "navigate to URL, take screenshot, extract data." It can represent **expertise** — domain knowledge and conventions like "how we implement frontend features with our design system." Or it can be **both** — instructions plus tools plus best practices bundled together.
+
+| Skill Type | Example | What It Encodes |
+| --- | --- | --- |
+| **Workflow** | `browser` | Step-by-step Chrome automation via CDP |
+| **Expertise** | `frontend-ui-integration` | Team conventions for React implementation |
+| **Hybrid** | `service-integration` | Instructions + ownership boundaries + rollout requirements |
+
+## Where Skills Live
+
+Skills are discovered from three well-known locations:
+
+| Scope | Location | Purpose |
+| --- | --- | --- |
+| **Workspace** | `<repo>/.factory/skills/` | Project skills shared with teammates; checked into git |
+| **Personal** | `~/.factory/skills/` | Private skills that follow you across projects |
+| **Compatibility** | `<repo>/.agent/skills/` | Discovered for compatibility with `.agent` folder conventions |
+
+Each skill lives in its own directory under one of these roots:
+
+```bash
+# Workspace skill
+<repo>/.factory/skills/frontend-ui-integration/SKILL.md
+
+# Personal skill
+~/.factory/skills/summarize-diff/SKILL.md
+```
+
+### Monorepo Strategies
+
+In large monorepos, you can either keep a single shared skills folder at the root or add per-project `.factory` folders so skills live alongside each subproject:
+
+```
+# Shared root folder
+.factory/skills/
+  frontend/SKILL.md
+  payments-service/SKILL.md
+  data-warehouse-querying/SKILL.md
+
+# Per-project folders
+services/payments/.factory/skills/
+  payments-service/SKILL.md
+apps/frontend/.factory/skills/
+  dashboard-ui/SKILL.md
+```
+
+<CalloutBox type="tip">
+Project skills are the primary way to share and standardize capabilities inside an engineering organization. Personal skills are ideal for individual workflows or experiments. When a personal skill proves valuable to the team, move it to the project directory and commit it to the repository.
+</CalloutBox>
+
+## SKILL.md Format
+
+Skills are defined in Markdown with YAML frontmatter between `---` markers at the top of the file.
+
+```markdown
+---
+name: frontend-ui-integration
+description: Implement typed, tested frontend flows against existing
+  backend APIs using our design system, routing, and testing conventions.
+user-invocable: true
+disable-model-invocation: false
+---
+
+# Frontend UI Integration
+
+## Inputs
+- Endpoint URL and request/response types
+- Design system component library location
+- Target route path
+
+## Instructions
+1. Read the API endpoint types from the backend service
+2. Create typed React components using our design system
+3. Wire up data fetching with proper error handling
+4. Add unit tests following our testing patterns
+5. Verify the implementation builds and tests pass
+
+## Success Criteria
+- All TypeScript types are strict (no `any`)
+- Components use the design system, no raw HTML
+- Error states and loading states handled
+- Tests cover happy path and error scenarios
+```
+
+## Frontmatter Reference
+
+| Field | Required | Default | Description |
+| --- | --- | --- | --- |
+| `name` | No | Directory name | Display name for the skill. Lowercase letters, numbers, and hyphens only. |
+| `description` | Recommended | — | What the skill does and when to use it. Droid uses this to decide when to apply the skill automatically. |
+| `user-invocable` | No | `true` | Set to `false` to hide from the `/` slash command menu. |
+| `disable-model-invocation` | No | `false` | Set to `true` to prevent Droid from automatically loading this skill. |
+
+<CalloutBox type="info">
+The `description` field serves double duty. It is displayed in the UI and it is how Droid decides whether a skill applies to the current task. Write descriptions that clearly state both what the skill does and when it should be used. Vague descriptions lead to missed matches or incorrect invocations.
+</CalloutBox>
+
+## Invocation Control
+
+By default, both you and Droid can invoke any skill. Two frontmatter fields let you restrict this behavior, creating four distinct invocation patterns.
+
+### User-Only Invocation
+
+Set `disable-model-invocation: true` when you want only manual invocation. Use this for workflows with side effects or that you want to control timing — like deploying or sending notifications.
+
+```yaml
+---
+name: deploy-staging
+description: Deploy current branch to staging environment
+disable-model-invocation: true
+---
+
+# Deploy to Staging
+...
+```
+
+You do not want Droid deciding to deploy because your code looks ready. By disabling model invocation, only you can trigger `/deploy-staging`.
+
+### Droid-Only Invocation
+
+Set `user-invocable: false` when the skill provides background knowledge that is not actionable as a command. A `legacy-system-context` skill explains how an old system works — Droid should know this when relevant, but `/legacy-system-context` is not a meaningful action for users to take.
+
+```yaml
+---
+name: legacy-system-context
+description: Context about the legacy payments system architecture,
+  quirks, and migration considerations. Load when working on payments
+  code.
+user-invocable: false
+---
+
+# Legacy Payments System
+
+The legacy payments system uses a custom event-sourcing pattern...
+```
+
+### Invocation Summary
+
+| Frontmatter | User Can `/invoke` | Droid Can Invoke |
+| --- | --- | --- |
+| (default) | Yes | Yes |
+| `disable-model-invocation: true` | Yes | No |
+| `user-invocable: false` | No | Yes |
+
+<Quiz
+  question="You want to create a skill that provides context about your legacy database schema, which Droid should reference when working on database code — but it is not an action users would invoke directly. Which frontmatter configuration should you use?"
+  options={[
+    "user-invocable: true, disable-model-invocation: true",
+    "user-invocable: false, disable-model-invocation: false",
+    "user-invocable: true, disable-model-invocation: false",
+    "user-invocable: false, disable-model-invocation: true"
+  ]}
+  correctIndex={1}
+  explanation="Setting user-invocable to false hides the skill from the slash command menu (since it is not a meaningful action for users), while keeping disable-model-invocation at false (the default) allows Droid to automatically load the skill when it is relevant to the current task — such as when working on database code."
+/>
+
+## How Skills Differ from Other Configuration
+
+Skills sit alongside other ways of shaping Droid's behavior, each serving a different purpose.
+
+**Custom Droids** define which model and tools to use and at what autonomy level — they are full agent configurations for delegation. Skills define how work should be done — they are reusable playbooks.
+
+**MCP servers** expose external systems (APIs, databases, SaaS tools) as tools — they connect resources. Skills orchestrate how those tools and resources are used within a workflow.
+
+**AGENTS.md** provides project-wide conventions and context. Skills provide task-specific procedures. They complement each other — AGENTS.md says "we use Zod for validation," while a skill says "here is the step-by-step process for adding a new validated API endpoint."
+
+In practice, you might use MCP to expose your internal deployment API, a custom droid to define which tools and models are allowed in CI, and a skill to encode "how to safely roll out a canary deployment" using that API and droid configuration.
+
+| Configuration | Purpose | Scope |
+| --- | --- | --- |
+| **AGENTS.md** | Project conventions and context | Always active |
+| **Custom Droids** | Specialized sub-agent definitions | Invoked via Task tool |
+| **MCP Servers** | External tool connections | Always available |
+| **Skills** | Reusable workflow procedures | Loaded when relevant or invoked |
+
+<ExpandableExample title="Example: How skills, droids, and MCP work together">
+Consider a team that manages a SaaS product with Stripe payments, Linear for project management, and a custom deployment pipeline:
+
+**MCP servers** (`.factory/mcp.json`):
+- Stripe — query transactions, manage subscriptions
+- Linear — create and update issues
+
+**Custom droid** (`.factory/droids/payment-reviewer.md`):
+- Read-only tools, specialized in payment flow review
+- Checks for idempotency, retry logic, and PCI compliance patterns
+
+**Skill** (`.factory/skills/payment-feature/SKILL.md`):
+1. Read the Linear ticket for requirements
+2. Analyze existing payment code patterns
+3. Implement the feature following team conventions
+4. Delegate to payment-reviewer droid for code review
+5. Query Stripe test mode to verify integration
+6. Create a follow-up Linear issue if there are open items
+
+The skill orchestrates the full workflow, leveraging MCP for external data, a custom droid for specialized review, and encoded team procedures for implementation.
+</ExpandableExample>
+
+## Quickstart
+
+Creating your first skill takes four steps:
+
+**Step 1: Create a skill folder.** Under your repo, create a directory in `.factory/skills/`:
+
+```bash
+mkdir -p .factory/skills/summarize-diff
+```
+
+**Step 2: Add SKILL.md.** Create `SKILL.md` with YAML frontmatter and Markdown instructions:
+
+```markdown
+---
+name: summarize-diff
+description: Summarize the staged git diff in 3-5 bullets. Use when
+  the user asks for a summary of pending changes.
+---
+
+# Summarize Diff
+
+## Instructions
+
+1. Run `git diff --staged`.
+2. Summarize the changes in 3-5 bullets, focusing on user-visible
+   behavior.
+3. Call out any migrations, risky areas, or tests that should be run.
+```
+
+**Step 3: Add supporting files (optional).** Co-locate any types, schemas, or checklists the agent should use when the skill is active.
+
+**Step 4: Restart and use.** Restart Droid so it rescans skills. Then describe your task normally — Droid will automatically invoke matching skills — or type `/summarize-diff` to invoke it directly.
+
+<CalloutBox type="try">
+Create a simple skill in `.factory/skills/commit-message/SKILL.md` that formats commit messages according to your team's conventions. Include instructions for analyzing staged changes, choosing the correct prefix (feat, fix, refactor, docs), and writing a concise summary. Test it by staging some changes and typing `/commit-message`.
+</CalloutBox>
+
+## Cookbook Families
+
+The Skills cookbook provides opinionated templates aimed at common enterprise software workflows. Eight families cover the most frequent patterns:
+
+| Family | Description |
+| --- | --- |
+| **Frontend UI integration** | Build UI surfaces that integrate with existing APIs using your design system |
+| **Service integration** | Wire together services in large monorepos respecting ownership boundaries |
+| **Internal data querying** | Safe, auditable access to internal analytics or data services |
+| **Internal tools** | Build robust internal apps for developer and operator workflows |
+| **Vibe coding** | Rapidly prototype modern web applications from scratch |
+| **AI data analyst** | Comprehensive data analysis, visualization, and statistical modeling |
+| **Product management** | PRDs, feature analysis, research synthesis, and roadmap planning |
+| **Browser automation** | Chrome automation via CDP for testing, scraping, and validation |
+
+Each cookbook skill folder can contain supporting utilities alongside the core `SKILL.md`: `references.md` for links to types, APIs, and existing modules; `schemas/` for JSON or YAML schemas; and `checklists.md` for reusable validation or rollout checklists.
+
+<ExpandableExample title="Example: Enterprise frontend skill structure">
+A frontend team might create a comprehensive skill:
+
+```
+.factory/skills/frontend-ui-integration/
+  SKILL.md           # Inputs, constraints, step-by-step instructions
+  references.md      # Design system component catalog, API docs
+  schemas/
+    api-response.ts  # Standard response format for typed fetching
+  checklists.md      # Pre-merge validation checklist
+```
+
+The `SKILL.md` encodes that all components must use the design system (no raw HTML), TypeScript strict mode with no `any` types, data fetching via the team's `useQuery` hook, error boundaries on every route-level component, and accessibility verification before completion.
+
+This ensures every frontend feature follows the same patterns, regardless of which developer or Droid session implements it. New team members produce code that matches senior engineers' output because the conventions are encoded in the skill.
+</ExpandableExample>
+
+## Enterprise Workflow Encoding
+
+### Why Skills Matter for Enterprise Teams
+
+Skills are especially valuable in enterprise environments where you need to standardize how Droid handles frontend implementation, service integrations, data querying, and internal tools across the organization. They encode team conventions, safety rules, and SLAs once and reuse them across projects. They make automation discoverable, auditable, and shareable via git — not just "whatever happened in one chat session."
+
+### Best Practices
+
+**Keep each skill narrow and outcome-focused.** Design skills around a single responsibility. Define crisp success criteria — what artifacts should exist when the skill finishes. Prefer several small skills composed by Droid over one monolithic "do everything" skill.
+
+**Make inputs explicit and structured.** Document required inputs: repository paths, services involved, APIs, schemas, feature flag names. Use structured fields (JSON snippets, bullet lists, tables) instead of long prose when describing APIs or data models.
+
+**Encode team conventions and guardrails.** Bake in your testing, observability, and rollout requirements so the skill always follows them. Reference your existing `AGENTS.md`, runbooks, and design docs instead of inlining everything. Require proof artifacts: tests, screenshots, log queries, or dashboard links.
+
+**Design for enterprise constraints.** Assume large monorepos, multiple services, and layered approvals. Be explicit about which directories Droid may touch, which languages and frameworks are in bounds, and which are not. Include guidance for cross-team dependencies.
+
+**Make skills composable and idempotent.** Design skills to be safe to rerun on the same branch. Produce machine-parseable output where possible so other skills can consume the results. Keep skills stateless beyond the current branch.
+
+**Include verification and safety.** Always include a "Verification" section listing commands Droid must run before completing the skill. Call out fallbacks when verification fails. For production-adjacent skills, require that Droid opens PRs but never merges without human review.
+
+<CalloutBox type="warning">
+For security-sensitive workflows, include explicit "never do" constraints and escalation conditions in the skill definition. Skills execute automatically — if the instructions say "deploy to production," Droid will attempt to deploy. Guard against accidental execution by using `disable-model-invocation: true` for workflows with significant side effects.
+</CalloutBox>
+
+<Quiz
+  question="What is the recommended approach for structuring skills in a large monorepo with multiple services?"
+  options={[
+    "Create one large skill that handles all services",
+    "Keep skills in a central root directory or add per-project .factory folders alongside each subproject",
+    "Store all skills in personal ~/.factory/skills/ to avoid repository clutter",
+    "Embed skill instructions directly in AGENTS.md instead of creating separate files"
+  ]}
+  correctIndex={1}
+  explanation="In large monorepos, you can keep a single shared skills folder at the root, or add per-project .factory folders so skills live alongside each subproject. Both approaches work well. The key is keeping skills discoverable and scoped to the services they support."
+/>
+
+## Summary
+
+In this lesson, you learned:
+
+- **Skills** are reusable capabilities defined in `SKILL.md` files with YAML frontmatter and Markdown instructions, encoding how work should be done.
+- Skills live in **`.factory/skills/`** (workspace), **`~/.factory/skills/`** (personal), or **`.agent/skills/`** (compatibility). Each skill has its own directory.
+- **Frontmatter** configures the name, description, and invocation control via `user-invocable` and `disable-model-invocation` fields.
+- **Invocation control** enables four patterns: both user and Droid (default), user-only (disable model invocation), Droid-only (not user-invocable), or neither.
+- **Cookbook families** provide enterprise templates for frontend, service integration, data querying, internal tools, vibe coding, AI analysis, product management, and browser automation.
+- Skills complement **Custom Droids** (who does the work), **MCP** (what tools are available), and **AGENTS.md** (project conventions) by encoding **how** work is done.
+- **Enterprise best practices** include keeping skills narrow, encoding team guardrails, designing for composability, and including verification steps.
+
+In the next lesson, you will learn about Hooks — deterministic shell commands that execute at lifecycle events, providing guaranteed automation for formatting, logging, file protection, and compliance. Refer to the [Skills documentation](https://docs.factory.ai/cli/configuration/skills) for the complete reference guide.
