@@ -2,21 +2,97 @@
 
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore, useReducer } from "react";
 import { getAllTracks } from "@/content/tracks";
-import { getTrackProgress } from "@/lib/progress";
+import {
+  getTrackProgress,
+  subscribeProgress,
+  getProgressSnapshot,
+  getProgressServerSnapshot,
+} from "@/lib/progress";
+import { getAllBadgeStates, isDroidWhispererEarned } from "@/lib/badges";
 import { ProgressBar } from "@/components/ProgressBar";
+import { Badge } from "@/components/Badge";
+import { Confetti } from "@/components/Confetti";
+
+/** Human-readable labels for each track badge. */
+const TRACK_BADGE_LABELS: Record<string, string> = {
+  "getting-started": "Getting Started",
+  "project-setup": "Project Setup",
+  "workflow-optimization": "Workflow Optimization",
+  "advanced-configuration": "Advanced Config",
+  "scaling-up": "Scaling Up",
+};
+
+// ---------------------------------------------------------------------------
+// Celebration state management via useReducer (avoids setState-in-effect lint)
+// ---------------------------------------------------------------------------
+
+interface CelebrationState {
+  showCelebration: boolean;
+  prevWhisperer: boolean | null;
+}
+
+type CelebrationAction =
+  | { type: "check"; currentlyEarned: boolean }
+  | { type: "dismiss" };
+
+function celebrationReducer(
+  state: CelebrationState,
+  action: CelebrationAction,
+): CelebrationState {
+  switch (action.type) {
+    case "check": {
+      const wasLocked = state.prevWhisperer === false;
+      const justEarned = wasLocked && action.currentlyEarned;
+      return {
+        showCelebration: justEarned || state.showCelebration,
+        prevWhisperer: action.currentlyEarned,
+      };
+    }
+    case "dismiss":
+      return { ...state, showCelebration: false };
+  }
+}
 
 /**
- * Profile page — shows user info, per-track progress placeholders, and badge
- * placeholders. Auth-gated: unauthenticated users redirect to /login.
+ * Profile page — shows user info, per-track progress, track badges, and
+ * the Droid Whisperer badge. Auth-gated: unauthenticated users redirect
+ * to /login.
  *
- * Full badge and progress visualisation is delivered in certification-polish milestone.
+ * Badge states are derived from progress data in localStorage (not stored
+ * separately). The Droid Whisperer badge triggers a confetti celebration
+ * on transition from locked → unlocked.
  */
 export default function ProfilePage() {
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
 
+  // Subscribe to progress changes so badges and bars re-render reactively.
+  const progressSnapshot = useSyncExternalStore(
+    subscribeProgress,
+    getProgressSnapshot,
+    getProgressServerSnapshot,
+  );
+
+  // Celebration state: tracks locked→unlocked transition for Droid Whisperer.
+  const [celebration, dispatchCelebration] = useReducer(celebrationReducer, {
+    showCelebration: false,
+    prevWhisperer: null,
+  });
+
+  // Derive badge states from the progress snapshot (forces recalc on change).
+  void progressSnapshot; // consumed to trigger re-render on progress change
+  const badgeStates = getAllBadgeStates();
+
+  // Check for Droid Whisperer transition on each progress change.
+  // useReducer dispatch is stable and safe within effects.
+  useEffect(() => {
+    const currentlyEarned = isDroidWhispererEarned();
+    dispatchCelebration({ type: "check", currentlyEarned });
+  }, [progressSnapshot, dispatchCelebration]);
+
+  // Auth gate: redirect unauthenticated users
   useEffect(() => {
     if (!isAuthenticated) {
       router.replace("/login?returnUrl=" + encodeURIComponent("/profile"));
@@ -39,6 +115,14 @@ export default function ProfilePage() {
   return (
     <>
       <title>Profile | Droid Learning Center</title>
+
+      {/* Confetti celebration for Droid Whisperer */}
+      <Confetti
+        active={celebration.showCelebration}
+        duration={4000}
+        onComplete={() => dispatchCelebration({ type: "dismiss" })}
+      />
+
       <div className="flex-1 bg-dark-base-primary px-4 py-12">
         <div className="mx-auto max-w-[800px]">
           {/* User info section */}
@@ -83,15 +167,50 @@ export default function ProfilePage() {
             </div>
           </section>
 
-          {/* Badges placeholder */}
+          {/* Badges section */}
           <section>
             <h2 className="mb-6 text-lg font-semibold text-light-base-primary">
               Badges
             </h2>
-            <div className="rounded-md border border-dashed border-neutral-800 bg-dark-base-secondary p-8 text-center">
-              <p className="font-mono text-sm text-neutral-500">
-                Badge display coming soon. Complete tracks to earn badges!
-              </p>
+            <div className="rounded-md border border-dashed border-neutral-800 bg-dark-base-secondary p-6">
+              {/* Track badges */}
+              <div className="mb-8">
+                <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                  Track Badges
+                </h3>
+                <div className="flex flex-wrap justify-center gap-6 sm:justify-start">
+                  {tracks.map((track) => (
+                    <Badge
+                      key={track.slug}
+                      label={
+                        TRACK_BADGE_LABELS[track.slug] ?? track.title
+                      }
+                      unlocked={badgeStates.trackBadges[track.slug] ?? false}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Droid Whisperer badge */}
+              <div className="border-t border-dashed border-neutral-800 pt-6">
+                <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                  Master Badge
+                </h3>
+                <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-6">
+                  <Badge
+                    label="Droid Whisperer"
+                    unlocked={badgeStates.droidWhisperer}
+                    size={100}
+                  />
+                  <div className="text-center sm:text-left">
+                    <p className="font-mono text-sm text-neutral-300">
+                      {badgeStates.droidWhisperer
+                        ? "🎉 Congratulations! You've mastered all tracks and earned the Droid Whisperer badge."
+                        : "Complete all 15 lessons across 5 tracks to earn the ultimate Droid Whisperer badge."}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </div>

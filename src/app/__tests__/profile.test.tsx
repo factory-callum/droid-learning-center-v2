@@ -1,0 +1,316 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+
+// ---------------------------------------------------------------------------
+// Mocks — must be defined before component import
+// ---------------------------------------------------------------------------
+
+const mockReplace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mockReplace }),
+}));
+
+let mockUser: { name: string; email: string } | null = null;
+
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({
+    user: mockUser,
+    isAuthenticated: mockUser !== null,
+  }),
+}));
+
+// Mock progress functions with controllable returns
+const mockSubscribeProgress = vi.fn((_cb: () => void) => () => {});
+const mockGetProgressSnapshot = vi.fn(() => "{}");
+const mockGetProgressServerSnapshot = vi.fn(() => "{}");
+const mockGetTrackProgress = vi.fn(
+  (_trackSlug: string) =>
+    ({ completed: 0, total: 3, percent: 0 }) as {
+      completed: number;
+      total: number;
+      percent: number;
+    },
+);
+
+vi.mock("@/lib/progress", () => ({
+  subscribeProgress: (cb: () => void) => mockSubscribeProgress(cb),
+  getProgressSnapshot: () => mockGetProgressSnapshot(),
+  getProgressServerSnapshot: () => mockGetProgressServerSnapshot(),
+  getTrackProgress: (trackSlug: string) => mockGetTrackProgress(trackSlug),
+}));
+
+// Mock badges
+const mockGetAllBadgeStates = vi.fn(() => ({
+  trackBadges: {
+    "getting-started": false,
+    "project-setup": false,
+    "workflow-optimization": false,
+    "advanced-configuration": false,
+    "scaling-up": false,
+  },
+  droidWhisperer: false,
+}));
+const mockIsDroidWhispererEarned = vi.fn(() => false);
+
+vi.mock("@/lib/badges", () => ({
+  getAllBadgeStates: () => mockGetAllBadgeStates(),
+  isDroidWhispererEarned: () => mockIsDroidWhispererEarned(),
+}));
+
+// Import after mocks
+import ProfilePage from "@/app/profile/page";
+
+describe("ProfilePage", () => {
+  beforeEach(() => {
+    mockUser = null;
+    mockReplace.mockClear();
+    mockGetAllBadgeStates.mockReturnValue({
+      trackBadges: {
+        "getting-started": false,
+        "project-setup": false,
+        "workflow-optimization": false,
+        "advanced-configuration": false,
+        "scaling-up": false,
+      },
+      droidWhisperer: false,
+    });
+    mockIsDroidWhispererEarned.mockReturnValue(false);
+    mockGetTrackProgress.mockReturnValue({
+      completed: 0,
+      total: 3,
+      percent: 0,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // =========================================================================
+  // Auth gating
+  // =========================================================================
+
+  describe("auth gate", () => {
+    it("redirects to login when not authenticated", () => {
+      render(<ProfilePage />);
+      expect(mockReplace).toHaveBeenCalledWith(
+        "/login?returnUrl=%2Fprofile",
+      );
+    });
+
+    it("shows redirect spinner when not authenticated", () => {
+      render(<ProfilePage />);
+      expect(
+        screen.getByText(/Redirecting to login/),
+      ).toBeInTheDocument();
+    });
+
+    it("does not redirect when authenticated", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+  });
+
+  // =========================================================================
+  // User info
+  // =========================================================================
+
+  describe("user info", () => {
+    it("displays the user name", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(screen.getByText("alice")).toBeInTheDocument();
+    });
+
+    it("displays the user email", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(screen.getByText("alice@example.com")).toBeInTheDocument();
+    });
+
+    it("displays user initial in avatar", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(screen.getByText("A")).toBeInTheDocument();
+    });
+  });
+
+  // =========================================================================
+  // Progress bars
+  // =========================================================================
+
+  describe("progress bars", () => {
+    it("renders 5 progress bars (one per track)", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      const progressBars = screen.getAllByRole("progressbar");
+      expect(progressBars).toHaveLength(5);
+    });
+
+    it("shows track titles for all 5 tracks", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      // Track names appear in both progress and badge sections, so use getAllByText
+      expect(screen.getAllByText("Getting Started").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Project Setup").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Workflow Optimization").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(/Advanced Config/).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Scaling Up").length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("shows correct percentage for each track", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetTrackProgress.mockImplementation((trackSlug: string) => {
+        if (trackSlug === "getting-started")
+          return { completed: 2, total: 3, percent: 67 };
+        if (trackSlug === "project-setup")
+          return { completed: 3, total: 3, percent: 100 };
+        return { completed: 0, total: 3, percent: 0 };
+      });
+      render(<ProfilePage />);
+      expect(screen.getByText(/2\/3 lessons · 67%/)).toBeInTheDocument();
+      expect(screen.getByText(/3\/3 lessons · 100%/)).toBeInTheDocument();
+    });
+  });
+
+  // =========================================================================
+  // Badge section
+  // =========================================================================
+
+  describe("badges", () => {
+    it("renders 6 badges total (5 track + 1 Droid Whisperer)", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      const { container } = render(<ProfilePage />);
+      const badgeElements = container.querySelectorAll(
+        "[data-badge-state]",
+      );
+      expect(badgeElements).toHaveLength(6);
+    });
+
+    it("shows all 5 track badge labels", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      // Track badge labels
+      const badgeLabels = [
+        "Getting Started",
+        "Project Setup",
+        "Workflow Optimization",
+        "Advanced Config",
+        "Scaling Up",
+      ];
+      for (const label of badgeLabels) {
+        // May appear twice (once in progress, once in badge) — at least 1 match
+        const matches = screen.getAllByText(label);
+        expect(matches.length).toBeGreaterThanOrEqual(1);
+      }
+    });
+
+    it("shows the Droid Whisperer badge label", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(screen.getByText("Droid Whisperer")).toBeInTheDocument();
+    });
+
+    it("all badges are locked when no progress", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      const { container } = render(<ProfilePage />);
+      const lockedBadges = container.querySelectorAll(
+        '[data-badge-state="locked"]',
+      );
+      expect(lockedBadges).toHaveLength(6);
+    });
+
+    it("shows unlocked badge when track is complete", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": false,
+          "workflow-optimization": false,
+          "advanced-configuration": false,
+          "scaling-up": false,
+        },
+        droidWhisperer: false,
+      });
+      const { container } = render(<ProfilePage />);
+      const unlockedBadges = container.querySelectorAll(
+        '[data-badge-state="unlocked"]',
+      );
+      expect(unlockedBadges).toHaveLength(1);
+      const lockedBadges = container.querySelectorAll(
+        '[data-badge-state="locked"]',
+      );
+      expect(lockedBadges).toHaveLength(5);
+    });
+
+    it("shows all badges unlocked including Droid Whisperer when all complete", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+      const { container } = render(<ProfilePage />);
+      const unlockedBadges = container.querySelectorAll(
+        '[data-badge-state="unlocked"]',
+      );
+      expect(unlockedBadges).toHaveLength(6);
+    });
+
+    it("shows congratulations message when Droid Whisperer is earned", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      render(<ProfilePage />);
+      expect(
+        screen.getByText(
+          /Congratulations! You've mastered all tracks/,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("shows progress message when Droid Whisperer is not earned", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(
+        screen.getByText(
+          /Complete all 15 lessons across 5 tracks/,
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
+  // =========================================================================
+  // Page metadata
+  // =========================================================================
+
+  describe("page metadata", () => {
+    it("sets page title element", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      // Next.js <title> is rendered as a child in the DOM tree by the component
+      // In jsdom, it may render in the body; use document.querySelector
+      const titleEl = document.querySelector("title");
+      expect(titleEl).not.toBeNull();
+      expect(titleEl?.textContent).toBe("Profile | Droid Learning Center");
+    });
+  });
+});
