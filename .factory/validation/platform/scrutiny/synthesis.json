@@ -1,7 +1,7 @@
 {
   "milestone": "platform",
-  "round": 1,
-  "status": "fail",
+  "round": 3,
+  "status": "pass",
   "validatorsRun": {
     "test": {
       "passed": true,
@@ -20,108 +20,46 @@
     }
   },
   "reviewsSummary": {
-    "total": 8,
-    "passed": 5,
-    "failed": 3,
-    "failedFeatures": [
-      "auth-system",
-      "pages-and-routing",
-      "sample-lesson-and-integration"
-    ]
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "failedFeatures": []
   },
-  "blockingIssues": [
-    {
-      "featureId": "auth-system",
-      "severity": "blocking",
-      "description": "Handoff commitId e81e8e8 is not present in mission repo droid-learning-center-v2, so reviewed output is not anchored to the required project directory."
-    },
-    {
-      "featureId": "auth-system",
-      "severity": "blocking",
-      "description": "LoginGate does not redirect unauthenticated users to /login with returnUrl=currentPath; it renders a prompt and uses redirect param semantics instead."
-    },
-    {
-      "featureId": "auth-system",
-      "severity": "blocking",
-      "description": "Login flow reads query param 'redirect' and defaults to /tracks instead of using required returnUrl or '/'."
-    },
-    {
-      "featureId": "auth-system",
-      "severity": "blocking",
-      "description": "auth store getSnapshot returns fresh objects for useSyncExternalStore without stable snapshot identity, risking external-store instability."
-    },
-    {
-      "featureId": "auth-system",
-      "severity": "blocking",
-      "description": "Required auth tests are missing (auth context, login page flow, LoginGate redirect behavior)."
-    },
-    {
-      "featureId": "pages-and-routing",
-      "severity": "blocking",
-      "description": "Lesson MDX files are placeholder-only 'under development' content, so expected interactive lesson behavior is not satisfied."
-    },
-    {
-      "featureId": "sample-lesson-and-integration",
-      "severity": "blocking",
-      "description": "Sample lesson is missing required hyperlinks; raw URL in code block does not satisfy required link element."
-    }
-  ],
+  "blockingIssues": [],
   "appliedUpdates": [
     {
       "target": "library",
-      "description": "Added Node 25 + Vitest/jsdom localStorage shim guidance to .factory/library/environment.md.",
-      "sourceFeature": "auth-system"
+      "description": "Added validated setup notes for Turbopack MDX plugin serialization and eslint-config-next flat config behavior to .factory/library/environment.md.",
+      "sourceFeature": "project-scaffold"
     },
     {
       "target": "library",
-      "description": "Updated lesson content directory naming in .factory/library/architecture.md to slug-based directories used in the repo.",
-      "sourceFeature": "pages-and-routing"
-    },
-    {
-      "target": "library",
-      "description": "Added jsdom duplicate-element testing quirk for responsive hidden markup to .factory/library/user-testing.md.",
-      "sourceFeature": "layout-and-navigation"
+      "description": "Updated auth/progress localStorage keys in .factory/library/user-testing.md to match implemented keys (dlc-auth, dlc-progress).",
+      "sourceFeature": "fix-auth-redirect-and-stability"
     }
   ],
-  "suggestedGuidanceUpdates": [
-    {
-      "target": "AGENTS.md",
-      "suggestion": "Require an explicit startup check that confirms workers are in the mission project directory before any file reads or command execution.",
-      "evidence": "Multiple reviews (auth-system, pages-and-routing, progress-tracking) show early reads against off-limits sibling repo before switching to droid-learning-center-v2.",
-      "isSystemic": true
-    },
-    {
-      "target": "skills",
-      "suggestion": "Fix skill resolution so assigned skillName can always be invoked in worker runtime (or fail fast with orchestrator-visible error instead of silent fallback).",
-      "evidence": "design-system-components, interactive-components, progress-tracking, and sample-lesson-and-integration reviews all reported runtime 'platform-worker not found' despite skill file existing.",
-      "isSystemic": true
-    },
-    {
-      "target": "skills",
-      "suggestion": "Refine platform-worker procedure so TDD/next-build/manual-check requirements are conditional by feature type and align with actual assigned work (including sample MDX authoring exceptions).",
-      "evidence": "project-scaffold and layout-and-navigation reviews found procedure mismatch with work reality; sample-lesson-and-integration noted direct conflict between platform-worker rule and assigned feature content requirement.",
-      "isSystemic": true
-    },
-    {
-      "target": "AGENTS.md",
-      "suggestion": "Clarify import-path policy for tests (either enforce @/ everywhere via lint rule or explicitly allow relative imports in test files).",
-      "evidence": "interactive-components review noted AGENTS.md requires @/ imports while tests used relative imports without enforcement.",
-      "isSystemic": false
-    }
-  ],
+  "suggestedGuidanceUpdates": [],
   "rejectedObservations": [
     {
-      "observation": "Document Turbopack MDX plugin serialization and eslint flat-config setup quirks from project-scaffold handoff as shared library guidance.",
-      "reason": "ambiguous: historical setup notes were not independently revalidated in current scrutiny run, so skipped for now."
+      "observation": "Require project-directory verification before any repository reads.",
+      "reason": "duplicate: already captured in prior synthesis suggestedGuidanceUpdates with systemic evidence."
     },
     {
-      "observation": "Add a prescriptive rule for translucent semantic callout backgrounds in design-system guidance.",
-      "reason": "ambiguous: current observation is style-convention preference, not a clearly failing shared-state fact."
+      "observation": "Fix/clarify platform-worker availability and strict procedure adherence expectations.",
+      "reason": "duplicate: already captured in prior synthesis suggestedGuidanceUpdates."
     },
     {
-      "observation": "Promote /profile console-check omission from a single handoff to a new global checklist rule.",
-      "reason": "duplicate: already covered under broader skill procedure alignment recommendation."
+      "observation": "Add Node 25 + jsdom localStorage shim note.",
+      "reason": "already-documented in .factory/library/environment.md."
+    },
+    {
+      "observation": "Document jsdom duplicate-element behavior for responsive hidden markup.",
+      "reason": "already-documented in .factory/library/user-testing.md."
+    },
+    {
+      "observation": "Add mandatory convention for translucent semantic callout backgrounds.",
+      "reason": "ambiguous style preference rather than a validated systemic defect."
     }
   ],
-  "previousRound": null
+  "previousRound": ".factory/validation/platform/scrutiny/synthesis.round2.json"
 }

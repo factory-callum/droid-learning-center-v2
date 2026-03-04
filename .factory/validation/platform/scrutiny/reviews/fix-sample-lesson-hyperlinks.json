@@ -1,0 +1,15 @@
+{
+  "featureId": "fix-sample-lesson-hyperlinks",
+  "reviewedAt": "2026-03-04T01:36:06Z",
+  "commitId": "61eacaea9ffcc369ca363c61ceacbc6b19baa918",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix fully addresses the prior blocking issue by adding naturally integrated markdown hyperlinks to the sample lesson and preserving valid MDX content.",
+    "issues": []
+  },
+  "sharedStateObservations": [],
+  "addressesFailureFrom": ".factory/validation/platform/scrutiny/reviews/sample-lesson-and-integration.json",
+  "summary": "Reviewed both commits (original c02486aa19da4b16e0b9450bab4f95dc0ef4a2f2 and fix 61eacaea9ffcc369ca363c61ceacbc6b19baa918) plus the fix transcript skeleton. The original failure (missing hyperlinks in sample lesson content) is resolved: the fix introduces 4 natural markdown links in src/content/getting-started/what-is-factory.mdx, satisfying the 3+ link requirement and aligning with expected behavior."
+}

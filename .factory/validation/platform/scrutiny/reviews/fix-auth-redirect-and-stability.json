@@ -1,0 +1,26 @@
+{
+  "featureId": "fix-auth-redirect-and-stability",
+  "reviewedAt": "2026-03-04T01:37:51Z",
+  "commitId": "d400900452c6720b0e89f7ef63ec9e65a576049e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix commit addresses the prior auth-system scrutiny failures: LoginGate now auto-redirects with returnUrl via router.replace, LoginForm uses returnUrl with '/' default, auth snapshot identity is cached for useSyncExternalStore stability, auth/login/LoginGate tests were added, and lesson loader tests no longer self-mock the module under test.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The worker transcript shows an initial read from the off-limits sibling repo before correcting to the mission project path; procedure should enforce project-directory verification before any repo file reads.",
+      "evidence": "worker-transcripts.jsonl entry for session c576020a-a215-45cc-93da-7dbbf43b185b includes Read /Users/callummiles/Documents/code/droid-learning-center/.factory/services.yaml and /README.md, then later switches to /Users/callummiles/Documents/code/droid-learning-center-v2/.factory/services.yaml."
+    },
+    {
+      "area": "skills",
+      "observation": "Platform-worker procedure says to read .factory/library/architecture.md and environment.md up front, but this transcript does not show library reads; either the procedure should be enforced or adjusted to actual practice.",
+      "evidence": "Transcript skeleton search for '/.factory/library/' returned no matches for session c576020a-a215-45cc-93da-7dbbf43b185b, while SKILL.md Work Procedure step 1 requires reading library docs."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/platform/scrutiny/reviews/auth-system.json",
+  "summary": "PASS: The fix in commit d400900 resolves the previously reported auth-system blockers and adds the missing auth/login/LoginGate coverage plus the lesson test self-mock correction."
+}

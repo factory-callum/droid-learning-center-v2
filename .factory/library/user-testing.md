@@ -22,7 +22,8 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 ## Auth Testing
 - Login with any email to get authenticated state
 - Mock SSO: clicks authenticate with predefined identity
-- localStorage key for auth: check `droid-learn-user` or similar
+- localStorage auth key: `dlc-auth`
+- localStorage progress key: `dlc-progress`
 - Clear localStorage to reset all auth + progress state
 
 ## Known Quirks
