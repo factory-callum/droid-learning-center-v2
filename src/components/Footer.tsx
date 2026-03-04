@@ -41,13 +41,13 @@ export function Footer() {
         <nav aria-label="Footer navigation" className="flex items-center gap-4">
           <Link
             href="/"
-            className="font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-300"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-300"
           >
             Home
           </Link>
           <Link
             href="/tracks"
-            className="font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-300"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-300"
           >
             Tracks
           </Link>
@@ -55,7 +55,7 @@ export function Footer() {
             href="https://www.factory.ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-300"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-300"
           >
             Factory
           </a>

@@ -25,7 +25,7 @@ export default function NotFound() {
       {/* Factory-styled CTA */}
       <Link
         href="/"
-        className="mt-8 inline-flex items-center gap-2 rounded-sm border border-accent-100/30 bg-accent-100/10 px-5 py-2.5 font-mono text-sm uppercase tracking-wide text-accent-100 transition-colors hover:bg-accent-100/20"
+        className="mt-8 inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-accent-100/30 bg-accent-100/10 px-5 py-2.5 font-mono text-sm uppercase tracking-wide text-accent-100 transition-colors hover:bg-accent-100/20"
       >
         <svg
           width="16"

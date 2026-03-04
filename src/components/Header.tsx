@@ -33,7 +33,7 @@ export function Header() {
         {/* Logo / Wordmark */}
         <Link
           href="/"
-          className="flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-light-base-primary transition-colors hover:text-accent-100"
+          className="flex min-h-[44px] items-center gap-2 font-mono text-sm font-semibold tracking-tight text-light-base-primary transition-colors hover:text-accent-100"
           aria-label="Droid Learning Center home"
         >
           {/* Factory-style logo glyph */}
@@ -124,7 +124,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-sm text-neutral-400 transition-colors hover:text-neutral-100 sm:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-sm text-neutral-400 transition-colors hover:text-neutral-100 sm:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -172,7 +172,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`rounded-sm px-3 py-2 font-mono text-xs uppercase tracking-wide transition-colors ${
+                className={`flex min-h-[44px] items-center rounded-sm px-3 font-mono text-xs uppercase tracking-wide transition-colors ${
                   isActive(link.href)
                     ? "bg-accent-100/15 text-accent-100"
                     : "text-neutral-400 hover:text-neutral-100"

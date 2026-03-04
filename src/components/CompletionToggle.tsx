@@ -41,7 +41,7 @@ export function CompletionToggle({
       type="button"
       onClick={handleToggle}
       aria-pressed={completed}
-      className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-base-primary ${
+      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-base-primary ${
         completed
           ? "bg-color-success/15 text-[var(--color-success)] border border-[var(--color-success)]/30 hover:bg-color-success/25 focus:ring-[var(--color-success)]"
           : "bg-accent-100/15 text-accent-100 border border-accent-100/30 hover:bg-accent-100/25 focus:ring-accent-100"

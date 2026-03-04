@@ -88,7 +88,7 @@ export function Quiz({ question, options, correctIndex, explanation }: QuizProps
           const isCorrectOption = index === correctIndex;
 
           let optionClasses =
-            "w-full cursor-pointer rounded-md border px-4 py-3 text-left text-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-accent-100 focus:ring-offset-1 focus:ring-offset-dark-base-primary";
+            "w-full min-h-[44px] cursor-pointer rounded-md border px-4 py-3 text-left text-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-accent-100 focus:ring-offset-1 focus:ring-offset-dark-base-primary";
 
           if (quizState === "correct" && isCorrectOption) {
             optionClasses +=
@@ -135,7 +135,7 @@ export function Quiz({ question, options, correctIndex, explanation }: QuizProps
           type="button"
           onClick={handleCheck}
           disabled={quizState === "correct"}
-          className="rounded-sm bg-accent-100 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wide text-dark-base-primary transition-colors duration-150 hover:bg-accent-200 focus:outline-none focus:ring-2 focus:ring-accent-100 focus:ring-offset-1 focus:ring-offset-dark-base-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-[44px] rounded-sm bg-accent-100 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wide text-dark-base-primary transition-colors duration-150 hover:bg-accent-200 focus:outline-none focus:ring-2 focus:ring-accent-100 focus:ring-offset-1 focus:ring-offset-dark-base-primary disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Check Answer
         </button>
@@ -143,7 +143,7 @@ export function Quiz({ question, options, correctIndex, explanation }: QuizProps
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-sm border border-neutral-700 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wide text-neutral-300 transition-colors duration-150 hover:border-neutral-500 hover:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent-100 focus:ring-offset-1 focus:ring-offset-dark-base-primary"
+            className="min-h-[44px] rounded-sm border border-neutral-700 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wide text-neutral-300 transition-colors duration-150 hover:border-neutral-500 hover:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent-100 focus:ring-offset-1 focus:ring-offset-dark-base-primary"
           >
             Reset
           </button>

@@ -41,7 +41,7 @@ export function LessonView({
           <li>
             <Link
               href="/"
-              className="transition-colors hover:text-neutral-300"
+              className="inline-flex min-h-[44px] items-center py-1 transition-colors hover:text-neutral-300 sm:min-h-0"
             >
               Home
             </Link>
@@ -52,7 +52,7 @@ export function LessonView({
           <li>
             <Link
               href="/tracks"
-              className="transition-colors hover:text-neutral-300"
+              className="inline-flex min-h-[44px] items-center py-1 transition-colors hover:text-neutral-300 sm:min-h-0"
             >
               Tracks
             </Link>
@@ -63,7 +63,7 @@ export function LessonView({
           <li>
             <Link
               href={`/tracks/${track.slug}/${trackLessons[0]?.slug ?? ""}`}
-              className="transition-colors hover:text-neutral-300"
+              className="inline-flex min-h-[44px] items-center py-1 transition-colors hover:text-neutral-300 sm:min-h-0"
             >
               {track.title}
             </Link>
@@ -72,7 +72,7 @@ export function LessonView({
             &gt;
           </li>
           <li>
-            <span className="text-neutral-200" aria-current="page">
+            <span className="inline-flex min-h-[44px] items-center py-1 text-neutral-200 sm:min-h-0" aria-current="page">
               {lesson.title}
             </span>
           </li>
@@ -104,7 +104,7 @@ export function LessonView({
             {prevLesson ? (
               <Link
                 href={`/tracks/${track.slug}/${prevLesson.slug}`}
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-800 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-400 transition-colors hover:border-neutral-600 hover:text-neutral-200"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-neutral-800 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-400 transition-colors hover:border-neutral-600 hover:text-neutral-200"
               >
                 <svg
                   width="12"
@@ -125,7 +125,7 @@ export function LessonView({
               </Link>
             ) : (
               <span
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-900 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-700"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-neutral-900 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-700"
                 aria-disabled="true"
               >
                 <svg
@@ -150,7 +150,7 @@ export function LessonView({
             {nextLesson ? (
               <Link
                 href={`/tracks/${track.slug}/${nextLesson.slug}`}
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-800 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-400 transition-colors hover:border-neutral-600 hover:text-neutral-200"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-neutral-800 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-400 transition-colors hover:border-neutral-600 hover:text-neutral-200"
               >
                 Next
                 <svg
@@ -171,7 +171,7 @@ export function LessonView({
               </Link>
             ) : (
               <span
-                className="inline-flex items-center gap-1 rounded-sm border border-neutral-900 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-700"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-neutral-900 px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-700"
                 aria-disabled="true"
               >
                 Next

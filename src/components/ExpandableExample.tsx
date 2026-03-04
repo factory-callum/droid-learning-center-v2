@@ -51,7 +51,7 @@ export function ExpandableExample({ title, children }: ExpandableExampleProps) {
         onKeyDown={handleKeyDown}
         aria-expanded={expanded}
         aria-controls={contentId}
-        className="flex w-full items-center justify-between px-4 py-3 text-left font-mono text-sm font-semibold text-neutral-100 transition-colors duration-150 hover:text-accent-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-100"
+        className="flex min-h-[44px] w-full items-center justify-between px-4 py-3 text-left font-mono text-sm font-semibold text-neutral-100 transition-colors duration-150 hover:text-accent-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-100"
       >
         <span>{title}</span>
         <svg

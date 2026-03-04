@@ -115,7 +115,7 @@ export function LoginForm() {
               }}
               placeholder="you@company.com"
               autoComplete="email"
-              className="w-full rounded-sm border border-neutral-700 bg-dark-base-primary px-3 py-2.5 text-sm text-light-base-primary placeholder-neutral-600 outline-none transition-colors focus:border-accent-100 focus:ring-1 focus:ring-accent-100"
+              className="w-full min-h-[44px] rounded-sm border border-neutral-700 bg-dark-base-primary px-3 py-2.5 text-sm text-light-base-primary placeholder-neutral-600 outline-none transition-colors focus:border-accent-100 focus:ring-1 focus:ring-accent-100"
             />
           </div>
 
@@ -128,7 +128,7 @@ export function LoginForm() {
 
           <button
             type="submit"
-            className="w-full rounded-sm bg-accent-100 px-4 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-dark-base-primary transition-colors hover:bg-accent-200"
+            className="w-full min-h-[44px] rounded-sm bg-accent-100 px-4 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-dark-base-primary transition-colors hover:bg-accent-200"
           >
             Log In
           </button>
@@ -145,7 +145,7 @@ export function LoginForm() {
         <button
           type="button"
           onClick={handleSSO}
-          className="w-full rounded-sm border border-neutral-700 bg-dark-base-secondary px-4 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-neutral-200 transition-colors hover:border-neutral-500 hover:text-light-base-primary"
+          className="w-full min-h-[44px] rounded-sm border border-neutral-700 bg-dark-base-secondary px-4 py-2.5 font-mono text-sm font-semibold uppercase tracking-wide text-neutral-200 transition-colors hover:border-neutral-500 hover:text-light-base-primary"
         >
           Continue with SSO
         </button>
@@ -154,7 +154,7 @@ export function LoginForm() {
         <p className="mt-6 text-center text-sm text-neutral-500">
           <Link
             href="/"
-            className="text-accent-100 transition-colors hover:text-accent-200"
+            className="inline-flex min-h-[44px] items-center text-accent-100 transition-colors hover:text-accent-200"
           >
             ← Back to Home
           </Link>

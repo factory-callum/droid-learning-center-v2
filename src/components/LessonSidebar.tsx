@@ -99,7 +99,7 @@ export function LessonSidebar() {
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="flex h-7 w-7 items-center justify-center rounded-sm text-neutral-400 transition-colors hover:text-neutral-100 sm:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-sm text-neutral-400 transition-colors hover:text-neutral-100 sm:hidden"
           aria-label="Close sidebar"
         >
           <svg
@@ -135,7 +135,7 @@ export function LessonSidebar() {
               <button
                 type="button"
                 onClick={() => toggleTrack(track.slug)}
-                className="flex w-full items-center justify-between rounded-sm px-2 py-2 text-left transition-colors hover:bg-neutral-1000"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-sm px-2 py-2 text-left transition-colors hover:bg-neutral-1000 sm:min-h-0"
                 aria-expanded={isExpanded}
               >
                 <span className="font-mono text-xs font-semibold uppercase tracking-wide text-neutral-300">
@@ -181,7 +181,7 @@ export function LessonSidebar() {
                       <li key={lesson.slug}>
                         <Link
                           href={lessonPath}
-                          className={`flex items-center gap-2 rounded-sm px-2 py-1.5 text-xs transition-colors ${
+                          className={`flex min-h-[44px] items-center gap-2 rounded-sm px-2 py-1.5 text-xs transition-colors sm:min-h-0 ${
                             isCurrent
                               ? "bg-accent-100/15 text-accent-100"
                               : "text-neutral-400 hover:bg-neutral-1000 hover:text-neutral-200"
