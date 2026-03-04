@@ -1,0 +1,26 @@
+{
+  "featureId": "fix-restore-code-block-lesson3",
+  "reviewedAt": "2026-03-04T17:37:04Z",
+  "commitId": "825c0be",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix cleanly restores the missing fenced bash code block in the Lesson 3 'Start Fresh When Context Gets Cluttered' section and keeps the file under the 3000 raw-word cap (2896). The implementation addresses the prior blocking regression without introducing new requirement violations.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Skill availability/state remains inconsistent: this feature is tagged with `content-worker`, but the worker reported that skill as unavailable and proceeded with `mission-worker-base`.",
+      "evidence": "Feature metadata sets `skillName` to `content-worker` in mission `features.json`; handoff `skillFeedback.suggestedChanges` says content-worker was not found, while `.factory/skills/content-worker/SKILL.md` exists in the project repo."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Mission/project path guidance is still inconsistent and caused initial operations in the wrong repository path before correction.",
+      "evidence": "Transcript skeleton for worker session `6b7102c1-a6cb-482d-b713-aa25a083eb23` shows initial reads against `/Users/callummiles/Documents/code/droid-learning-center` followed by correction to `/Users/callummiles/Documents/code/droid-learning-center-v2`."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/beginner-content/scrutiny/reviews/fix-beginner-content-word-counts.json",
+  "summary": "Reviewed commit 825c0be and transcript evidence: the removed Lesson 3 bash block is restored at `src/content/getting-started/how-to-talk-to-a-droid.mdx` (around line 365), word count remains compliant, and no blocking issues remain for this feature fix."
+}

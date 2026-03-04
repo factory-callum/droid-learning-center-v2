@@ -1,0 +1,6 @@
+getting-started/what-is-factory 200
+getting-started/your-first-session 200
+getting-started/how-to-talk-to-a-droid 200
+project-setup/agents-md 200
+project-setup/code-review 200
+project-setup/choosing-your-model 200

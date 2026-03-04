@@ -1,0 +1,134 @@
+{
+  "groupId": "content-quality",
+  "testedAt": "2026-03-04T18:01:08.379957+00:00",
+  "credentials": {
+    "account": "validator1+beginnercontent@factory.ai",
+    "namespace": "bc-flow-a"
+  },
+  "scope": "beginner-content (tracks: getting-started, project-setup)",
+  "toolsUsed": [
+    "agent-browser",
+    "curl",
+    "python3",
+    "grep"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-009",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "artifacts/content-quality/rerun-getting-started-what-is-factory.png",
+          "artifacts/content-quality/rerun-getting-started-your-first-session.png",
+          "artifacts/content-quality/rerun-getting-started-how-to-talk-to-a-droid.png",
+          "artifacts/content-quality/rerun-project-setup-agents-md.png",
+          "artifacts/content-quality/rerun-project-setup-code-review.png",
+          "artifacts/content-quality/rerun-project-setup-choosing-your-model.png"
+        ],
+        "consoleErrors": "none across all 6 beginner lesson flows (artifacts/content-quality/rerun-beginner-console-errors.jsonl)",
+        "network": "All 6 beginner lesson routes returned HTTP 200 (artifacts/content-quality/rerun-beginner-route-statuses.txt)",
+        "fileChecks": "Word counts (source scan) for beginner lessons: 2527, 2627, 2748, 2862, 2653, 2592. All within 2000-3000 (artifacts/content-quality/rerun-beginner-content-checks.json)."
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-010",
+      "status": "fail",
+      "evidence": {
+        "screenshots": [
+          "artifacts/content-quality/rerun-what-is-factory-install-section.png",
+          "artifacts/content-quality/rerun-project-setup-code-review.png",
+          "artifacts/content-quality/rerun-project-setup-choosing-your-model.png",
+          "artifacts/content-quality/rerun-project-setup-agents-md.png"
+        ],
+        "consoleErrors": "none on accuracy spot-check routes (artifacts/content-quality/rerun-beginner-console-errors.jsonl)",
+        "network": "Spot-check routes loaded with HTTP 200 (artifacts/content-quality/rerun-beginner-route-statuses.txt)",
+        "fileChecks": "6 claim spot-checks against .factory/library/factory-features.md; 5 consistent and 1 inconsistent (artifacts/content-quality/rerun-beginner-content-checks.json)."
+      },
+      "reasonIfNotPass": "Inconsistency found: lesson `what-is-factory` uses installation command `curl -fsSL https://app.factory.ai/cli | sh`, while reference docs state `curl -fsSL https://factory.ai/install | sh` (or npm)."
+    },
+    {
+      "id": "VAL-LESSON-017",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "artifacts/content-quality/rerun-getting-started-what-is-factory.png",
+          "artifacts/content-quality/rerun-getting-started-your-first-session.png",
+          "artifacts/content-quality/rerun-getting-started-how-to-talk-to-a-droid.png",
+          "artifacts/content-quality/rerun-project-setup-agents-md.png",
+          "artifacts/content-quality/rerun-project-setup-code-review.png",
+          "artifacts/content-quality/rerun-project-setup-choosing-your-model.png"
+        ],
+        "consoleErrors": "none across 6 lesson spot-checks (artifacts/content-quality/rerun-beginner-console-errors.jsonl)",
+        "network": "All sampled lesson routes returned HTTP 200 (artifacts/content-quality/rerun-beginner-route-statuses.txt)",
+        "fileChecks": "Enterprise marker coverage present in all 6 beginner lessons (teams/codebase/CI-CD/enterprise/compliance terminology); see enterpriseToneCoverage in artifacts/content-quality/rerun-beginner-content-checks.json."
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-018",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "artifacts/content-quality/rerun-tracks-page.png",
+          "artifacts/content-quality/rerun-getting-started-what-is-factory.png",
+          "artifacts/content-quality/rerun-project-setup-code-review.png"
+        ],
+        "consoleErrors": "none while traversing beginner lesson pages (artifacts/content-quality/rerun-beginner-console-errors.jsonl)",
+        "network": "Beginner lesson route checks all HTTP 200 (artifacts/content-quality/rerun-beginner-route-statuses.txt)",
+        "fileChecks": "No banned placeholder terms found in rendered beginner pages or source scans for: lorem ipsum, TODO, placeholder, coming soon, TBD, under development (artifacts/content-quality/rerun-beginner-content-checks.json)."
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-019",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "artifacts/content-quality/rerun-getting-started-what-is-factory.png",
+          "artifacts/content-quality/rerun-getting-started-your-first-session.png",
+          "artifacts/content-quality/rerun-project-setup-agents-md.png",
+          "artifacts/content-quality/rerun-project-setup-choosing-your-model.png"
+        ],
+        "consoleErrors": "none during terminology spot-checks (artifacts/content-quality/rerun-beginner-console-errors.jsonl)",
+        "network": "All terminology spot-check pages loaded with HTTP 200 (artifacts/content-quality/rerun-beginner-route-statuses.txt)",
+        "fileChecks": "Terminology counts across beginner lessons: Droid=324, Factory=62, session=68, bot=0, agent=21 with contextual usage. 20 sampled term usages captured (artifacts/content-quality/rerun-beginner-content-checks.json)."
+      },
+      "reasonIfNotPass": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "commandsRun": [
+    "curl -s -o /tmp/bc_home.html -w \"%{http_code}\\n\" http://localhost:3100",
+    "curl -s -o /tmp/bc_lesson.html -w \"%{http_code}\\n\" http://localhost:3100/tracks/getting-started/what-is-factory",
+    "agent-browser --session bc-flow-a open http://localhost:3100/login",
+    "agent-browser --session bc-flow-a fill @e6 validator1+beginnercontent@factory.ai",
+    "agent-browser --session bc-flow-a click @e7",
+    "agent-browser --session bc-flow-a open http://localhost:3100/tracks/<track>/<lesson> (6 beginner routes)",
+    "agent-browser --session bc-flow-a screenshot .../rerun-*.png",
+    "agent-browser --session bc-flow-a errors --json",
+    "curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100/tracks/<track>/<lesson> (6 beginner routes)",
+    "python3 (generated artifacts/content-quality/rerun-beginner-content-checks.json)",
+    "grep (placeholder/terminology verification in beginner lesson source files)",
+    "agent-browser --session bc-flow-a close"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Login via /login using validator1+beginnercontent@factory.ai",
+      "observed": "Login succeeded; redirected to home and session remained authenticated for subsequent page checks."
+    },
+    {
+      "action": "Navigate through all 6 beginner lesson routes",
+      "observed": "All routes rendered successfully with lesson content and no 404s."
+    },
+    {
+      "action": "Capture screenshots and console state per lesson flow",
+      "observed": "Screenshots captured for each beginner lesson; console errors check returned empty errors arrays for all flows."
+    },
+    {
+      "action": "Spot-check content accuracy against Factory reference docs",
+      "observed": "Five claims matched reference docs; one install-command mismatch found in what-is-factory lesson."
+    }
+  ]
+}

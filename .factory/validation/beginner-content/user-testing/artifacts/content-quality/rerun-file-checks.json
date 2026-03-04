@@ -1,0 +1,524 @@
+{
+  "summary": {
+    "lessonCount": 15,
+    "allWithin2000to3000": false,
+    "lessonsOutsideRange": [
+      {
+        "file": "src/content/advanced-configuration/custom-droids.mdx",
+        "track": "advanced-configuration",
+        "slug": "custom-droids",
+        "wordCount": 30,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/advanced-configuration/hooks.mdx",
+        "track": "advanced-configuration",
+        "slug": "hooks",
+        "wordCount": 27,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/advanced-configuration/mcp.mdx",
+        "track": "advanced-configuration",
+        "slug": "mcp",
+        "wordCount": 30,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/advanced-configuration/skills.mdx",
+        "track": "advanced-configuration",
+        "slug": "skills",
+        "wordCount": 27,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/getting-started/how-to-talk-to-a-droid.mdx",
+        "track": "getting-started",
+        "slug": "how-to-talk-to-a-droid",
+        "wordCount": 1685,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/project-setup/agents-md.mdx",
+        "track": "project-setup",
+        "slug": "agents-md",
+        "wordCount": 858,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/scaling-up/large-features.mdx",
+        "track": "scaling-up",
+        "slug": "large-features",
+        "wordCount": 30,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/scaling-up/missions.mdx",
+        "track": "scaling-up",
+        "slug": "missions",
+        "wordCount": 28,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/workflow-optimization/auto-run.mdx",
+        "track": "workflow-optimization",
+        "slug": "auto-run",
+        "wordCount": 29,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/workflow-optimization/become-a-power-user.mdx",
+        "track": "workflow-optimization",
+        "slug": "become-a-power-user",
+        "wordCount": 33,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      },
+      {
+        "file": "src/content/workflow-optimization/specification-mode.mdx",
+        "track": "workflow-optimization",
+        "slug": "specification-mode",
+        "wordCount": 32,
+        "within2000to3000": false,
+        "placeholderTermsFound": [],
+        "terminologyCounts": {
+          "droid": 0,
+          "factory": 0,
+          "session": 0,
+          "bot": 0,
+          "agent": 0
+        },
+        "enterpriseTermHits": 0
+      }
+    ],
+    "placeholderHits": [],
+    "overallTerminologyCounts": {
+      "droid": 0,
+      "factory": 0,
+      "session": 0,
+      "bot": 0,
+      "agent": 0
+    },
+    "accuracySpotChecks": [
+      {
+        "claim": "Shift+Tab switches modes",
+        "lessonFile": "src/content/getting-started/your-first-session.mdx",
+        "lessonMatch": false,
+        "referenceMatch": false,
+        "consistent": false
+      },
+      {
+        "claim": "/review supports multiple review types including uncommitted/commit/custom",
+        "lessonFile": "src/content/project-setup/code-review.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      },
+      {
+        "claim": "Review severity levels are P0-P3",
+        "lessonFile": "src/content/project-setup/code-review.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      },
+      {
+        "claim": "Model stack rank includes Opus 4.6 > Opus 4.6 Fast > Opus 4.5",
+        "lessonFile": "src/content/project-setup/choosing-your-model.mdx",
+        "lessonMatch": false,
+        "referenceMatch": false,
+        "consistent": false
+      },
+      {
+        "claim": "Auto-Run has Low/Medium/High levels",
+        "lessonFile": "src/content/workflow-optimization/auto-run.mdx",
+        "lessonMatch": false,
+        "referenceMatch": true,
+        "consistent": false
+      },
+      {
+        "claim": "MCP config paths include ~/.factory/mcp.json and .factory/mcp.json",
+        "lessonFile": "src/content/advanced-configuration/mcp.mdx",
+        "lessonMatch": false,
+        "referenceMatch": false,
+        "consistent": false
+      }
+    ],
+    "allAccuracyChecksConsistent": false,
+    "enterpriseCoverage": {
+      "lessonsWithEnterpriseTerms": 0,
+      "sample": [
+        {
+          "file": "src/content/advanced-configuration/custom-droids.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/advanced-configuration/hooks.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/advanced-configuration/mcp.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/advanced-configuration/skills.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/getting-started/how-to-talk-to-a-droid.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/getting-started/what-is-factory.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/getting-started/your-first-session.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/project-setup/agents-md.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/project-setup/choosing-your-model.mdx",
+          "enterpriseTermHits": 0
+        },
+        {
+          "file": "src/content/project-setup/code-review.mdx",
+          "enterpriseTermHits": 0
+        }
+      ]
+    }
+  },
+  "lessons": [
+    {
+      "file": "src/content/advanced-configuration/custom-droids.mdx",
+      "track": "advanced-configuration",
+      "slug": "custom-droids",
+      "wordCount": 30,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/advanced-configuration/hooks.mdx",
+      "track": "advanced-configuration",
+      "slug": "hooks",
+      "wordCount": 27,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/advanced-configuration/mcp.mdx",
+      "track": "advanced-configuration",
+      "slug": "mcp",
+      "wordCount": 30,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/advanced-configuration/skills.mdx",
+      "track": "advanced-configuration",
+      "slug": "skills",
+      "wordCount": 27,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/getting-started/how-to-talk-to-a-droid.mdx",
+      "track": "getting-started",
+      "slug": "how-to-talk-to-a-droid",
+      "wordCount": 1685,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "track": "getting-started",
+      "slug": "what-is-factory",
+      "wordCount": 2157,
+      "within2000to3000": true,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/getting-started/your-first-session.mdx",
+      "track": "getting-started",
+      "slug": "your-first-session",
+      "wordCount": 2095,
+      "within2000to3000": true,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/project-setup/agents-md.mdx",
+      "track": "project-setup",
+      "slug": "agents-md",
+      "wordCount": 858,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/project-setup/choosing-your-model.mdx",
+      "track": "project-setup",
+      "slug": "choosing-your-model",
+      "wordCount": 2169,
+      "within2000to3000": true,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/project-setup/code-review.mdx",
+      "track": "project-setup",
+      "slug": "code-review",
+      "wordCount": 2017,
+      "within2000to3000": true,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/scaling-up/large-features.mdx",
+      "track": "scaling-up",
+      "slug": "large-features",
+      "wordCount": 30,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/scaling-up/missions.mdx",
+      "track": "scaling-up",
+      "slug": "missions",
+      "wordCount": 28,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/workflow-optimization/auto-run.mdx",
+      "track": "workflow-optimization",
+      "slug": "auto-run",
+      "wordCount": 29,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/workflow-optimization/become-a-power-user.mdx",
+      "track": "workflow-optimization",
+      "slug": "become-a-power-user",
+      "wordCount": 33,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    },
+    {
+      "file": "src/content/workflow-optimization/specification-mode.mdx",
+      "track": "workflow-optimization",
+      "slug": "specification-mode",
+      "wordCount": 32,
+      "within2000to3000": false,
+      "placeholderTermsFound": [],
+      "terminologyCounts": {
+        "droid": 0,
+        "factory": 0,
+        "session": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseTermHits": 0
+    }
+  ]
+}

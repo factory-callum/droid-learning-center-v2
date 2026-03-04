@@ -1,0 +1,279 @@
+{
+  "summary": {
+    "scope": "beginner-content (tracks: getting-started, project-setup)",
+    "lessonsChecked": 6,
+    "allRoutesHttp200": true,
+    "allWordCountsWithinRange": true,
+    "lessonsOutsideWordRange": [],
+    "renderedPlaceholderHits": [],
+    "terminologyTotals": {
+      "droid": 324,
+      "factory": 62,
+      "session": 68,
+      "bot": 0,
+      "agent": 21
+    },
+    "terminologySampleCount": 20,
+    "enterpriseToneCoverage": {
+      "lessonsWithEnterpriseMarkers": 6,
+      "ofLessonsChecked": 6
+    },
+    "accuracySpotChecks": [
+      {
+        "claim": "Installation command uses curl + shell installer",
+        "lessonFile": "src/content/getting-started/what-is-factory.mdx",
+        "lessonMatch": true,
+        "referenceMatch": false,
+        "consistent": false
+      },
+      {
+        "claim": "Shift+Tab switches modes",
+        "lessonFile": "src/content/getting-started/your-first-session.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      },
+      {
+        "claim": "/review supports base branch, uncommitted, commit, custom",
+        "lessonFile": "src/content/project-setup/code-review.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      },
+      {
+        "claim": "Severity levels P0-P3",
+        "lessonFile": "src/content/project-setup/code-review.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      },
+      {
+        "claim": "AGENTS.md discovery hierarchy includes CWD -> parent -> sub-folders -> ~/.factory",
+        "lessonFile": "src/content/project-setup/agents-md.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      },
+      {
+        "claim": "Model stack includes Opus 4.6 and Opus 4.6 Fast",
+        "lessonFile": "src/content/project-setup/choosing-your-model.mdx",
+        "lessonMatch": true,
+        "referenceMatch": true,
+        "consistent": true
+      }
+    ],
+    "allAccuracyChecksConsistent": false
+  },
+  "lessons": [
+    {
+      "track": "getting-started",
+      "slug": "what-is-factory",
+      "route": "/tracks/getting-started/what-is-factory",
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "httpStatus": 200,
+      "wordCount": 2527,
+      "within2000to3000": true,
+      "renderedPlaceholderTerms": [],
+      "terminologyCounts": {
+        "droid": 73,
+        "factory": 34,
+        "session": 12,
+        "bot": 0,
+        "agent": 6
+      },
+      "enterpriseMarkerHits": 47
+    },
+    {
+      "track": "getting-started",
+      "slug": "your-first-session",
+      "route": "/tracks/getting-started/your-first-session",
+      "file": "src/content/getting-started/your-first-session.mdx",
+      "httpStatus": 200,
+      "wordCount": 2627,
+      "within2000to3000": true,
+      "renderedPlaceholderTerms": [],
+      "terminologyCounts": {
+        "droid": 77,
+        "factory": 6,
+        "session": 23,
+        "bot": 0,
+        "agent": 3
+      },
+      "enterpriseMarkerHits": 20
+    },
+    {
+      "track": "getting-started",
+      "slug": "how-to-talk-to-a-droid",
+      "route": "/tracks/getting-started/how-to-talk-to-a-droid",
+      "file": "src/content/getting-started/how-to-talk-to-a-droid.mdx",
+      "httpStatus": 200,
+      "wordCount": 2748,
+      "within2000to3000": true,
+      "renderedPlaceholderTerms": [],
+      "terminologyCounts": {
+        "droid": 52,
+        "factory": 3,
+        "session": 12,
+        "bot": 0,
+        "agent": 1
+      },
+      "enterpriseMarkerHits": 14
+    },
+    {
+      "track": "project-setup",
+      "slug": "agents-md",
+      "route": "/tracks/project-setup/agents-md",
+      "file": "src/content/project-setup/agents-md.mdx",
+      "httpStatus": 200,
+      "wordCount": 2862,
+      "within2000to3000": true,
+      "renderedPlaceholderTerms": [],
+      "terminologyCounts": {
+        "droid": 55,
+        "factory": 6,
+        "session": 6,
+        "bot": 0,
+        "agent": 11
+      },
+      "enterpriseMarkerHits": 34
+    },
+    {
+      "track": "project-setup",
+      "slug": "code-review",
+      "route": "/tracks/project-setup/code-review",
+      "file": "src/content/project-setup/code-review.mdx",
+      "httpStatus": 200,
+      "wordCount": 2653,
+      "within2000to3000": true,
+      "renderedPlaceholderTerms": [],
+      "terminologyCounts": {
+        "droid": 38,
+        "factory": 2,
+        "session": 4,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseMarkerHits": 27
+    },
+    {
+      "track": "project-setup",
+      "slug": "choosing-your-model",
+      "route": "/tracks/project-setup/choosing-your-model",
+      "file": "src/content/project-setup/choosing-your-model.mdx",
+      "httpStatus": 200,
+      "wordCount": 2592,
+      "within2000to3000": true,
+      "renderedPlaceholderTerms": [],
+      "terminologyCounts": {
+        "droid": 29,
+        "factory": 11,
+        "session": 11,
+        "bot": 0,
+        "agent": 0
+      },
+      "enterpriseMarkerHits": 12
+    }
+  ],
+  "terminologySamples": [
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 1,
+      "snippet": "{/* Lesson 1 \u2014 What is Factory & Droid? */}"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 7,
+      "snippet": "[Factory](https://factory.ai) is an AI software engineering platform purpose-built to address these challenges. At its core is **Droid** \u2014 an autonomous coding agent that operates directly in your ter"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 9,
+      "snippet": "This lesson introduces the Factory platform, explains what Droid is and how it differs from other AI coding tools, walks you through installation, and helps you start your first session. By the end, y"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 11,
+      "snippet": "## What is Factory?"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 13,
+      "snippet": "Factory is a development platform that integrates AI assistance into every stage of the software engineering lifecycle \u2014 from planning and implementation to testing and code review. The platform is de"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 16,
+      "snippet": "Factory is built for enterprise from the ground up. It supports on-premise deployment options, SOC-2 compliance, and air-gapped environments. Security and code quality are prioritized over racing to t"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 19,
+      "snippet": "Factory provides several core capabilities:"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 21,
+      "snippet": "- **End-to-end feature development** \u2014 From planning through implementation to testing, Droid handles the complete development lifecycle while keeping you in control through transparent review workflo"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 22,
+      "snippet": "- **Deep codebase understanding** \u2014 Droid leverages your organization's shared knowledge across repositories, documentation, and issue tracking to provide contextually aware assistance that improves o"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 23,
+      "snippet": "- **Engineering system integration** \u2014 Native integrations with Jira, Notion, Slack, and dozens of other tools keep development work synchronized with your team's processes via the [Model Context Prot"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 26,
+      "snippet": "### How Factory Differs from Other AI Tools"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 28,
+      "snippet": "Many AI coding tools operate as isolated chat windows or IDE autocomplete features. Factory takes a fundamentally different approach by providing an agent that operates as a full participant in your d"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 30,
+      "snippet": "| Capability | Generic AI Chat | IDE Autocomplete | Factory Droid |"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 36,
+      "snippet": "| CI/CD integration | None | None | `droid exec` for pipelines |"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 41,
+      "snippet": "Droid is not a replacement for your engineering judgment. It is a force multiplier. Every change Droid proposes goes through your approval before being applied, and you can accept, modify, or reject a"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 44,
+      "snippet": "## What is Droid?"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 46,
+      "snippet": "Droid is the AI coding agent at the heart of the Factory platform. When you run `droid` in your terminal, it launches a full-screen terminal user interface (TUI) where you interact with the agent thro"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 48,
+      "snippet": "Droid can:"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 58,
+      "snippet": "Every action Droid takes is visible and reviewable. When Droid proposes a code change, you see a detailed diff showing exactly what will be modified. You approve changes before they are applied to you"
+    },
+    {
+      "file": "src/content/getting-started/what-is-factory.mdx",
+      "line": 61,
+      "snippet": "Droid operates on your local filesystem. Always work in a Git branch so that any changes can be easily reviewed or reverted. This is standard practice for any development work and applies equally when"
+    }
+  ]
+}

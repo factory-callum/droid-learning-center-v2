@@ -1,0 +1,139 @@
+{
+  "assertions": [
+    {
+      "id": "VAL-LESSON-011",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "evidence/val-lesson-011-track1-lesson1-what-is-factory-rerun.png",
+          "evidence/val-lesson-011-track1-lesson2-your-first-session-rerun.png",
+          "evidence/val-lesson-011-track1-lesson3-how-to-talk-rerun.png"
+        ],
+        "consoleErrors": "none observed during Track 1 lesson presence/content verification",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200; GET /tracks/getting-started/your-first-session -> 200; GET /tracks/getting-started/how-to-talk-to-a-droid -> 200",
+        "contentChecks": [
+          "What is Factory & Droid? (articleChars=16910, placeholder=false)",
+          "Your First Session (articleChars=16810, placeholder=false)",
+          "How to Talk to a Droid (articleChars=17882, placeholder=false)"
+        ]
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-012",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "evidence/val-lesson-012-track2-lesson1-agents-md-rerun.png",
+          "evidence/val-lesson-012-track2-lesson2-code-review-rerun.png",
+          "evidence/val-lesson-012-track2-lesson3-choosing-model-rerun.png"
+        ],
+        "consoleErrors": "none observed during Track 2 lesson presence/content verification",
+        "network": "GET /tracks/project-setup/agents-md -> 200; GET /tracks/project-setup/code-review -> 200; GET /tracks/project-setup/choosing-your-model -> 200",
+        "contentChecks": [
+          "AGENTS.md: Your Project Briefing (articleChars=18755, placeholder=false)",
+          "AI-Powered Code Review (articleChars=17384, placeholder=false)",
+          "Choosing Your Model (articleChars=16975, placeholder=false)"
+        ]
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CROSS-004",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "evidence/val-cross-004-step0-tracks-0pct-rerun.png",
+          "evidence/val-cross-004-step1-tracks-33pct.png",
+          "evidence/val-cross-004-step2-tracks-67pct.png",
+          "evidence/val-cross-004-step3-tracks-100pct.png"
+        ],
+        "consoleErrors": "Hydration mismatch warnings logged while localStorage progress updated from 0% to 33/67/100%; behavior still reflected correctly in UI",
+        "network": "GET /tracks -> 200 throughout progression flow",
+        "progressChecks": [
+          "Step0: Track1 0%, Track2-5 0%",
+          "Step1: Track1 33%, Track2-5 0%",
+          "Step2: Track1 67%, Track2-5 0%",
+          "Step3: Track1 100%, Track2-5 0%"
+        ]
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CROSS-005",
+      "status": "pass",
+      "evidence": {
+        "screenshots": [
+          "evidence/val-cross-005-step1-track1-lesson1.png",
+          "evidence/val-cross-005-step2-track1-lesson2.png",
+          "evidence/val-cross-005-step3-track1-lesson3.png",
+          "evidence/val-cross-005-step4-prev-back-lesson2.png"
+        ],
+        "consoleErrors": "none (agent-browser errors check returned no entries after navigation continuity flow)",
+        "network": "GET /tracks/getting-started/what-is-factory -> 200; GET /tracks/getting-started/your-first-session -> 200; GET /tracks/getting-started/how-to-talk-to-a-droid -> 200",
+        "sidebarActiveChecks": [
+          "Lesson1 active: 1What is Factory & Droid?",
+          "Lesson2 active after Next: 2Your First Session",
+          "Lesson3 active after Next: 3How to Talk to a Droid",
+          "Lesson2 active after Prev: 2Your First Session"
+        ]
+      },
+      "reasonIfNotPass": null
+    }
+  ],
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser `find text \"Next\" click` hit strict-mode ambiguity because body text also contains the word 'Next'.",
+      "resolved": true,
+      "resolution": "Switched to role-based locator: `find role link click --name \"Next\"`.",
+      "affectedAssertions": [
+        "VAL-CROSS-005"
+      ]
+    },
+    {
+      "description": "React hydration mismatch warnings appear when track progress from localStorage differs from initial server-rendered 0% values.",
+      "resolved": false,
+      "resolution": "Observed and recorded; did not block verification of displayed progress states.",
+      "affectedAssertions": [
+        "VAL-CROSS-004"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "curl -i http://localhost:3100",
+    "agent-browser --session bc-flow-b open http://localhost:3100/login",
+    "agent-browser --session bc-flow-b eval \"localStorage.removeItem('dlc-progress'); localStorage.removeItem('dlc-auth'); 'removed-dlc-keys';\"",
+    "agent-browser --session bc-flow-b fill @e6 \"validator2+beginnercontent@factory.ai\"",
+    "agent-browser --session bc-flow-b click @e7",
+    "agent-browser --session bc-flow-b open http://localhost:3100/tracks",
+    "agent-browser --session bc-flow-b open http://localhost:3100/tracks/getting-started/what-is-factory",
+    "agent-browser --session bc-flow-b find role link click --name \"Next\"",
+    "agent-browser --session bc-flow-b find role link click --name \"Prev\"",
+    "agent-browser --session bc-flow-b open http://localhost:3100/tracks/project-setup/agents-md",
+    "agent-browser --session bc-flow-b find role button click --name \"Mark as Complete\"",
+    "curl -s -o /dev/null -w \"%{http_code}\" <assigned routes>",
+    "agent-browser --session bc-flow-b close"
+  ],
+  "interactiveChecks": [
+    {
+      "check": "Email-only login with assigned account validator2+beginnercontent@factory.ai",
+      "result": "Pass",
+      "observed": "Login succeeded and session could access /tracks and assigned lesson URLs."
+    },
+    {
+      "check": "VAL-CROSS-004 progression states",
+      "result": "Pass",
+      "observed": "Track 1 progressed 0% -> 33% -> 67% -> 100% while Tracks 2-5 remained 0%."
+    },
+    {
+      "check": "VAL-CROSS-005 navigation continuity",
+      "result": "Pass",
+      "observed": "Next moved Lesson1->Lesson2->Lesson3, Prev returned Lesson3->Lesson2, sidebar active highlight matched current lesson at each step."
+    }
+  ]
+}
