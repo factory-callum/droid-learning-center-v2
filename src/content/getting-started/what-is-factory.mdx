@@ -1,134 +1,295 @@
-{/* Sample lesson — demonstrates all interactive components end-to-end */}
+{/* Lesson 1 — What is Factory & Droid? */}
+
+## Introduction
+
+Every engineering organization faces the same fundamental challenge: shipping high-quality software faster without sacrificing consistency or burning out your team. As codebases grow, as compliance requirements multiply, and as onboarding timelines stretch into months, teams need tools that amplify individual output while preserving the conventions and standards that keep a codebase healthy.
+
+[Factory](https://factory.ai) is an AI software engineering platform purpose-built to address these challenges. At its core is **Droid** — an autonomous coding agent that operates directly in your terminal, understands your codebase, follows your project conventions, and proposes changes through a transparent approval workflow. Unlike generic AI assistants that generate code in a vacuum, Droid works within the full context of your repository: reading your `AGENTS.md`, respecting your linting rules, analyzing your test suite, and integrating with the tools your team already uses.
+
+This lesson introduces the Factory platform, explains what Droid is and how it differs from other AI coding tools, walks you through installation, and helps you start your first session. By the end, you will understand the value Factory brings to enterprise engineering teams and be ready to begin working with Droid in your own projects.
 
 ## What is Factory?
 
-Factory is an **AI software engineering platform** that integrates directly into your development workflow. At its core is **Droid** — an autonomous coding agent that understands your codebase, follows your conventions, and accelerates your team's output. You can learn more on the [Factory website](https://factory.ai).
-
-Unlike generic AI assistants, Droid operates within your project context. It reads your `AGENTS.md`, respects your linting rules, and proposes changes through a structured approval workflow. This makes it suitable for enterprise teams where consistency, compliance, and code quality are non-negotiable.
-
-### Why Teams Adopt Factory
-
-Organizations adopt Factory for three key reasons:
-
-1. **Productivity** — Engineers complete tasks faster with AI-assisted code generation, review, and refactoring.
-2. **Consistency** — Droid follows project conventions defined in `AGENTS.md`, producing code that matches your team's standards.
-3. **Onboarding** — New team members ramp up faster when Droid handles boilerplate and explains codebase patterns.
+Factory is a development platform that integrates AI assistance into every stage of the software engineering lifecycle — from planning and implementation to testing and code review. The platform is designed for professional engineering teams at organizations where code quality, security, and consistency are non-negotiable.
 
 <CalloutBox type="info">
-Factory is designed for professional engineering teams. All features work with your existing CI/CD pipelines, version control, and code review processes.
+Factory is built for enterprise from the ground up. It supports on-premise deployment options, SOC-2 compliance, and air-gapped environments. Security and code quality are prioritized over racing to the lowest price point.
 </CalloutBox>
+
+Factory provides several core capabilities:
+
+- **End-to-end feature development** — From planning through implementation to testing, Droid handles the complete development lifecycle while keeping you in control through transparent review workflows.
+- **Deep codebase understanding** — Droid leverages your organization's shared knowledge across repositories, documentation, and issue tracking to provide contextually aware assistance that improves over time.
+- **Engineering system integration** — Native integrations with Jira, Notion, Slack, and dozens of other tools keep development work synchronized with your team's processes via the [Model Context Protocol (MCP)](https://docs.factory.ai/cli/configuration/mcp).
+- **Production-ready automation** — The same workflows that run locally during development can be deployed in CI/CD pipelines, with enterprise security and compliance built in from day one.
+
+### How Factory Differs from Other AI Tools
+
+Many AI coding tools operate as isolated chat windows or IDE autocomplete features. Factory takes a fundamentally different approach by providing an agent that operates as a full participant in your development workflow:
+
+| Capability | Generic AI Chat | IDE Autocomplete | Factory Droid |
+| --- | --- | --- | --- |
+| Codebase awareness | None — you paste snippets | Current file only | Full repository context |
+| Project conventions | You describe manually | None | Reads `AGENTS.md` automatically |
+| Multi-file changes | Copy/paste per file | Single file suggestions | Coordinated cross-file edits |
+| Approval workflow | None — output is final | Accept/reject inline | Diff-based review per change |
+| CI/CD integration | None | None | `droid exec` for pipelines |
+| Tool integrations | None | Editor only | Jira, Notion, Slack, 40+ MCP servers |
+| Version control | Manual | Manual | Built-in Git operations |
+
+<CalloutBox type="tip">
+Droid is not a replacement for your engineering judgment. It is a force multiplier. Every change Droid proposes goes through your approval before being applied, and you can accept, modify, or reject any proposed edit.
+</CalloutBox>
+
+## What is Droid?
+
+Droid is the AI coding agent at the heart of the Factory platform. When you run `droid` in your terminal, it launches a full-screen terminal user interface (TUI) where you interact with the agent through natural language. Droid analyzes your project structure, reads configuration files, and builds a contextual understanding of your codebase before responding to your requests.
+
+Droid can:
+
+- **Generate code** that follows your project's existing patterns and conventions
+- **Refactor** across multiple files while maintaining consistency
+- **Debug** by analyzing error messages, stack traces, and test failures
+- **Review** code changes with severity-based feedback using the `/review` command
+- **Execute** shell commands and interpret their output
+- **Explain** how your codebase works, from architecture to individual functions
+- **Plan** complex features using Specification Mode before writing any code
+
+Every action Droid takes is visible and reviewable. When Droid proposes a code change, you see a detailed diff showing exactly what will be modified. You approve changes before they are applied to your working directory — this is the approval workflow that makes Droid safe for enterprise use.
+
+<CalloutBox type="warning">
+Droid operates on your local filesystem. Always work in a Git branch so that any changes can be easily reviewed or reverted. This is standard practice for any development work and applies equally when working with Droid.
+</CalloutBox>
+
+### The Approval Workflow
+
+The approval workflow is central to how Droid operates. When you ask Droid to make a change, the following process occurs:
+
+1. **Analysis** — Droid reads the relevant files and understands the current state of your code.
+2. **Planning** — Droid determines what changes are needed and in which files.
+3. **Proposal** — Droid presents a detailed diff showing the proposed modifications.
+4. **Review** — You examine each change and decide whether to accept or reject it.
+5. **Application** — Only approved changes are written to your files.
+
+This workflow ensures that you maintain complete control over your codebase at all times. Droid never makes unreviewed changes, and you can configure different levels of autonomy using [Auto-Run Mode](https://docs.factory.ai/cli/user-guides/auto-run) as you build trust with the tool.
+
+<ExpandableExample title="Example: How the approval workflow looks in practice">
+When you ask Droid to make a change, the TUI displays the proposed modifications as a diff. Here is what a typical interaction looks like:
+
+**You:** Add input validation to the signup form in `src/components/SignupForm.tsx`
+
+**Droid:** I'll add validation for the email and password fields. Here are the proposed changes:
+
+```typescript
+// src/components/SignupForm.tsx
+function validateEmail(email: string): string | null {
+  if (!email) return "Email is required";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return "Please enter a valid email address";
+  }
+  return null;
+}
+
+function validatePassword(password: string): string | null {
+  if (!password) return "Password is required";
+  if (password.length < 12) {
+    return "Password must be at least 12 characters";
+  }
+  return null;
+}
+```
+
+The TUI displays this as a colored diff with additions in green and deletions in red. You can accept all changes at once, review file by file, or reject the proposal and provide additional guidance.
+</ExpandableExample>
 
 ## Installing Factory
 
-Getting started takes less than a minute. Follow the [quickstart guide](https://docs.factory.ai/cli/getting-started/quickstart) or install the CLI globally:
+Getting started with Factory takes less than thirty seconds. The CLI installs globally and is available from any directory on your system.
+
+### Installation Methods
+
+The recommended installation method uses the official install script:
 
 ```bash
-curl -fsSL https://docs.factory.ai/install.sh | sh
+# Install the Factory CLI (macOS / Linux)
+curl -fsSL https://app.factory.ai/cli | sh
 ```
 
-Verify the installation:
+If your organization prefers package management through npm, you can install globally:
 
 ```bash
+# Alternative: Install via npm
+npm install -g @anthropic-ai/droid
+```
+
+After installation, verify that the CLI is available:
+
+```bash
+# Verify installation
 droid --version
 ```
 
-You can also install via npm if you prefer a Node.js-based setup:
-
-```typescript
-// Example: checking Droid version programmatically
-import { execSync } from "child_process";
-
-const version = execSync("droid --version", { encoding: "utf-8" }).trim();
-console.log(`Droid version: ${version}`);
-```
-
-<CalloutBox type="tip">
-Add `droid` to your project's `devDependencies` so every team member uses the same version. This prevents inconsistencies across environments.
+<CalloutBox type="info">
+Linux users should ensure `xdg-utils` is installed for proper functionality. Install it with `sudo apt-get install xdg-utils` on Debian-based distributions.
 </CalloutBox>
 
 ### System Requirements
 
-Before installing, verify your environment meets these requirements:
+Before installing, verify that your environment meets these requirements:
 
-| Requirement    | Minimum       | Recommended     |
-| -------------- | ------------- | --------------- |
-| Node.js        | v18.0+        | v20 LTS         |
-| Operating System | macOS, Linux | macOS (ARM)     |
-| RAM            | 4 GB          | 8 GB+           |
-| Disk Space     | 500 MB        | 1 GB            |
+| Requirement | Minimum | Recommended |
+| --- | --- | --- |
+| Operating System | macOS, Linux, Windows (WSL 2) | macOS (Apple Silicon) |
+| Node.js | v18.0+ | v20 LTS or later |
+| RAM | 4 GB | 8 GB or more |
+| Disk Space | 500 MB | 1 GB |
+| Terminal | Any POSIX-compatible | iTerm2, Warp, or Kitty |
 
 <CalloutBox type="warning">
-Windows users should use WSL 2 for the best experience. Native Windows support is in beta and may have limitations with certain file system operations.
+Windows users should use WSL 2 (Windows Subsystem for Linux) for the best experience. Native Windows support is in beta and may have limitations with certain file system operations. Ensure your WSL distribution is configured with sufficient memory allocation for large codebases.
 </CalloutBox>
 
-## Your First Droid Command
+### Enterprise Deployment Considerations
 
-Once installed, navigate to any project directory and start a session:
+For organizations deploying Factory at scale, several additional factors come into play:
+
+- **Network configuration** — Droid communicates with Factory's API. Ensure your firewall rules allow outbound HTTPS connections to `app.factory.ai`.
+- **Proxy support** — The CLI respects standard `HTTPS_PROXY` and `NO_PROXY` environment variables for organizations that route traffic through corporate proxies.
+- **Authentication** — When you first run `droid`, you will be prompted to authenticate via your browser. Factory supports SSO integration for enterprise accounts.
+- **On-premise options** — For organizations with strict data residency requirements, Factory offers on-premise deployment. Contact your Factory account team for details.
+
+## Starting Your First Session
+
+With the CLI installed, you are ready to start your first Droid session. Navigate to any project directory and launch the agent:
 
 ```bash
-cd your-project
+# Navigate to your project
+cd /path/to/your/project
+
+# Start an interactive Droid session
 droid
 ```
 
-Droid will analyze your project structure, read any existing `AGENTS.md` file, and present its terminal user interface (TUI). From here you can ask questions, request code changes, or run commands — all within the context of your codebase.
+When Droid starts, it performs several setup steps:
+
+1. **Authentication** — On first run, Droid opens your browser for authentication. Subsequent sessions reuse your credentials.
+2. **Project indexing** — Droid scans your project structure and indexes relevant files.
+3. **Configuration loading** — If an `AGENTS.md` file exists, Droid reads your project conventions.
+4. **Model selection** — Droid connects to the configured AI model (defaulting to the best available model on your plan).
+
+Once initialization completes, you see the TUI with a prompt where you can begin interacting with Droid in natural language.
+
+<ExpandableExample title="Example: What your first session looks like">
+After starting Droid in a project directory, the terminal displays a full-screen interface:
+
+```
+┌─ Droid v2.5.0
+│  Model: Claude Sonnet 4
+│  Context: 47 files indexed
+│  AGENTS.md: found
+└─
+> How can I help you today?
+```
+
+Droid indexes your project files, loads your configuration, and is ready to assist. You can type natural language requests. Try starting with something simple:
+
+**You:** Analyze this codebase and explain the overall architecture.
+
+Droid will read through your project structure, entry points, configuration files, and key modules, then provide a detailed summary of how the project is organized. This is a great way to verify that Droid understands your project correctly before asking it to make changes.
+</ExpandableExample>
 
 <CalloutBox type="try">
-Open a terminal right now, navigate to a project, and run `droid`. Explore the TUI for a few minutes before continuing to the next section.
+Open a terminal right now, navigate to a project directory, and run `droid`. Spend a few minutes exploring: ask Droid to explain your project's architecture, then try asking it to make a small change (like adding a comment or improving an error message). Review the proposed diff before approving it.
 </CalloutBox>
+
+### Quick Commands to Try
+
+Once your session is running, here are productive first interactions:
+
+```bash
+# Ask Droid to analyze your project
+> analyze this codebase and explain the overall architecture
+
+# Ask about technologies in use
+> what technologies and frameworks does this project use?
+
+# Make a small, safe change
+> add comprehensive logging to the main application startup
+
+# Use bash mode for shell commands (press ! to toggle)
+! git status
+```
+
+## Enterprise Value
+
+Factory delivers measurable value to engineering organizations across three key dimensions.
+
+### Productivity
+
+Engineering teams using Factory report significant acceleration in common development tasks. Code generation, refactoring, test writing, and bug fixing all benefit from Droid's contextual understanding of your codebase. Rather than searching documentation, reading through unfamiliar code, or writing boilerplate from scratch, engineers describe what they need and review Droid's output.
+
+The productivity gains compound over time. As your `AGENTS.md` grows more comprehensive and Droid learns your patterns, the quality of first-pass output improves. Teams commonly see the largest productivity gains in:
+
+- **Boilerplate reduction** — API endpoints, database models, form components, and test scaffolding
+- **Cross-file refactoring** — Renaming, interface changes, and pattern migrations across dozens of files
+- **Test generation** — Comprehensive unit and integration tests based on existing patterns
+- **Code review** — Automated review with severity-based feedback via the `/review` command
+
+### Consistency
+
+One of the most significant challenges in large engineering organizations is maintaining consistency across teams and repositories. Different engineers have different coding styles, naming conventions, and architectural preferences. Over time, these inconsistencies create friction during code review and make the codebase harder to maintain.
+
+Droid addresses this by reading your `AGENTS.md` configuration, which defines your project's conventions, build commands, architecture decisions, and coding standards. Every change Droid proposes adheres to these documented conventions, regardless of which team member is making the request.
+
+<CalloutBox type="tip">
+Invest time in writing a comprehensive `AGENTS.md` for each project. The more context you provide about your conventions and architectural decisions, the more consistent Droid's output becomes. Keep it under 150 lines and focus on concrete commands and patterns rather than abstract guidance. See the [AGENTS.md guide](https://docs.factory.ai/cli/configuration/agents-md) for best practices.
+</CalloutBox>
+
+### Onboarding
+
+New team members face a steep learning curve when joining a project. They need to understand the codebase architecture, build system, testing patterns, deployment processes, and team conventions. This ramp-up period can take weeks or months for complex enterprise projects.
+
+Droid accelerates onboarding by serving as an always-available context-aware assistant. New engineers can:
+
+- Ask Droid to explain how specific systems work
+- Request guided walkthroughs of complex workflows
+- Generate code that automatically follows team conventions
+- Get instant answers about build commands, test patterns, and deployment procedures
+
+This reduces the burden on senior engineers who would otherwise spend significant time answering questions and reviewing junior contributions.
+
+<Quiz
+  question="Which of the following best describes the Droid approval workflow?"
+  options={[
+    "Droid automatically applies all code changes without review",
+    "Droid proposes changes as diffs that you review and approve before they are applied",
+    "Droid sends changes to a code review tool for team approval",
+    "Droid applies changes and creates a Git revert commit in case you want to undo them"
+  ]}
+  correctIndex={1}
+  explanation="Droid always presents proposed changes as diffs in the TUI. You review each change and explicitly approve it before Droid writes anything to your filesystem. This transparent workflow ensures you maintain complete control over your codebase."
+/>
 
 ## Key Concepts
 
-Understanding these concepts will help you get the most out of Factory:
+Before proceeding to the next lesson, make sure you are familiar with these foundational concepts:
 
-- **Sessions** — Each `droid` invocation creates a session with full project context.
-- **Approval workflow** — Droid proposes changes; you review and approve before they are applied.
-- **AGENTS.md** — A configuration file that tells Droid about your project conventions, build commands, and architecture. See the [AGENTS.md guide](https://docs.factory.ai/cli/configuration/agents-md) for details on writing effective project configurations.
-- **Slash commands** — Commands like `/review`, `/model`, and `/help` that control Droid behavior within a session.
+- **Session** — Each time you run `droid`, you create a session. A session has full project context and maintains conversation history until you exit.
+- **Approval workflow** — Droid proposes changes as diffs; you review and approve before they are applied to your files.
+- **`AGENTS.md`** — A configuration file in your repository that tells Droid about your project conventions, build commands, and architecture decisions.
+- **Slash commands** — Commands prefixed with `/` (such as `/review`, `/model`, `/settings`, `/help`) that control Droid behavior within a session.
+- **Bash mode** — Press `!` to toggle bash mode, which runs shell commands directly without AI interpretation. Press `Esc` to return to normal mode.
+- **Spec Mode** — A planning-first workflow activated with `Shift+Tab` where Droid creates a detailed specification before writing code.
+- **Model flexibility** — Factory is not locked into a single AI provider. You can switch models mid-session via `/model` and route tasks to the best model for each job.
 
-<ExpandableExample title="Example: What a Droid session looks like">
-When you run `droid` in a project directory, you will see something like this:
+## Summary
 
-```
-$ droid
-  ┌─ Droid v2.5.0
-  │  Model: Claude Sonnet 4
-  │  Context: 47 files indexed
-  │  AGENTS.md: found
-  └─
-  > How can I help you today?
-```
+In this lesson, you learned:
 
-Droid indexes your project files, loads your configuration, and is ready to assist. You can type natural language requests like "Add input validation to the signup form" and Droid will propose the changes for your review.
-</ExpandableExample>
+- **Factory** is an AI software engineering platform designed for professional teams, with enterprise features including on-premise deployment, SOC-2 compliance, and tool integrations.
+- **Droid** is the autonomous coding agent at Factory's core. It operates in your terminal, understands your codebase, and proposes changes through a transparent approval workflow.
+- **Installation** takes less than thirty seconds using `curl` or `npm`. The CLI runs on macOS, Linux, and Windows (via WSL 2).
+- **Starting a session** is as simple as running `droid` in your project directory. Droid indexes your files, reads your `AGENTS.md`, and is ready to assist.
+- Factory delivers enterprise value through **productivity gains**, **codebase consistency**, and **accelerated onboarding** for new team members.
 
-<ExpandableExample title="Example: How Droid handles a multi-file refactor">
-When asked to perform a larger refactor, Droid breaks the work into steps and shows you each change before applying it. Here is a typical interaction for renaming a utility function across a codebase:
-
-**You:** Rename the `getCwd` function to `getCurrentWorkingDirectory` everywhere.
-
-**Droid:** I found 12 references across 6 files. Here is my plan:
-
-1. Update the function declaration in `src/utils/path.ts`
-2. Update all imports in `src/commands/*.ts` (4 files)
-3. Update the test file `tests/utils/path.test.ts`
-
-Each change is presented as a diff for your approval. You can accept all changes at once or review them file-by-file. This structured approach ensures nothing is missed in large refactoring operations.
-</ExpandableExample>
-
-<Quiz
-  question="What is the primary purpose of the AGENTS.md file?"
-  options={[
-    "To store API keys and secrets for Droid",
-    "To define project conventions and context for Droid",
-    "To log all Droid session activity",
-    "To configure CI/CD pipeline integrations"
-  ]}
-  correctIndex={1}
-  explanation="AGENTS.md tells Droid about your project's conventions, build commands, architecture decisions, and other context. This allows Droid to generate code that matches your team's standards."
-/>
-
----
-
-## Next Steps
-
-Now that you understand what Factory is and how to install it, proceed to the next lesson where you will learn to navigate the TUI, use keyboard shortcuts, and run your first productive commands. For additional reference, explore the [Factory documentation](https://docs.factory.ai).
+In the next lesson, you will learn to navigate the TUI, master keyboard shortcuts, use slash commands, and understand the approval workflow in depth. Refer to the [Factory documentation](https://docs.factory.ai) for additional reference material.
