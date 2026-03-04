@@ -1,0 +1,57 @@
+{
+  "featureId": "auth-system",
+  "reviewedAt": "2026-03-04T01:18:12Z",
+  "commitId": "e81e8e8b17cd261a90b42a1c73529036d7c81a23",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": false,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The auth feature does not satisfy the mission requirements in the target repo. The handoff commit is not present in /droid-learning-center-v2, and the current implementation diverges from required auth redirect behavior and required test coverage.",
+    "issues": [
+      {
+        "file": "/Users/callummiles/.factory/missions/2604d674-fe06-47f8-882d-d9077936cfc0/handoffs/2026-03-03T23-29-40-355Z__auth-system__18ccb906-43c6-4148-b36b-1bbb02b6fea2.json",
+        "line": 6,
+        "severity": "blocking",
+        "description": "Handoff commitId e81e8e8... is not present in the mission repo (/Users/callummiles/Documents/code/droid-learning-center-v2). git object lookup fails there, while the commit exists in the off-limits sibling repo (/Users/callummiles/Documents/code/droid-learning-center), so the reviewed feature output is not anchored to the required project directory."
+      },
+      {
+        "file": "src/components/LoginGate.tsx",
+        "line": 65,
+        "severity": "blocking",
+        "description": "Expected behavior requires unauthenticated users to be redirected to /login with returnUrl=currentPath. Current implementation renders a login prompt and link instead of redirecting, and it uses query param 'redirect' rather than 'returnUrl'."
+      },
+      {
+        "file": "src/app/login/LoginForm.tsx",
+        "line": 21,
+        "severity": "blocking",
+        "description": "Login flow reads query param 'redirect' and defaults to '/tracks'. Requirement specifies redirecting to 'returnUrl' query param or '/' on success."
+      },
+      {
+        "file": "src/lib/auth.tsx",
+        "line": 46,
+        "severity": "blocking",
+        "description": "getSnapshot parses JSON on every call and returns a fresh object while used by useSyncExternalStore (line 61). Snapshot identity is not cached, risking React external-store instability/infinite re-render behavior when auth is present."
+      },
+      {
+        "file": "src/app/login/__tests__/page.test.tsx",
+        "line": 1,
+        "severity": "blocking",
+        "description": "Required auth tests are missing in this repo: no login page test, no auth context test, and no LoginGate redirect test (glob search shows only landing/tracks app tests and no LoginGate/auth test files)."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Skill guidance should explicitly require immediate project-directory verification before reading project files/commands to avoid cross-repo execution.",
+      "evidence": "Transcript skeleton for worker session 18ccb906... shows reads from /Users/callummiles/Documents/code/droid-learning-center/.factory/services.yaml (line 28) and /Users/callummiles/Documents/code/droid-learning-center/README.md (line 33), while mission AGENTS.md marks that repo off-limits and sets project directory to /Users/callummiles/Documents/code/droid-learning-center-v2 (AGENTS.md lines 11 and 14)."
+    },
+    {
+      "area": "library",
+      "observation": "The Node 25 + jsdom localStorage incompatibility should be captured in shared environment knowledge to prevent repeated rediscovery.",
+      "evidence": "Handoff records this quirk and shim fix (handoff lines 10-11, 152-153), but .factory/library/environment.md only documents PATH/Node version and does not mention the localStorage incompatibility (line 10)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Auth-system scrutiny failed. The handoff commit is not present in the mission repo, and the current v2 implementation does not meet required redirect contract (returnUrl + redirect behavior) and required auth/login/LoginGate test coverage; additionally, auth snapshot handling is unstable for useSyncExternalStore."
+}

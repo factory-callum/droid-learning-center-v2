@@ -1,0 +1,39 @@
+{
+  "featureId": "pages-and-routing",
+  "reviewedAt": "2026-03-04T01:16:30Z",
+  "commitId": "a0c7172",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature implements the main pages, routing model, auth-gated lesson routes, and broad test coverage, but it does not fully meet expected behavior because all lesson MDX files are placeholders (no interactive lesson content). Additionally, the lesson loader tests mock the module under test, so they do not verify the real import map behavior.",
+    "issues": [
+      {
+        "file": "src/content/getting-started/what-is-factory.mdx",
+        "line": 3,
+        "severity": "blocking",
+        "description": "All 15 lesson MDX files added in this commit are placeholder 'under development' content. Expected behavior requires lesson pages to render MDX content with interactive components working; this requirement is not satisfied by placeholder-only lessons."
+      },
+      {
+        "file": "src/lib/__tests__/lessons.test.ts",
+        "line": 8,
+        "severity": "non_blocking",
+        "description": "The test file mocks '@/lib/lessons' and then imports getLessonContent from that same mocked module, so tests validate the mock implementation instead of the real src/lib/lessons.ts dynamic import mapping and fallback behavior."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "library",
+      "observation": "Architecture docs are stale for lesson content directory naming: they document track-1/track-2/... while the implementation uses slug-based directories (getting-started, project-setup, etc.).",
+      "evidence": ".factory/library/architecture.md:47-50 lists track-1..track-5; reviewed commit stores files under src/content/getting-started/, src/content/project-setup/, src/content/workflow-optimization/, src/content/advanced-configuration/, src/content/scaling-up/."
+    },
+    {
+      "area": "skills",
+      "observation": "The worker transcript shows early reads in the off-limits sibling repo before switching to the mission repo; skill/procedure guidance could more explicitly require immediate project-directory verification before any repo reads.",
+      "evidence": "Transcript skeleton begins with reads of /Users/callummiles/Documents/code/droid-learning-center/.factory/services.yaml and /Users/callummiles/Documents/code/droid-learning-center/README.md, while mission AGENTS.md marks that repo off-limits and sets project directory to /Users/callummiles/Documents/code/droid-learning-center-v2."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed commit a0c7172 for pages-and-routing. Core routing/page/auth-gating implementation is present, but the feature fails scrutiny due to placeholder-only lesson content that does not satisfy expected interactive lesson behavior; lesson-loader tests are also self-mocked and do not verify real loader logic."
+}

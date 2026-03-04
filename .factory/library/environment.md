@@ -12,3 +12,4 @@ Environment variables, external dependencies, and setup notes.
 - **OS**: macOS (darwin 25.0.0), 14 CPUs, 24GB RAM
 - **No ripgrep, gh, wget, ffmpeg installed** — use alternatives where needed
 - **Python**: 3.9.6 (not used in this project)
+- **Node 25 + Vitest/jsdom quirk**: `globalThis.localStorage` may throw on direct assignment; tests should provide a safe shim in `vitest.setup.ts` using `Object.defineProperty(globalThis, "localStorage", { ... })` fallback.

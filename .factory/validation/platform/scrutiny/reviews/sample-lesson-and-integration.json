@@ -1,0 +1,38 @@
+{
+  "featureId": "sample-lesson-and-integration",
+  "reviewedAt": "2026-03-04T01:15:44Z",
+  "commitId": "c02486a",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature mostly delivers the sample lesson and mobile overflow fix, but it does not fully satisfy the feature description because the lesson content includes no hyperlinks.",
+    "issues": [
+      {
+        "file": "src/content/getting-started/what-is-factory.mdx",
+        "line": 26,
+        "severity": "blocking",
+        "description": "Feature description explicitly requires links in the sample lesson (features.json:666), but this MDX file contains no markdown/MDX hyperlinks. It only includes a raw URL inside a code block, which does not satisfy the required lesson element."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Skill registration appears inconsistent: the feature references `platform-worker`, and a local skill file exists, but runtime invocation failed with 'Skill \"platform-worker\" not found'.",
+      "evidence": "features.json:667 sets skillName to platform-worker; handoff file lines 82-84 records that platform-worker was not found; skill file exists at .factory/skills/platform-worker/SKILL.md"
+    },
+    {
+      "area": "skills",
+      "observation": "The platform-worker skill procedure conflicts with assigned work: it says content-writing features should be returned to orchestrator, but this feature requires authoring a sample MDX lesson.",
+      "evidence": "platform-worker/SKILL.md:107 says content-writing features belong to content-worker; features.json:666 for this platform feature requires creating sample lesson MDX content"
+    },
+    {
+      "area": "conventions",
+      "observation": "Verification step coverage in handoff did not include all requested pages for console checks, suggesting checklist enforcement may be incomplete.",
+      "evidence": "features.json:697 requires console checks on /, /tracks, lesson, /login, /profile, /nonexistent; handoff line 54 reports checks without /profile"
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed commit c02486a for sample-lesson-and-integration. Implementation is close, but the sample lesson misses required hyperlinks, so this review fails with one blocking issue. I also noted skill-registration/procedure mismatches and a verification-checklist coverage gap in shared state observations."
+}

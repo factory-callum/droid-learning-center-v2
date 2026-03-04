@@ -28,3 +28,4 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 ## Known Quirks
 - Port 3000 is occupied (another project). Always use port 3100.
 - Node.js requires PATH="/opt/homebrew/bin:$PATH" prefix in all commands
+- Responsive components can render both desktop and mobile markup in jsdom (hidden via CSS only), so tests should scope queries (`within(...)`) or use specific containers to avoid duplicate-element false failures.

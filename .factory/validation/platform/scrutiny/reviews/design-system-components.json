@@ -1,0 +1,44 @@
+{
+  "featureId": "design-system-components",
+  "reviewedAt": "2026-03-04T01:15:58Z",
+  "commitId": "8e5a1cf9076c607e3ec4ec6db5ac43a34c733068",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The feature implementation covers the required component set (CalloutBox, ProgressBar, Badge, shared types) and provides substantial Vitest + RTL coverage. Core behavior and API shape align with the feature description, with only minor requirement-drift items around strict custom-property usage and specificity of code-block test coverage.",
+    "issues": [
+      {
+        "file": "src/components/CalloutBox.tsx",
+        "line": 26,
+        "severity": "non_blocking",
+        "description": "Callout variant backgrounds use hardcoded rgba literals (also lines 50, 74, 98) rather than CSS custom properties. The feature expectedBehavior explicitly states components should use Factory brand CSS custom properties."
+      },
+      {
+        "file": "src/components/__tests__/CalloutBox.test.tsx",
+        "line": 51,
+        "severity": "non_blocking",
+        "description": "The nested code test validates inline <code> rendering, but the requirement explicitly calls out nested code blocks. Add a block-level <pre><code> assertion for direct coverage of that case."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Procedure adherence reporting appears inconsistent: platform-worker requires next build and manual UI verification, but the handoff only records vitest/tsc/eslint while still marking followedProcedure=true.",
+      "evidence": ".factory/skills/platform-worker/SKILL.md:50-59 requires next build + manual checks; handoff file lines 14-30 lists only vitest/tsc/eslint; handoff line 190 sets followedProcedure true"
+    },
+    {
+      "area": "skills",
+      "observation": "Skill availability/context appears brittle: worker transcript reports platform-worker as missing even though the project contains .factory/skills/platform-worker/SKILL.md.",
+      "evidence": "worker-transcripts.jsonl entry for session b327e51a-b086-4645-80f8-17683c49fb97 contains \"Error: Skill \\\"platform-worker\\\" not found\"; repo contains /Users/callummiles/Documents/code/droid-learning-center-v2/.factory/skills/platform-worker/SKILL.md"
+    },
+    {
+      "area": "conventions",
+      "observation": "Shared design-system guidance stresses CSS custom properties but does not provide a clear pattern for translucent semantic surfaces, which likely led to hardcoded rgba values in CalloutBox.",
+      "evidence": "AGENTS.md line 35 says to use CSS custom properties; CalloutBox background classes use rgba literals at src/components/CalloutBox.tsx:26,50,74,98"
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Pass. The feature is complete and functionally aligned with the requested design-system scope, with two non-blocking code-quality gaps and a few shared-state/process observations worth tightening for future workers."
+}
