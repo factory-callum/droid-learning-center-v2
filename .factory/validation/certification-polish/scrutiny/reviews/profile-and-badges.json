@@ -1,0 +1,39 @@
+{
+  "featureId": "profile-and-badges",
+  "reviewedAt": "2026-03-04T20:11:03Z",
+  "commitId": "e65e18e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The profile page, badge rendering, and confetti component were implemented, but the Droid Whisperer celebration trigger is incorrect for the primary unlock flow and the profile test suite does not verify that trigger behavior.",
+    "issues": [
+      {
+        "file": "src/app/profile/page.tsx",
+        "line": 81,
+        "severity": "blocking",
+        "description": "Celebration transition detection requires `prevWhisperer === false` before showing confetti (`wasLocked` at line 46), but initial state sets `prevWhisperer` to `null` (line 81). If a user completes the final lesson before opening `/profile`, `currentlyEarned` is true on first check and confetti never shows. This misses the required locked→unlocked celebration behavior for a common user path."
+      },
+      {
+        "file": "src/app/__tests__/profile.test.tsx",
+        "line": 184,
+        "severity": "non_blocking",
+        "description": "Profile tests validate badge counts/states and messaging, but do not assert celebration-trigger behavior (confetti shown on locked→unlocked transition and dismissed after timeout). The feature contract explicitly called for celebration-trigger tests, so this gap allowed the trigger defect to ship undetected."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Worker initially accessed the sibling repository path (`droid-learning-center` without `-v2`) despite the mission boundary warning in AGENTS.md.",
+      "evidence": "Transcript skeleton shows early reads of `/Users/callummiles/Documents/code/droid-learning-center/.factory/services.yaml` and `/Users/callummiles/Documents/code/droid-learning-center/README.md`; AGENTS.md states to never use that repo and to always work in `droid-learning-center-v2`."
+    },
+    {
+      "area": "skills",
+      "observation": "The platform-worker procedure emphasizes TDD-first (write tests first, run failing red phase), but the transcript shows implementation was created before tests and no explicit red phase was run.",
+      "evidence": "platform-worker SKILL.md step 3 says \"Write Tests First (TDD)\" and \"Run tests to confirm they FAIL\"; transcript skeleton sequence is \"create Confetti\" + \"create profile page\" followed later by \"write comprehensive tests\"."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review failed. The feature is close, but the Droid Whisperer celebration logic does not fire for users who unlock before opening the profile page, and celebration-trigger coverage is missing in profile tests."
+}
