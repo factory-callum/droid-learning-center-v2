@@ -1,0 +1,72 @@
+{
+  "groupId": "callout-nested-rerun",
+  "testedAt": "2026-03-04T22:57:37.953703+00:00",
+  "credentials": {
+    "account": "validator-misc-rerun+bae18191@factory.ai",
+    "namespace": "misc-deferred-rerun-bae18191"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-020",
+      "title": "CalloutBox nested content renders",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /login and authenticate with assigned validator account",
+          "expected": "Session authenticates using email-only flow and grants access to lesson routes",
+          "observed": "Login succeeded and session navigated to /"
+        },
+        {
+          "action": "Navigate to /tracks/project-setup/agents-md and inspect the Try callout containing AGENTS.md template",
+          "expected": "A CalloutBox should render nested code block, list, and link correctly",
+          "observed": "At route http://localhost:3100/tracks/project-setup/agents-md, the Try CalloutBox rendered a fenced markdown code block (pre=1), an ordered list (list=1, list items=4), and a hyperlink to AGENTS.md documentation (links=1)."
+        },
+        {
+          "action": "Capture visual and console/network evidence",
+          "expected": "Screenshots show nested callout content; no browser errors; route returns HTTP 200",
+          "observed": "Screenshots captured for top and bottom portions of the same callout; agent-browser errors returned no issues; curl checks returned GET /tracks/project-setup/agents-md -> 200 and GET /login -> 200."
+        }
+      ],
+      "evidence": {
+        "routeUrl": "http://localhost:3100/tracks/project-setup/agents-md",
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-lesson-020-rerun-callout-nested-top.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-lesson-020-rerun-callout-nested-bottom.png"
+        ],
+        "nestedRendering": {
+          "calloutType": "try",
+          "codeBlocks": 1,
+          "lists": 1,
+          "listItems": 4,
+          "links": 1,
+          "sampleLink": "https://docs.factory.ai/cli/configuration/agents-md"
+        },
+        "consoleErrors": "none",
+        "network": "GET /tracks/project-setup/agents-md -> 200; GET /login -> 200",
+        "fileChecks": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/src/content/project-setup/agents-md.mdx (CalloutBox block containing nested code/list/link around lines 266-304)"
+        ]
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "commandsRun": [
+    "agent-browser --session val-lesson-020-rerun-bae18191 open http://localhost:3100/login",
+    "agent-browser --session val-lesson-020-rerun-bae18191 fill @e6 validator-misc-rerun+bae18191@factory.ai",
+    "agent-browser --session val-lesson-020-rerun-bae18191 click @e7",
+    "agent-browser --session val-lesson-020-rerun-bae18191 open http://localhost:3100/tracks/project-setup/agents-md",
+    "agent-browser --session val-lesson-020-rerun-bae18191 screenshot /Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-lesson-020-rerun-callout-nested-top.png",
+    "agent-browser --session val-lesson-020-rerun-bae18191 screenshot /Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/misc-deferred/user-testing/evidence/val-lesson-020-rerun-callout-nested-bottom.png",
+    "agent-browser --session val-lesson-020-rerun-bae18191 errors",
+    "curl -s -o /dev/null -w 'GET /tracks/project-setup/agents-md -> %{http_code}' http://localhost:3100/tracks/project-setup/agents-md",
+    "curl -s -o /dev/null -w 'GET /login -> %{http_code}' http://localhost:3100/login",
+    "agent-browser --session val-lesson-020-rerun-bae18191 close"
+  ],
+  "summary": "Retest for VAL-LESSON-020 passed: the /tracks/project-setup/agents-md Try CalloutBox now renders nested code, list, and link content correctly, with clean console output and 200 route checks."
+}
