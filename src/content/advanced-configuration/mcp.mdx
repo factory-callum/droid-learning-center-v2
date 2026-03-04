@@ -2,17 +2,17 @@
 
 ## Introduction
 
-Out of the box, Droid operates within the boundaries of your local filesystem — reading files, editing code, and executing shell commands. For many development tasks, that is sufficient. But enterprise engineering teams work with ecosystems of interconnected tools: issue trackers, error monitoring platforms, payment processors, design systems, deployment pipelines, and documentation platforms. Without direct access to these systems, you end up copying and pasting context between browser tabs and your terminal, slowing down every workflow.
+Out of the box, Droid operates within your local filesystem — reading files, editing code, and executing shell commands. For many tasks, that is sufficient. But enterprise engineering teams rely on ecosystems of interconnected tools: issue trackers, error monitoring platforms, payment processors, design systems, deployment pipelines, and documentation platforms. Without direct access to these systems, you copy and paste context between browser tabs and your terminal, slowing down every workflow.
 
-The Model Context Protocol (MCP) eliminates this friction by letting you connect Droid to external tools and services. MCP is an open standard that defines how AI agents communicate with external servers that provide additional tools and context. When you add an MCP server to your Droid configuration, its capabilities become available as native tools in your session — Droid can query Sentry for production errors, create Linear issues, read Notion documents, and process Stripe payments, all without leaving the terminal.
+The Model Context Protocol (MCP) eliminates this friction by connecting Droid to external tools and services. MCP is an open standard defining how AI agents communicate with external servers that provide additional tools and context. When you add an MCP server to your configuration, its capabilities become native tools in your session — Droid can query Sentry for production errors, create Linear issues, read Notion documents, and process Stripe payments, all without leaving the terminal.
 
-This lesson covers what MCP is and how it works, the two transport types (HTTP and Stdio), the interactive `/mcp` manager, the built-in registry of 40+ pre-configured servers, popular server integrations across categories, configuration layers for user and project scopes, OAuth authentication, and enterprise integration patterns for scaling MCP across teams.
+This lesson covers how MCP works, the two transport types (HTTP and Stdio), the interactive `/mcp` manager, the built-in registry of 40+ pre-configured servers, popular integrations, configuration layers for user and project scopes, OAuth authentication, and enterprise patterns for scaling MCP across teams.
 
 ## How MCP Works
 
-MCP follows a client-server architecture. Droid acts as the MCP client, and external services expose MCP servers that provide tools. When you add a server to your configuration, Droid connects to it, discovers the available tools, and makes them callable during your sessions.
+MCP follows a client-server architecture. Droid acts as the MCP client, and external services expose MCP servers that provide tools. When you add a server, Droid connects to it, discovers available tools, and makes them callable during your sessions.
 
-Each MCP server exposes a set of tools with defined inputs and outputs. For example, the Linear MCP server might expose tools like `list_issues`, `create_issue`, and `update_issue_status`. When Droid determines that a task requires interacting with Linear, it calls the appropriate tool through the MCP protocol — the same way it calls built-in tools like `Read` or `Edit`.
+Each MCP server exposes tools with defined inputs and outputs. For example, the Linear MCP server might expose `list_issues`, `create_issue`, and `update_issue_status`. When Droid determines a task requires interacting with Linear, it calls the appropriate tool through MCP — the same way it calls built-in tools like `Read` or `Edit`.
 
 | Component | Role | Example |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ MCP supports two transport types, each suited to different integration patterns.
 
 ### HTTP Servers
 
-HTTP servers are remote MCP endpoints hosted by the service provider. They are the recommended approach for connecting to cloud services and SaaS platforms. You provide a URL, and Droid communicates with the server over HTTP/HTTPS.
+HTTP servers are remote endpoints hosted by the service provider — the recommended approach for cloud services and SaaS platforms. You provide a URL, and Droid communicates over HTTP/HTTPS.
 
 ```bash
 # Add an HTTP server
@@ -42,11 +42,11 @@ droid mcp add twelvelabs-mcp https://mcp.twelvelabs.io --type http \
   --header "x-api-key: YOUR_API_KEY"
 ```
 
-HTTP servers are ideal for cloud-hosted services because they require no local installation, are maintained by the service provider, often support OAuth for authentication, and are available from any machine with internet access.
+HTTP servers require no local installation, are maintained by the provider, support OAuth authentication, and are available from any machine with internet access.
 
 ### Stdio Servers
 
-Stdio servers run as local processes on your machine. Droid starts the process, communicates via standard input/output, and manages the lifecycle. These are ideal for tools that need direct access to your filesystem or local environment.
+Stdio servers run as local processes on your machine. Droid starts the process, communicates via standard input/output, and manages the lifecycle. Use these for tools needing direct filesystem or local environment access.
 
 ```bash
 # Add a Stdio server
@@ -59,7 +59,7 @@ droid mcp add clickup "npx -y @hauptsache.net/clickup-mcp" \
   --env CLICKUP_TEAM_ID=your_team_id
 ```
 
-Stdio servers are well-suited for tools that require filesystem access, custom internal tools that are not publicly hosted, and situations where you need to pass sensitive credentials via environment variables rather than HTTP headers.
+Stdio servers suit tools requiring filesystem access, custom internal tools not publicly hosted, and situations where sensitive credentials must be passed via environment variables rather than HTTP headers.
 
 | Feature | HTTP Servers | Stdio Servers |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ When both HTTP and Stdio options exist for a service, prefer the HTTP server. HT
 
 ## The Interactive Manager
 
-The `/mcp` slash command opens an interactive UI for managing your MCP servers. This is the primary interface for browsing, configuring, and authenticating servers during a session.
+The `/mcp` slash command opens an interactive UI for managing MCP servers — the primary interface for browsing, configuring, and authenticating servers during a session.
 
 From the interactive manager, you can browse all configured servers and their connection status, view the tools each connected server provides, enable or disable servers temporarily without removing them, authenticate remote servers that require OAuth, clear stored credentials for a server, add servers from the built-in registry, and remove user-configured servers.
 
@@ -95,9 +95,9 @@ Changes made through the `/mcp` manager take effect immediately. Droid automatic
 
 ## The Built-In Registry
 
-The fastest way to get started with MCP is the built-in registry. Type `/mcp` and select **"Add from Registry"** to browse over 40 pre-configured servers spanning development, project management, payments, design, and infrastructure categories.
+The fastest way to get started is the built-in registry. Type `/mcp` and select **"Add from Registry"** to browse over 40 pre-configured servers spanning development, project management, payments, design, and infrastructure.
 
-The registry handles configuration for you. Select a server from the list, complete authentication if required (most HTTP servers support OAuth — follow the browser prompt), and the server is ready to use. No manual URL entry or header configuration needed.
+The registry handles configuration automatically. Select a server, complete authentication if required (most HTTP servers support OAuth — follow the browser prompt), and the server is ready. No manual URL entry or header configuration needed.
 
 | Server | Category | Description |
 | --- | --- | --- |
@@ -182,7 +182,7 @@ droid mcp add vercel https://mcp.vercel.com/ --type http
 droid mcp add netlify https://netlify-mcp.netlify.app/mcp --type http
 ```
 
-**Sentry** lets Droid query production errors, analyze stack traces, and correlate issues with code changes. **Linear** and **Notion** connect project management directly to your development workflow. **Stripe** provides payment processing capabilities for querying transactions and managing subscriptions. **Figma** enables code generation with design context. **Vercel** and **Netlify** connect deployment platforms for managing projects and reviewing logs.
+**Sentry** lets Droid query production errors, analyze stack traces, and correlate issues with code changes. **Linear** and **Notion** connect project management to your development workflow. **Stripe** enables querying transactions and managing subscriptions. **Figma** provides code generation with design context. **Vercel** and **Netlify** connect deployment platforms for managing projects and reviewing logs.
 
 <CalloutBox type="warning">
 Many HTTP servers require OAuth authentication. After adding a server via CLI, open the `/mcp` interactive manager to complete the authentication flow in your browser. The server will not function until authentication is complete.
@@ -190,7 +190,7 @@ Many HTTP servers require OAuth authentication. After adding a server via CLI, o
 
 ## Configuration Layers
 
-MCP server configurations are stored at two levels, providing flexibility for personal preferences and team-wide standards.
+MCP server configurations are stored at two levels, balancing personal preferences and team-wide standards.
 
 | Level | Location | Purpose |
 | --- | --- | --- |
@@ -199,9 +199,9 @@ MCP server configurations are stored at two levels, providing flexibility for pe
 
 ### How Layering Works
 
-User configuration takes priority over project configuration. When both levels define the same server, the user-level settings win. This design enables several important patterns.
+User configuration takes priority over project configuration. When both levels define the same server, user-level settings win.
 
-When you enable or disable a project-defined server, a copy is saved to your user config with the new state. The original project config remains unchanged, so your teammates are not affected. Project servers cannot be removed via CLI or the `/mcp` UI — to remove them, edit `.factory/mcp.json` directly. Servers you add via `droid mcp add` or the registry always go to your user config.
+When you enable or disable a project-defined server, a copy saves to your user config with the new state. The original project config remains unchanged, so teammates are unaffected. Project servers cannot be removed via CLI or the `/mcp` UI — edit `.factory/mcp.json` directly. Servers added via `droid mcp add` or the registry always go to your user config.
 
 ```json
 // .factory/mcp.json (project — committed to repo)
@@ -239,7 +239,7 @@ When you enable or disable a project-defined server, a copy is saved to your use
 }
 ```
 
-In this example, the project defines Linear and Sentry as team-wide integrations. The user has disabled Sentry for their own sessions (perhaps they work on a service without Sentry) and added Notion as a personal integration. Teammates still see Sentry enabled in their sessions.
+Here, the project defines Linear and Sentry as team-wide integrations. The user has disabled Sentry for their sessions (perhaps they work on a service without Sentry) and added Notion as a personal integration. Teammates still see Sentry enabled.
 
 ### Configuration Schema
 
@@ -251,7 +251,7 @@ Each server entry supports these fields:
 | `disabled` | `boolean` | Temporarily disable the server (default: `false`) |
 | `disabledTools` | `string[]` | Specific tool names to disable for this server |
 
-For **Stdio** servers, additional fields include `command` (executable to run), `args` (command-line arguments array), and `env` (environment variables object). For **HTTP** servers, additional fields include `url` (endpoint URL) and `headers` (HTTP headers for authentication).
+**Stdio** servers additionally support `command` (executable to run), `args` (arguments array), and `env` (environment variables). **HTTP** servers support `url` (endpoint URL) and `headers` (HTTP headers for authentication).
 
 <Quiz
   question="Where should you store MCP server configurations that the entire team should use?"
@@ -267,7 +267,7 @@ For **Stdio** servers, additional fields include `command` (executable to run), 
 
 ## OAuth Tokens
 
-Many HTTP MCP servers use OAuth for authentication. OAuth tokens are stored globally in your system keyring (or a fallback file) — not per-project. If you authenticate with a server in one project, you are authenticated everywhere that server is configured.
+Many HTTP MCP servers use OAuth for authentication. Tokens are stored globally in your system keyring (or a fallback file) — not per-project. Authenticating with a server in one project means you are authenticated everywhere it is configured.
 
 The OAuth flow works as follows:
 
@@ -278,7 +278,7 @@ The OAuth flow works as follows:
 5. The token is stored in your system keyring
 6. The server is ready to use across all projects
 
-To clear authentication for a server, use the `/mcp` interactive manager and select "Clear Auth." This removes the stored token, requiring re-authentication on next use.
+To clear authentication, use the `/mcp` manager and select "Clear Auth." This removes the stored token, requiring re-authentication on next use.
 
 <CalloutBox type="tip">
 OAuth tokens survive Droid restarts and project switches. Authenticate once, and the server works everywhere. If you need to switch accounts (for example, switching between staging and production Sentry organizations), clear the existing auth and re-authenticate with the new account.
@@ -286,7 +286,7 @@ OAuth tokens survive Droid restarts and project switches. Authenticate once, and
 
 ## Adding and Removing Servers via CLI
 
-For scripting and automation, use the `droid mcp add` and `droid mcp remove` commands.
+For scripting and automation, use `droid mcp add` and `droid mcp remove`.
 
 ```bash
 # Add an HTTP server
@@ -300,7 +300,7 @@ droid mcp add hubspot "npx -y @hubspot/mcp-server" \
 droid mcp remove notion
 ```
 
-Servers added via CLI go to your user config (`~/.factory/mcp.json`). Project servers defined in `.factory/mcp.json` cannot be removed via CLI — edit the file directly to remove them.
+Servers added via CLI go to your user config (`~/.factory/mcp.json`). Project servers in `.factory/mcp.json` cannot be removed via CLI — edit the file directly.
 
 <ExpandableExample title="Example: Automating MCP setup for a new team member">
 When onboarding a new engineer, you can script the MCP setup to ensure they have all the integrations the team relies on:
@@ -333,7 +333,7 @@ The project-level `.factory/mcp.json` (committed to the repo) handles team-stand
 
 ### Standardizing Team Integrations
 
-For organizations deploying Droid at scale, the project-level MCP configuration creates a consistent integration layer across the team. Commit `.factory/mcp.json` with the servers every team member needs.
+For organizations deploying Droid at scale, project-level MCP configuration creates a consistent integration layer. Commit `.factory/mcp.json` with the servers every team member needs.
 
 ```json
 // .factory/mcp.json — committed to repo
@@ -355,11 +355,11 @@ For organizations deploying Droid at scale, the project-level MCP configuration 
 }
 ```
 
-Every engineer cloning the repo gets these integrations pre-configured. They authenticate once per server, and the tools are available in every session.
+Every engineer cloning the repo gets these integrations pre-configured. They authenticate once per server, and the tools become available in every session.
 
 ### Selective Tool Disabling
 
-Some servers expose tools that are inappropriate for certain workflows. The `disabledTools` field lets you block specific tools while keeping the rest available.
+Some servers expose tools inappropriate for certain workflows. The `disabledTools` field blocks specific tools while keeping the rest available.
 
 ```json
 {
@@ -373,7 +373,7 @@ Some servers expose tools that are inappropriate for certain workflows. The `dis
 }
 ```
 
-This pattern is valuable for reducing risk — you might allow Droid to query Stripe transactions but prevent it from issuing refunds without human oversight.
+This reduces risk — you might allow Droid to query Stripe transactions but prevent it from issuing refunds without human oversight.
 
 <CalloutBox type="warning">
 Disabling specific tools provides a convenience layer, not a security boundary. For production-critical operations, combine `disabledTools` with organizational policies and access controls at the service level. Droid should not have credentials that allow actions you would not want it to perform.
@@ -381,7 +381,7 @@ Disabling specific tools provides a convenience layer, not a security boundary. 
 
 ### Multi-Environment Configuration
 
-Teams often work across development, staging, and production environments. Structure MCP configurations per environment using project-level config for shared defaults and user-level overrides for environment-specific servers.
+Teams often work across development, staging, and production environments. Use project-level config for shared defaults and user-level overrides for environment-specific servers.
 
 <CalloutBox type="info">
 When using hooks alongside MCP, you can match MCP tool calls with the pattern `mcp__<server>__<tool>`. For example, a PreToolUse hook with matcher `mcp__stripe__create_refund` would intercept Stripe refund attempts for additional validation. See the Hooks lesson later in this track for details.
