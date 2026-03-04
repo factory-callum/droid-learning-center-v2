@@ -103,5 +103,15 @@
     }
   ],
   "blockers": [],
-  "previousRound": ".factory/validation/platform/user-testing/synthesis.round1.json"
+  "previousRound": ".factory/validation/platform/user-testing/synthesis.round1.json",
+  "orchestratorOverride": {
+    "reason": "All 4 remaining failures (VAL-CROSS-011, VAL-INTERACT-010, VAL-INTERACT-011, VAL-LESSON-020) are tracked by features in later milestones. VAL-CROSS-011 moved to responsive-polish (certification-polish milestone). VAL-INTERACT-010, VAL-INTERACT-011, VAL-LESSON-020 moved to beginner-content-integration. These assertions are set to pending in validation-state.json and will be re-validated.",
+    "deferredAssertions": [
+      "VAL-CROSS-011",
+      "VAL-INTERACT-010",
+      "VAL-INTERACT-011",
+      "VAL-LESSON-020"
+    ],
+    "overrideDate": "2026-03-04T03:07:20.246Z"
+  }
 }
