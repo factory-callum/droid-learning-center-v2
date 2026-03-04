@@ -186,7 +186,7 @@ export function Header() {
           {/* Auth section — mobile */}
           <div className="mt-3 border-t border-dashed border-neutral-800 pt-3">
             {isAuthenticated && user ? (
-              <div className="flex items-center justify-between">
+              <div className="flex min-h-[44px] items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div
                     className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-100/20 text-xs font-semibold text-accent-100"
@@ -204,7 +204,7 @@ export function Header() {
                     logout();
                     setMobileOpen(false);
                   }}
-                  className="rounded-sm px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-100"
+                  className="flex min-h-[44px] items-center rounded-sm px-3 py-2 font-mono text-xs uppercase tracking-wide text-neutral-500 transition-colors hover:text-neutral-100"
                 >
                   Logout
                 </button>
@@ -213,7 +213,7 @@ export function Header() {
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="block rounded-sm border border-accent-100/30 bg-accent-100/10 px-3 py-2 text-center font-mono text-xs uppercase tracking-wide text-accent-100 transition-colors hover:bg-accent-100/20"
+                className="flex min-h-[44px] items-center justify-center rounded-sm border border-accent-100/30 bg-accent-100/10 px-3 py-2 font-mono text-xs uppercase tracking-wide text-accent-100 transition-colors hover:bg-accent-100/20"
               >
                 Login
               </Link>

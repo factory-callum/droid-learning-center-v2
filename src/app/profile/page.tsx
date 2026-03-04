@@ -28,6 +28,9 @@ const TRACK_BADGE_LABELS: Record<string, string> = {
 // Celebration state management via useReducer (avoids setState-in-effect lint)
 // ---------------------------------------------------------------------------
 
+/** localStorage key used to persist that the celebration has already been shown. */
+const CELEBRATION_SHOWN_KEY = "dlc-celebration-shown";
+
 interface CelebrationState {
   showCelebration: boolean;
   prevWhisperer: boolean | null;
@@ -43,8 +46,33 @@ function celebrationReducer(
 ): CelebrationState {
   switch (action.type) {
     case "check": {
+      // First mount: prevWhisperer is null. If the badge is already earned
+      // and we haven't shown the celebration before, trigger it now.
+      const isFirstCheck = state.prevWhisperer === null;
+      if (isFirstCheck) {
+        const alreadyShown =
+          typeof window !== "undefined" &&
+          localStorage.getItem(CELEBRATION_SHOWN_KEY) === "true";
+        const shouldCelebrate = action.currentlyEarned && !alreadyShown;
+        if (shouldCelebrate && typeof window !== "undefined") {
+          localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
+        }
+        return {
+          showCelebration: shouldCelebrate,
+          prevWhisperer: action.currentlyEarned,
+        };
+      }
+
+      // Subsequent updates: standard locked→unlocked transition.
       const wasLocked = state.prevWhisperer === false;
       const justEarned = wasLocked && action.currentlyEarned;
+      if (justEarned && typeof window !== "undefined") {
+        localStorage.setItem(CELEBRATION_SHOWN_KEY, "true");
+      }
+      // Clear the flag when the badge is revoked so re-earning triggers again.
+      if (!action.currentlyEarned && typeof window !== "undefined") {
+        localStorage.removeItem(CELEBRATION_SHOWN_KEY);
+      }
       return {
         showCelebration: justEarned || state.showCelebration,
         prevWhisperer: action.currentlyEarned,

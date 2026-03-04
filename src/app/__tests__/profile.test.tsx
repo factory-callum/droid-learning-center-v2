@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, act } from "@testing-library/react";
 
 // ---------------------------------------------------------------------------
 // Mocks — must be defined before component import
@@ -67,6 +67,8 @@ describe("ProfilePage", () => {
   beforeEach(() => {
     mockUser = null;
     mockReplace.mockClear();
+    // Clear celebration flag between tests
+    localStorage.removeItem("dlc-celebration-shown");
     mockGetAllBadgeStates.mockReturnValue({
       trackBadges: {
         "getting-started": false,
@@ -311,6 +313,146 @@ describe("ProfilePage", () => {
       const titleEl = document.querySelector("title");
       expect(titleEl).not.toBeNull();
       expect(titleEl?.textContent).toBe("Profile | Droid Learning Center");
+    });
+  });
+
+  // =========================================================================
+  // Confetti celebration trigger lifecycle
+  // =========================================================================
+
+  describe("confetti celebration trigger", () => {
+    it("triggers confetti on first visit when Droid Whisperer is already earned", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+
+      render(<ProfilePage />);
+
+      // Confetti container should appear
+      expect(screen.getByTestId("confetti-container")).toBeInTheDocument();
+    });
+
+    it("sets celebration-shown flag in localStorage after first trigger", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+
+      render(<ProfilePage />);
+
+      expect(localStorage.getItem("dlc-celebration-shown")).toBe("true");
+    });
+
+    it("does NOT re-trigger confetti on subsequent visits (celebration-shown flag set)", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+
+      // Simulate that the celebration was already shown
+      localStorage.setItem("dlc-celebration-shown", "true");
+
+      render(<ProfilePage />);
+
+      // Confetti should NOT appear
+      expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
+    });
+
+    it("does NOT trigger confetti when badge is not earned", () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockIsDroidWhispererEarned.mockReturnValue(false);
+
+      render(<ProfilePage />);
+
+      expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
+    });
+
+    it("auto-dismisses confetti after timeout", () => {
+      vi.useFakeTimers();
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+
+      render(<ProfilePage />);
+
+      // Confetti should be visible initially
+      expect(screen.getByTestId("confetti-container")).toBeInTheDocument();
+
+      // Advance past the confetti duration (4000ms default)
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+
+      // Confetti should be dismissed
+      expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
+
+      vi.useRealTimers();
+    });
+
+    it("cleans up timer on unmount", () => {
+      vi.useFakeTimers();
+      const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
+
+      mockUser = { name: "alice", email: "alice@example.com" };
+      mockGetAllBadgeStates.mockReturnValue({
+        trackBadges: {
+          "getting-started": true,
+          "project-setup": true,
+          "workflow-optimization": true,
+          "advanced-configuration": true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+      mockIsDroidWhispererEarned.mockReturnValue(true);
+
+      const { unmount } = render(<ProfilePage />);
+
+      // Confetti should be active
+      expect(screen.getByTestId("confetti-container")).toBeInTheDocument();
+
+      // Unmount before timeout finishes
+      unmount();
+
+      // clearTimeout should have been called during cleanup
+      expect(clearTimeoutSpy).toHaveBeenCalled();
+
+      clearTimeoutSpy.mockRestore();
+      vi.useRealTimers();
     });
   });
 });
