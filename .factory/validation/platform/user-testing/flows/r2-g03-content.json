@@ -1,0 +1,104 @@
+{
+  "groupId": "r2-g03-content",
+  "testedAt": "2026-03-04T02:57:50Z",
+  "credentials": {
+    "account": "validator+r2g03@factory.ai",
+    "namespace": "utv-platform-r2-g03"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-INTERACT-010",
+      "title": "ExpandableExample realistic content",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Open /tracks/getting-started/what-is-factory and expand all available ExpandableExample components",
+          "expected": "At least 3 expanded examples with realistic Droid sessions/workflow demos",
+          "observed": "Only 2 ExpandableExamples were available. Both had realistic content (CLI session output and multi-file refactor workflow)."
+        },
+        {
+          "action": "Audit all 15 lesson URLs for ExpandableExample availability",
+          "expected": "3+ examples available across lessons so realism can be validated per contract",
+          "observed": "ExpandableExample counts by lesson were 2,0,0,0,0,0,0,0,0,0,0,0,0,0,0 (total=2)."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/r2-g03-val-interact-010-expanded-examples.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no entries)",
+        "network": "No API calls in this flow. curl GET /tracks/getting-started/what-is-factory -> 200; all audited lesson routes returned 200."
+      },
+      "issues": "Contract evidence requirement ('expand 3+ examples') could not be satisfied because only 2 ExpandableExamples exist across the 15 lessons."
+    },
+    {
+      "id": "VAL-INTERACT-011",
+      "title": "Multiple interactive elements per lesson",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Audit each of the 15 lesson pages and count Quiz, ExpandableExample, and CalloutBox components in rendered article content",
+          "expected": "Each lesson has at least 1 Quiz or ExpandableExample plus at least 1 additional engaging component (>=2 total)",
+          "observed": "Only /tracks/getting-started/what-is-factory met criteria (quiz=1, expandables=2, callouts=4). The other 14 lessons had quiz=0, expandables=0, callouts=0."
+        },
+        {
+          "action": "Spot-check non-first lesson UI",
+          "expected": "Interactive components are visibly present",
+          "observed": "On /tracks/getting-started/your-first-session, no Quiz/ExpandableExample/CalloutBox components were rendered."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/r2-g03-val-interact-010-expanded-examples.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/r2-g03-val-interact-011-no-interactives.png"
+        ],
+        "consoleErrors": "none (only dev-mode React DevTools/HMR info logs observed)",
+        "network": "curl GET checks for all 15 lesson routes returned 200."
+      },
+      "issues": "14 of 15 lessons do not meet the minimum engaging-component requirement."
+    },
+    {
+      "id": "VAL-LESSON-020",
+      "title": "CalloutBox nested content renders",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Inspect rendered CalloutBox instances on /tracks/getting-started/what-is-factory for nested elements",
+          "expected": "Callout with nested code blocks, lists, and links renders all nested elements correctly",
+          "observed": "4 callouts rendered. Nested code was present in 2 callouts, but no callout contained nested lists or links."
+        },
+        {
+          "action": "Audit all 15 lessons for callouts containing nested list/link/code content",
+          "expected": "At least one callout demonstrates nested code + list + link rendering",
+          "observed": "Only the first lesson had any callouts (4 total); across all lessons: callouts-with-list=0 and callouts-with-link=0."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/platform/user-testing/evidence/r2-g03-val-lesson-020-callouts.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned no entries)",
+        "network": "No API calls in this flow. curl GET /tracks/getting-started/what-is-factory -> 200."
+      },
+      "issues": "Required nested callout content coverage (lists and links inside CalloutBox) was not present in rendered lesson content, so the contract condition could not be met."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network request inspection did not return request status details in this session.",
+      "resolved": true,
+      "resolution": "Used curl route checks to capture concrete HTTP status evidence for audited lesson pages.",
+      "affectedAssertions": [
+        "VAL-INTERACT-010",
+        "VAL-INTERACT-011",
+        "VAL-LESSON-020"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 3 assigned assertions via web UI rerun; all 3 failed. Failures were due to insufficient ExpandableExample coverage (2 total), missing engaging components in 14 lessons, and absence of CalloutBox nested list/link content needed for VAL-LESSON-020."
+}

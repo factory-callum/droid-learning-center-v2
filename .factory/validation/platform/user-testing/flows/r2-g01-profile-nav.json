@@ -1,0 +1,232 @@
+{
+  "groupId": "r2-g01-profile-nav",
+  "testedAt": "2026-03-04T03:02:05Z",
+  "credentials": {
+    "account": "validator+r2g01@factory.ai",
+    "namespace": "utv-platform-r2-g01"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-NAV-003",
+      "title": "Header reflects auth state",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open / while unauthenticated",
+          "expected": "Header shows Login action",
+          "observed": "Header displayed Login in unauthenticated state"
+        },
+        {
+          "action": "Sign in via /login with assigned account email",
+          "expected": "Auth state updates and returns to main flow",
+          "observed": "Email login succeeded and redirected to /"
+        },
+        {
+          "action": "Inspect authenticated header",
+          "expected": "Header shows user identifier (name/avatar)",
+          "observed": "Header showed avatar initial 'V' and user identifier 'validator+r2g01' with Logout"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts-r2-g01/val-nav-003-unauth-home.png",
+          "artifacts-r2-g01/val-nav-003-login-filled.png",
+          "artifacts-r2-g01/val-nav-003-auth-home.png"
+        ],
+        "consoleErrors": "agent-browser errors: none; console stream included recurring LoginForm setState warning/error during login transitions.",
+        "network": "GET / -> 200, GET /login -> 200; login redirect returned to /."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-NAV-011",
+      "title": "Footer on all pages",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Check footer on /",
+          "expected": "Factory-branded footer visible",
+          "observed": "Footer visible with '© 2026 Factory. All rights reserved.'"
+        },
+        {
+          "action": "Check footer on /tracks",
+          "expected": "Same footer content and links",
+          "observed": "Footer present with matching copyright and Home/Tracks/Factory links"
+        },
+        {
+          "action": "Check footer on lesson page /tracks/getting-started/what-is-factory",
+          "expected": "Same footer content and links",
+          "observed": "Footer present and consistent with landing/tracks"
+        },
+        {
+          "action": "Check footer on /profile",
+          "expected": "Same footer content and links",
+          "observed": "Profile rendered and footer matched the same footer content"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts-r2-g01/val-nav-011-footer-landing.png",
+          "artifacts-r2-g01/val-nav-011-footer-tracks.png",
+          "artifacts-r2-g01/val-nav-011-footer-lesson.png",
+          "artifacts-r2-g01/val-nav-011-footer-profile.png"
+        ],
+        "consoleErrors": "agent-browser errors: none; session console contained non-blocking framework warnings.",
+        "network": "GET / -> 200, GET /tracks -> 200, GET /tracks/getting-started/what-is-factory -> 200, GET /profile -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-DESIGN-012",
+      "title": "Page titles unique and descriptive",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect title on /",
+          "expected": "Includes Droid Learning Center and page-specific text",
+          "observed": "'Droid Learning Center — Become a Droid Whisperer'"
+        },
+        {
+          "action": "Inspect title on /tracks",
+          "expected": "Includes Droid Learning Center and page-specific text",
+          "observed": "'Tracks — Droid Learning Center'"
+        },
+        {
+          "action": "Inspect title on /profile",
+          "expected": "Includes Droid Learning Center and page-specific text",
+          "observed": "'Profile | Droid Learning Center'"
+        },
+        {
+          "action": "Inspect titles on lessons",
+          "expected": "Lesson-specific titles include Droid Learning Center",
+          "observed": "'What is Factory & Droid? — Getting Started — Droid Learning Center' and 'Your First Session — Getting Started — Droid Learning Center'"
+        },
+        {
+          "action": "Inspect title on invalid route /this-page-does-not-exist",
+          "expected": "404 title remains page-specific and branded",
+          "observed": "'Page Not Found | Droid Learning Center'"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts-r2-g01/val-design-012-title-home.png",
+          "artifacts-r2-g01/val-design-012-title-tracks.png",
+          "artifacts-r2-g01/val-design-012-title-profile.png",
+          "artifacts-r2-g01/val-design-012-title-lesson-what-is-factory.png",
+          "artifacts-r2-g01/val-design-012-title-lesson-your-first-session.png",
+          "artifacts-r2-g01/val-design-012-title-404.png"
+        ],
+        "consoleErrors": "agent-browser errors: none",
+        "network": "GET / -> 200, /tracks -> 200, /profile -> 200, /tracks/getting-started/what-is-factory -> 200, /tracks/getting-started/your-first-session -> 200, /this-page-does-not-exist -> 404"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-010",
+      "title": "Mobile full journey",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Set viewport to 375x812 and open /",
+          "expected": "Landing works on mobile with no horizontal scroll",
+          "observed": "Landing rendered correctly (scrollWidth 375 == innerWidth 375)"
+        },
+        {
+          "action": "Navigate landing -> tracks -> Track 1 lesson",
+          "expected": "Mobile navigation flow works",
+          "observed": "Reached /tracks then /tracks/getting-started/what-is-factory successfully"
+        },
+        {
+          "action": "Open hamburger lesson sidebar",
+          "expected": "Sidebar opens and is usable",
+          "observed": "Open lesson sidebar control opened overlay navigation"
+        },
+        {
+          "action": "Mark lesson complete on mobile",
+          "expected": "Completion action works",
+          "observed": "Mark as Complete changed to Completed ✓"
+        },
+        {
+          "action": "Navigate to profile via mobile menu",
+          "expected": "Profile is reachable and functional on mobile",
+          "observed": "Reached /profile with Track Progress visible and no horizontal scroll"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts-r2-g01/val-cross-010-mobile-landing.png",
+          "artifacts-r2-g01/val-cross-010-mobile-tracks.png",
+          "artifacts-r2-g01/val-cross-010-mobile-lesson.png",
+          "artifacts-r2-g01/val-cross-010-mobile-sidebar-open.png",
+          "artifacts-r2-g01/val-cross-010-mobile-mark-complete.png",
+          "artifacts-r2-g01/val-cross-010-mobile-profile.png"
+        ],
+        "consoleErrors": "agent-browser errors: none; console stream included recurring LoginForm setState warning/error and smooth-scroll warning.",
+        "network": "GET / -> 200, /tracks -> 200, /tracks/getting-started/what-is-factory -> 200, /profile -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-011",
+      "title": "Clear localStorage resets all state",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Create pre-reset state by logging in and marking one lesson complete",
+          "expected": "Auth/progress (and badge surface) present before clearing",
+          "observed": "Profile showed Getting Started 1/3 (33%); localStorage contained dlc-auth and dlc-progress"
+        },
+        {
+          "action": "Run localStorage.clear() and refresh from profile context",
+          "expected": "Session resets to unauthenticated state",
+          "observed": "Redirected to /login?returnUrl=%2Fprofile; localStorage keys became empty"
+        },
+        {
+          "action": "Check post-reset progress",
+          "expected": "All progress returns to 0%",
+          "observed": "Tracks page showed 0% for all 5 tracks; profile after re-login showed all track progress values at 0%"
+        },
+        {
+          "action": "Verify badges locked after reset",
+          "expected": "Badge UI shows locked states",
+          "observed": "Profile badge section renders placeholder text 'Badge display coming soon. Complete tracks to earn badges!' with no lock-state badge UI to verify"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "artifacts-r2-g01/val-cross-011-before-clear-profile.png",
+          "artifacts-r2-g01/val-cross-011-after-clear-login.png",
+          "artifacts-r2-g01/val-cross-011-after-clear-tracks-zero.png",
+          "artifacts-r2-g01/val-cross-011-after-clear-profile.png"
+        ],
+        "consoleErrors": "agent-browser errors: none; console stream included recurring LoginForm setState warning/error.",
+        "network": "GET /tracks -> 200, /profile -> 200; localStorage before clear: dlc-auth + dlc-progress present, after clear both null"
+      },
+      "issues": "Reset behavior for auth/progress works, but assertion still fails because badge lock states cannot be validated: profile badge UI is placeholder-only and does not render lockable badges."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser intermittently returned to about:blank after some interactions/screenshots.",
+      "resolved": true,
+      "resolution": "Re-opened target route in the same session and continued evidence capture.",
+      "affectedAssertions": [
+        "VAL-CROSS-011"
+      ]
+    },
+    {
+      "description": "Transient agent-browser error: 'Failed to read: Resource temporarily unavailable (os error 35)' during login action.",
+      "resolved": true,
+      "resolution": "Retried interaction and used quoted element refs (e.g., click \"@e7\") to stabilize command execution.",
+      "affectedAssertions": [
+        "VAL-CROSS-011"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 rerun assertions: 4 passed (VAL-NAV-003, VAL-NAV-011, VAL-DESIGN-012, VAL-CROSS-010) and 1 failed (VAL-CROSS-011 due to missing lock-state badge UI despite successful auth/progress reset)."
+}

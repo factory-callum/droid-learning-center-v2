@@ -30,6 +30,7 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 - Port 3000 is occupied (another project). Always use port 3100.
 - Node.js requires PATH="/opt/homebrew/bin:$PATH" prefix in all commands
 - Responsive components can render both desktop and mobile markup in jsdom (hidden via CSS only), so tests should scope queries (`within(...)`) or use specific containers to avoid duplicate-element false failures.
+- In headless `agent-browser`, `navigator.clipboard.readText()` can be blocked; for copy assertions, validate by observing UI copied-state and/or instrumenting `clipboard.writeText` in-session.
 
 ## Flow Validator Guidance: web-ui
 - Use only your assigned account email and data namespace in notes/screenshots.
