@@ -1,0 +1,230 @@
+{
+  "groupId": "advanced-auth-lessons",
+  "testedAt": "2026-03-04T19:35:23Z",
+  "credentials": {
+    "account": "validator-adv1+dee82344@factory.ai",
+    "namespace": "adv-content-u1-dee82344"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-AUTH-011",
+      "title": "Profile page requires authentication",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /profile while unauthenticated",
+          "expected": "Redirect to /login",
+          "observed": "Redirected to /login?returnUrl=%2Fprofile"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/profile",
+          "http://localhost:3100/login?returnUrl=%2Fprofile"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-auth-011-profile-unauth-redirect-login.png"
+        ],
+        "observedText": [
+          "Login page rendered with Email Address input and Log In button"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "Client-side auth guard redirect observed from /profile to /login?returnUrl=%2Fprofile; no auth API call involved."
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-CROSS-002",
+      "title": "Login redirect for gated content",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open deep link /tracks/workflow-optimization/specification-mode while unauthenticated",
+          "expected": "Redirect to login with returnUrl",
+          "observed": "Redirected to /login?returnUrl=%2Ftracks%2Fworkflow-optimization%2Fspecification-mode"
+        },
+        {
+          "action": "Login using assigned account email",
+          "expected": "Return to originally requested lesson",
+          "observed": "Returned to /tracks/workflow-optimization/specification-mode and lesson content rendered"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/tracks/workflow-optimization/specification-mode",
+          "http://localhost:3100/login?returnUrl=%2Ftracks%2Fworkflow-optimization%2Fspecification-mode",
+          "http://localhost:3100/tracks/workflow-optimization/specification-mode"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-cross-002-unauth-deeplink-redirect-login.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-cross-002-post-login-return-track3.png"
+        ],
+        "observedText": [
+          "Lesson heading: Specification Mode"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "Route status checks: /tracks/workflow-optimization/specification-mode -> 200 after login; login gating handled client-side via returnUrl redirect."
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-013",
+      "title": "Track 3 lessons present (3)",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Verify Track 3 lesson count from sidebar on a Track 3 lesson page",
+          "expected": "Exactly 3 Workflow Optimization lesson links",
+          "observed": "document.querySelectorAll('aside a[href^=\"/tracks/workflow-optimization/\"]').length = 3"
+        },
+        {
+          "action": "Open each Track 3 lesson route",
+          "expected": "Spec Mode, Auto-Run, and Power User lessons render with real titled content",
+          "observed": "Routes rendered with H1 titles: 'Specification Mode', 'Auto-Run Mode', 'Become a Power User'; explicit placeholder-phrase checks returned []"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/tracks/workflow-optimization/specification-mode",
+          "http://localhost:3100/tracks/workflow-optimization/auto-run",
+          "http://localhost:3100/tracks/workflow-optimization/become-a-power-user"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-013-spec-mode.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-013-auto-run.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-013-power-user.png"
+        ],
+        "observedText": [
+          "Sidebar links include: Specification Mode, Auto-Run Mode, Become a Power User",
+          "Placeholder phrase scan (under development/coming soon/placeholder content/TBD): none"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "Route status checks: specification-mode -> 200, auto-run -> 200, become-a-power-user -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-014",
+      "title": "Track 4 lessons present (4)",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Verify Track 4 lesson count from sidebar",
+          "expected": "Exactly 4 Advanced Configuration lesson links",
+          "observed": "document.querySelectorAll('aside a[href^=\"/tracks/advanced-configuration/\"]').length = 4"
+        },
+        {
+          "action": "Open each Track 4 lesson route",
+          "expected": "MCP, Custom Droids, Skills, and Hooks render with real titled content",
+          "observed": "H1 titles: 'Model Context Protocol (MCP)', 'Custom Droids', 'Skills', 'Hooks'; explicit placeholder-phrase checks returned []"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/tracks/advanced-configuration/mcp",
+          "http://localhost:3100/tracks/advanced-configuration/custom-droids",
+          "http://localhost:3100/tracks/advanced-configuration/skills",
+          "http://localhost:3100/tracks/advanced-configuration/hooks"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-014-mcp.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-014-custom-droids.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-014-skills.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-014-hooks.png"
+        ],
+        "observedText": [
+          "Sidebar links include: Model Context Protocol (MCP), Custom Droids, Skills, Hooks",
+          "Placeholder phrase scan (under development/coming soon/placeholder content/TBD): none"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "Route status checks: mcp -> 200, custom-droids -> 200, skills -> 200, hooks -> 200"
+      },
+      "reasonIfNotPass": null
+    },
+    {
+      "id": "VAL-LESSON-015",
+      "title": "Track 5 lessons present (2)",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Verify Track 5 lesson count from sidebar",
+          "expected": "Exactly 2 Scaling Up lesson links",
+          "observed": "document.querySelectorAll('aside a[href^=\"/tracks/scaling-up/\"]').length = 2"
+        },
+        {
+          "action": "Open each Track 5 lesson route",
+          "expected": "Large Features and Missions render with real titled content",
+          "observed": "H1 titles: 'Implementing Large Features' and 'Missions'; explicit placeholder-phrase checks returned []"
+        }
+      ],
+      "evidence": {
+        "urls": [
+          "http://localhost:3100/tracks/scaling-up/large-features",
+          "http://localhost:3100/tracks/scaling-up/missions"
+        ],
+        "screenshots": [
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-015-large-features.png",
+          "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/advanced-content/user-testing/flows/artifacts-advanced-auth-lessons/val-lesson-015-missions.png"
+        ],
+        "observedText": [
+          "Sidebar links include: Implementing Large Features, Missions",
+          "Placeholder phrase scan (under development/coming soon/placeholder content/TBD): none"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => errors: [])",
+        "network": "Route status checks: large-features -> 200, missions -> 200"
+      },
+      "reasonIfNotPass": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Initial manual route guess for the Power User lesson used /tracks/workflow-optimization/power-user and returned 404.",
+      "resolved": true,
+      "resolution": "Used the sidebar lesson link to identify the correct route slug: /tracks/workflow-optimization/become-a-power-user.",
+      "affectedAssertions": [
+        "VAL-LESSON-013"
+      ]
+    }
+  ],
+  "blockers": [],
+  "commandsRun": [
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 open http://localhost:3100/profile",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 get url",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 snapshot -i",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 screenshot <artifact-path>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 errors --json",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 open http://localhost:3100/tracks/workflow-optimization/specification-mode",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 fill @e6 validator-adv1+dee82344@factory.ai",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 click @e7",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 eval <DOM checks for h1, sidebar counts, placeholder phrases>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && curl -s -o /dev/null -w \"<route>:%{http_code}\\n\" http://localhost:3100/tracks/<track>/<lesson>",
+    "export PATH=\"/opt/homebrew/bin:$PATH\" && agent-browser --session adv-auth-lessons-u1 close"
+  ],
+  "interactiveChecks": [
+    {
+      "action": "Unauthenticated access to /profile",
+      "observed": "Redirected to /login?returnUrl=%2Fprofile"
+    },
+    {
+      "action": "Unauthenticated deep link to Track 3 lesson then email-only login",
+      "observed": "Redirected to /login with returnUrl and, after login with assigned account, returned to the requested Track 3 lesson"
+    },
+    {
+      "action": "Track 3 lesson audit",
+      "observed": "3 lesson links present in sidebar and all 3 routes rendered titled non-placeholder content"
+    },
+    {
+      "action": "Track 4 lesson audit",
+      "observed": "4 lesson links present in sidebar and all 4 routes rendered titled non-placeholder content"
+    },
+    {
+      "action": "Track 5 lesson audit",
+      "observed": "2 lesson links present in sidebar and both routes rendered titled non-placeholder content"
+    }
+  ],
+  "summary": "Tested 5 assigned assertions (VAL-LESSON-013/014/015, VAL-AUTH-011, VAL-CROSS-002): all passed with screenshot evidence, URL transition checks, console error checks (none), and route status checks."
+}
