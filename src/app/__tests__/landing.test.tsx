@@ -101,7 +101,7 @@ describe("Landing Page", () => {
     expect(screen.getByText("First Session")).toBeInTheDocument();
     expect(screen.getByText("Project Setup")).toBeInTheDocument();
     expect(screen.getByText("Daily Workflow")).toBeInTheDocument();
-    expect(screen.getByText("Customization")).toBeInTheDocument();
+    expect(screen.getByText("Customization & Automation")).toBeInTheDocument();
     expect(screen.getByText("Scaling Up")).toBeInTheDocument();
   });
 

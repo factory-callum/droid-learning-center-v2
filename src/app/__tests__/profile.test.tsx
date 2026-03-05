@@ -159,7 +159,7 @@ describe("ProfilePage", () => {
       expect(screen.getAllByText("First Session").length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText("Project Setup").length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText("Daily Workflow").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText("Customization").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Customization & Automation").length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText("Scaling Up").length).toBeGreaterThanOrEqual(1);
     });
 
@@ -200,7 +200,7 @@ describe("ProfilePage", () => {
         "First Session",
         "Project Setup",
         "Daily Workflow",
-        "Customization",
+        "Customization & Automation",
         "Scaling Up",
       ];
       for (const label of badgeLabels) {

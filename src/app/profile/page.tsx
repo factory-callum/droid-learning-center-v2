@@ -20,7 +20,7 @@ const TRACK_BADGE_LABELS: Record<string, string> = {
   "first-session": "First Session",
   "project-setup": "Project Setup",
   "daily-workflow": "Daily Workflow",
-  customization: "Customization",
+  customization: "Customization & Automation",
   "scaling-up": "Scaling Up",
 };
 

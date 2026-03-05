@@ -38,7 +38,7 @@ export const tracks: Track[] = [
   {
     id: "track-4",
     slug: "customization",
-    title: "Customization",
+    title: "Customization & Automation",
     description:
       "Extend Droid with custom droids, skills, hooks, headless mode, and MCP integrations.",
     lessonCount: 5,
