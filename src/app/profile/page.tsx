@@ -17,10 +17,10 @@ import { Confetti } from "@/components/Confetti";
 
 /** Human-readable labels for each track badge. */
 const TRACK_BADGE_LABELS: Record<string, string> = {
-  "getting-started": "Getting Started",
+  "first-session": "First Session",
   "project-setup": "Project Setup",
-  "workflow-optimization": "Workflow Optimization",
-  "advanced-configuration": "Advanced Config",
+  "daily-workflow": "Daily Workflow",
+  customization: "Customization",
   "scaling-up": "Scaling Up",
 };
 
@@ -251,7 +251,7 @@ export default function ProfilePage() {
                     <p className="font-mono text-sm text-neutral-300">
                       {badgeStates.droidWhisperer
                         ? "🎉 Congratulations! You've mastered all tracks and earned the Droid Whisperer badge."
-                        : "Complete all 15 lessons across 5 tracks to earn the ultimate Droid Whisperer badge."}
+                        : "Complete all 27 lessons across 5 tracks to earn the ultimate Droid Whisperer badge."}
                     </p>
                   </div>
                 </div>

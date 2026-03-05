@@ -18,8 +18,8 @@ describe("CompletionToggle", () => {
   it("renders 'Mark as Complete' button for an incomplete lesson", () => {
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -27,12 +27,12 @@ describe("CompletionToggle", () => {
   });
 
   it("renders 'Completed ✓' button for a completed lesson", () => {
-    markLessonComplete("getting-started", "what-is-factory");
+    markLessonComplete("first-session", "installing-droid");
 
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -42,8 +42,8 @@ describe("CompletionToggle", () => {
   it("has aria-pressed=false for incomplete lesson", () => {
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -51,12 +51,12 @@ describe("CompletionToggle", () => {
   });
 
   it("has aria-pressed=true for completed lesson", () => {
-    markLessonComplete("getting-started", "what-is-factory");
+    markLessonComplete("first-session", "installing-droid");
 
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -67,8 +67,8 @@ describe("CompletionToggle", () => {
     const user = userEvent.setup();
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -80,17 +80,17 @@ describe("CompletionToggle", () => {
 
     expect(button).toHaveTextContent("Completed ✓");
     expect(button).toHaveAttribute("aria-pressed", "true");
-    expect(isLessonComplete("getting-started", "what-is-factory")).toBe(true);
+    expect(isLessonComplete("first-session", "installing-droid")).toBe(true);
   });
 
   it("marks lesson incomplete on click when already completed", async () => {
-    markLessonComplete("getting-started", "what-is-factory");
+    markLessonComplete("first-session", "installing-droid");
 
     const user = userEvent.setup();
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -101,15 +101,15 @@ describe("CompletionToggle", () => {
 
     expect(button).toHaveTextContent("Mark as Complete");
     expect(button).toHaveAttribute("aria-pressed", "false");
-    expect(isLessonComplete("getting-started", "what-is-factory")).toBe(false);
+    expect(isLessonComplete("first-session", "installing-droid")).toBe(false);
   });
 
   it("updates localStorage when toggling", async () => {
     const user = userEvent.setup();
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -118,15 +118,15 @@ describe("CompletionToggle", () => {
     const stored = JSON.parse(
       window.localStorage.getItem("dlc-progress") ?? "{}",
     );
-    expect(stored["getting-started"]).toContain("what-is-factory");
+    expect(stored["first-session"]).toContain("installing-droid");
   });
 
   it("can toggle complete then incomplete in sequence", async () => {
     const user = userEvent.setup();
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -135,21 +135,21 @@ describe("CompletionToggle", () => {
     // Complete
     await user.click(button);
     expect(button).toHaveTextContent("Completed ✓");
-    expect(isLessonComplete("getting-started", "what-is-factory")).toBe(true);
+    expect(isLessonComplete("first-session", "installing-droid")).toBe(true);
 
     // Incomplete
     await user.click(button);
     expect(button).toHaveTextContent("Mark as Complete");
-    expect(isLessonComplete("getting-started", "what-is-factory")).toBe(false);
+    expect(isLessonComplete("first-session", "installing-droid")).toBe(false);
   });
 
   it("renders a checkmark SVG when completed", () => {
-    markLessonComplete("getting-started", "what-is-factory");
+    markLessonComplete("first-session", "installing-droid");
 
     const { container } = render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -161,8 +161,8 @@ describe("CompletionToggle", () => {
   it("does not render SVG when incomplete", () => {
     const { container } = render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 
@@ -173,8 +173,8 @@ describe("CompletionToggle", () => {
   it("renders as a button element of type='button'", () => {
     render(
       <CompletionToggle
-        trackSlug="getting-started"
-        lessonSlug="what-is-factory"
+        trackSlug="first-session"
+        lessonSlug="installing-droid"
       />,
     );
 

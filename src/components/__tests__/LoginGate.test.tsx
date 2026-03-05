@@ -9,7 +9,7 @@ import { render, screen } from "@testing-library/react";
 // ---------------------------------------------------------------------------
 
 const mockReplace = vi.fn();
-const mockPathname = vi.fn<() => string>().mockReturnValue("/tracks/workflow-optimization/specification-mode");
+const mockPathname = vi.fn<() => string>().mockReturnValue("/tracks/daily-workflow/effective-prompting");
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname(),
@@ -42,7 +42,7 @@ describe("LoginGate", () => {
     mockUser = null;
     mockReplace.mockClear();
     mockPathname.mockReturnValue(
-      "/tracks/workflow-optimization/specification-mode",
+      "/tracks/daily-workflow/effective-prompting",
     );
   });
 
@@ -60,7 +60,7 @@ describe("LoginGate", () => {
     expect(mockReplace).toHaveBeenCalledWith(
       "/login?returnUrl=" +
         encodeURIComponent(
-          "/tracks/workflow-optimization/specification-mode",
+          "/tracks/daily-workflow/effective-prompting",
         ),
     );
   });

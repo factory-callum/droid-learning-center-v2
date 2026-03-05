@@ -56,8 +56,8 @@ describe("tracks data", () => {
 });
 
 describe("lessons data", () => {
-  it("contains exactly 15 lessons", () => {
-    expect(lessons).toHaveLength(15);
+  it("contains exactly 27 lessons", () => {
+    expect(lessons).toHaveLength(27);
   });
 
   it("lesson count per track matches track.lessonCount", () => {
@@ -132,9 +132,9 @@ describe("getAllTracks()", () => {
 
 describe("getTrack()", () => {
   it("returns the correct track by slug", () => {
-    const track = getTrack("getting-started");
+    const track = getTrack("first-session");
     expect(track).toBeDefined();
-    expect(track?.title).toBe("Getting Started");
+    expect(track?.title).toBe("First Session");
     expect(track?.order).toBe(1);
   });
 
@@ -152,29 +152,29 @@ describe("getTrack()", () => {
 });
 
 describe("getTrackLessons()", () => {
-  it("returns 3 lessons for getting-started", () => {
-    const result = getTrackLessons("getting-started");
-    expect(result).toHaveLength(3);
+  it("returns 6 lessons for first-session", () => {
+    const result = getTrackLessons("first-session");
+    expect(result).toHaveLength(6);
   });
 
-  it("returns 3 lessons for project-setup", () => {
+  it("returns 5 lessons for project-setup", () => {
     const result = getTrackLessons("project-setup");
-    expect(result).toHaveLength(3);
+    expect(result).toHaveLength(5);
   });
 
-  it("returns 3 lessons for workflow-optimization", () => {
-    const result = getTrackLessons("workflow-optimization");
-    expect(result).toHaveLength(3);
+  it("returns 6 lessons for daily-workflow", () => {
+    const result = getTrackLessons("daily-workflow");
+    expect(result).toHaveLength(6);
   });
 
-  it("returns 4 lessons for advanced-configuration", () => {
-    const result = getTrackLessons("advanced-configuration");
-    expect(result).toHaveLength(4);
+  it("returns 5 lessons for customization", () => {
+    const result = getTrackLessons("customization");
+    expect(result).toHaveLength(5);
   });
 
-  it("returns 2 lessons for scaling-up", () => {
+  it("returns 5 lessons for scaling-up", () => {
     const result = getTrackLessons("scaling-up");
-    expect(result).toHaveLength(2);
+    expect(result).toHaveLength(5);
   });
 
   it("returns lessons sorted by order", () => {
@@ -193,25 +193,25 @@ describe("getTrackLessons()", () => {
 
 describe("getLesson()", () => {
   it("returns the correct lesson by track and lesson slugs", () => {
-    const lesson = getLesson("getting-started", "what-is-factory");
+    const lesson = getLesson("first-session", "installing-droid");
     expect(lesson).toBeDefined();
-    expect(lesson?.title).toBe("What is Factory & Droid?");
+    expect(lesson?.title).toBe("Installing Droid");
   });
 
   it("returns undefined for wrong track slug", () => {
-    expect(getLesson("nonexistent", "what-is-factory")).toBeUndefined();
+    expect(getLesson("nonexistent", "installing-droid")).toBeUndefined();
   });
 
   it("returns undefined for wrong lesson slug", () => {
-    expect(getLesson("getting-started", "nonexistent")).toBeUndefined();
+    expect(getLesson("first-session", "nonexistent")).toBeUndefined();
   });
 
   it("returns undefined when lesson exists in different track", () => {
-    // "agents-md" belongs to project-setup, not getting-started
-    expect(getLesson("getting-started", "agents-md")).toBeUndefined();
+    // "agents-md" belongs to project-setup, not first-session
+    expect(getLesson("first-session", "agents-md")).toBeUndefined();
   });
 
-  it("finds all 15 lessons correctly", () => {
+  it("finds all 27 lessons correctly", () => {
     for (const lesson of lessons) {
       const found = getLesson(lesson.trackSlug, lesson.slug);
       expect(found).toBeDefined();
@@ -221,8 +221,8 @@ describe("getLesson()", () => {
 });
 
 describe("getAllLessonPaths()", () => {
-  it("returns 15 path pairs", () => {
-    expect(getAllLessonPaths()).toHaveLength(15);
+  it("returns 27 path pairs", () => {
+    expect(getAllLessonPaths()).toHaveLength(27);
   });
 
   it("each pair has track and lesson string fields", () => {

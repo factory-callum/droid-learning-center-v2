@@ -17,7 +17,7 @@ interface LessonPageProps {
 }
 
 /**
- * Generate static params for all 15 lesson pages.
+ * Generate static params for all 27 lesson pages.
  */
 export async function generateStaticParams(): Promise<
   Array<{ track: string; lesson: string }>

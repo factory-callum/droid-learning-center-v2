@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 // Mocks
 // ---------------------------------------------------------------------------
 
-const mockPathname = vi.fn<() => string>().mockReturnValue("/tracks/getting-started/what-is-factory");
+const mockPathname = vi.fn<() => string>().mockReturnValue("/tracks/first-session/installing-droid");
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname(),
 }));
@@ -36,7 +36,7 @@ import { markLessonComplete } from "@/lib/progress";
 
 describe("LessonSidebar", () => {
   beforeEach(() => {
-    mockPathname.mockReturnValue("/tracks/getting-started/what-is-factory");
+    mockPathname.mockReturnValue("/tracks/first-session/installing-droid");
     window.localStorage.removeItem("dlc-progress");
   });
 
@@ -46,18 +46,18 @@ describe("LessonSidebar", () => {
 
   it("renders all 5 track sections", () => {
     render(<LessonSidebar />);
-    expect(screen.getByText("Getting Started")).toBeInTheDocument();
+    expect(screen.getByText("First Session")).toBeInTheDocument();
     expect(screen.getByText("Project Setup")).toBeInTheDocument();
-    expect(screen.getByText("Workflow Optimization")).toBeInTheDocument();
-    expect(screen.getByText("Advanced Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Daily Workflow")).toBeInTheDocument();
+    expect(screen.getByText("Customization")).toBeInTheDocument();
     expect(screen.getByText("Scaling Up")).toBeInTheDocument();
   });
 
   it("renders lessons under each track", () => {
     render(<LessonSidebar />);
-    expect(screen.getByText("What is Factory & Droid?")).toBeInTheDocument();
-    expect(screen.getByText("Your First Session")).toBeInTheDocument();
-    expect(screen.getByText("How to Talk to a Droid")).toBeInTheDocument();
+    expect(screen.getByText("Installing Droid")).toBeInTheDocument();
+    expect(screen.getByText("Login & UI Tour")).toBeInTheDocument();
+    expect(screen.getByText("Your First Command")).toBeInTheDocument();
   });
 
   // =========================================================================
@@ -66,19 +66,19 @@ describe("LessonSidebar", () => {
 
   it("highlights the current lesson with accent color", () => {
     render(<LessonSidebar />);
-    const currentLink = screen.getByText("What is Factory & Droid?").closest("a");
+    const currentLink = screen.getByText("Installing Droid").closest("a");
     expect(currentLink?.className).toContain("text-accent-100");
   });
 
   it("sets aria-current=page on the current lesson link", () => {
     render(<LessonSidebar />);
-    const currentLink = screen.getByText("What is Factory & Droid?").closest("a");
+    const currentLink = screen.getByText("Installing Droid").closest("a");
     expect(currentLink).toHaveAttribute("aria-current", "page");
   });
 
   it("does NOT set aria-current on non-current lessons", () => {
     render(<LessonSidebar />);
-    const otherLink = screen.getByText("Your First Session").closest("a");
+    const otherLink = screen.getByText("Login & UI Tour").closest("a");
     expect(otherLink).not.toHaveAttribute("aria-current");
   });
 
@@ -88,7 +88,7 @@ describe("LessonSidebar", () => {
 
   it("shows numbered circles for incomplete lessons", () => {
     render(<LessonSidebar />);
-    // Lesson 2 "Your First Session" should show number 2
+    // Lesson 2 "Login & UI Tour" should show number 2
     const lessonLabels = screen.getAllByLabelText(/^Lesson \d+$/);
     expect(lessonLabels.length).toBeGreaterThan(0);
     // Find one of the elements labeled "Lesson 2" (multiple tracks have a lesson 2)
@@ -98,7 +98,7 @@ describe("LessonSidebar", () => {
   });
 
   it("shows checkmarks for completed lessons", () => {
-    markLessonComplete("getting-started", "what-is-factory");
+    markLessonComplete("first-session", "installing-droid");
     render(<LessonSidebar />);
     const completedIndicator = screen.getByLabelText("Completed");
     expect(completedIndicator).toBeInTheDocument();
@@ -110,34 +110,29 @@ describe("LessonSidebar", () => {
   // Track progress counts
   // =========================================================================
 
-  it("shows 0/3 for empty 3-lesson tracks", () => {
+  it("shows 0/6 for empty 6-lesson tracks", () => {
     render(<LessonSidebar />);
-    // Tracks 1, 2, 3 all have 3 lessons so there are multiple "0/3"
-    const zeroOfThree = screen.getAllByText("0/3");
-    expect(zeroOfThree.length).toBe(3); // Tracks 1, 2, 3
+    // Tracks 1 and 3 both have 6 lessons
+    const zeroOfSix = screen.getAllByText("0/6");
+    expect(zeroOfSix.length).toBe(2); // Tracks 1, 3
   });
 
-  it("shows 1/3 after completing one lesson", () => {
-    markLessonComplete("getting-started", "what-is-factory");
+  it("shows 1/6 after completing one lesson", () => {
+    markLessonComplete("first-session", "installing-droid");
     render(<LessonSidebar />);
-    // Getting Started should now show "1/3"
-    const oneOfThree = screen.getAllByText("1/3");
-    expect(oneOfThree.length).toBeGreaterThan(0);
-    // And there should be fewer "0/3" (only 2 now: Tracks 2, 3)
-    const zeroOfThree = screen.getAllByText("0/3");
-    expect(zeroOfThree.length).toBe(2);
+    // First Session should now show "1/6"
+    const oneOfSix = screen.getAllByText("1/6");
+    expect(oneOfSix.length).toBeGreaterThan(0);
+    // And there should be fewer "0/6" (only 1 now: Track 3)
+    const zeroOfSix = screen.getAllByText("0/6");
+    expect(zeroOfSix.length).toBe(1);
   });
 
-  it("shows 0/4 for the advanced-configuration track", () => {
+  it("shows 0/5 for 5-lesson tracks", () => {
     render(<LessonSidebar />);
-    const zeroOfFour = screen.getAllByText("0/4");
-    expect(zeroOfFour.length).toBe(1);
-  });
-
-  it("shows 0/2 for the scaling-up track", () => {
-    render(<LessonSidebar />);
-    const zeroOfTwo = screen.getAllByText("0/2");
-    expect(zeroOfTwo.length).toBe(1);
+    // Tracks 2, 4, 5 all have 5 lessons
+    const zeroOfFive = screen.getAllByText("0/5");
+    expect(zeroOfFive.length).toBe(3);
   });
 
   // =========================================================================
@@ -159,27 +154,27 @@ describe("LessonSidebar", () => {
   it("collapses a track when its header is clicked", async () => {
     const user = userEvent.setup();
     render(<LessonSidebar />);
-    const gettingStartedToggle = screen.getByText("Getting Started").closest("button");
-    expect(gettingStartedToggle).toHaveAttribute("aria-expanded", "true");
+    const firstSessionToggle = screen.getByText("First Session").closest("button");
+    expect(firstSessionToggle).toHaveAttribute("aria-expanded", "true");
 
-    await user.click(gettingStartedToggle!);
-    expect(gettingStartedToggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(firstSessionToggle!);
+    expect(firstSessionToggle).toHaveAttribute("aria-expanded", "false");
     // Lessons should no longer be visible
-    expect(screen.queryByText("What is Factory & Droid?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Installing Droid")).not.toBeInTheDocument();
   });
 
   it("re-expands a track when its header is clicked again", async () => {
     const user = userEvent.setup();
     render(<LessonSidebar />);
-    const toggle = screen.getByText("Getting Started").closest("button");
+    const toggle = screen.getByText("First Session").closest("button");
 
     // Collapse
     await user.click(toggle!);
-    expect(screen.queryByText("What is Factory & Droid?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Installing Droid")).not.toBeInTheDocument();
 
     // Expand
     await user.click(toggle!);
-    expect(screen.getByText("What is Factory & Droid?")).toBeInTheDocument();
+    expect(screen.getByText("Installing Droid")).toBeInTheDocument();
   });
 
   // =========================================================================
@@ -188,16 +183,16 @@ describe("LessonSidebar", () => {
 
   it("has correct href for lesson links", () => {
     render(<LessonSidebar />);
-    const link = screen.getByText("What is Factory & Droid?").closest("a");
+    const link = screen.getByText("Installing Droid").closest("a");
     expect(link).toHaveAttribute(
       "href",
-      "/tracks/getting-started/what-is-factory",
+      "/tracks/first-session/installing-droid",
     );
   });
 
   it("has correct href for lessons in other tracks", () => {
     render(<LessonSidebar />);
-    const link = screen.getByText("AGENTS.md: Your Project Briefing").closest("a");
+    const link = screen.getByText("AGENTS.md").closest("a");
     expect(link).toHaveAttribute("href", "/tracks/project-setup/agents-md");
   });
 
