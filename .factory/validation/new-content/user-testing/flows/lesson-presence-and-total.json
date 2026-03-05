@@ -1,0 +1,69 @@
+{
+  "flowId": "lesson-presence-and-total",
+  "milestone": "new-content",
+  "surface": "web-ui",
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-011",
+      "status": "pass",
+      "evidence": [
+        "Track \"First Session\" shows 6 lessons in sidebar and track listing (screenshot: artifacts/lesson-presence-and-total/track1-first-session-sidebar.png).",
+        "Audit confirms 6/6 lesson routes with H1 + substantial body text; titles: Installing Droid, Login & UI Tour, Your First Command, Keyboard Shortcuts, Settings & Preferences, Slash Commands.",
+        "URLs verified under /tracks/first-session/* via agent-browser session new-content-a1."
+      ]
+    },
+    {
+      "id": "VAL-LESSON-012",
+      "status": "pass",
+      "evidence": [
+        "Track \"Project Setup\" shows 5 lessons in sidebar and track listing (screenshot: artifacts/lesson-presence-and-total/track2-project-setup-sidebar.png).",
+        "Audit confirms 5/5 lesson routes with H1 + substantial body text; titles: AGENTS.md, Choosing Models, Reasoning Effort, IDE Plugin, Code Review.",
+        "URLs verified under /tracks/project-setup/* via agent-browser session new-content-a1."
+      ]
+    },
+    {
+      "id": "VAL-LESSON-013",
+      "status": "pass",
+      "evidence": [
+        "Track \"Daily Workflow\" shows 6 lessons in sidebar and track listing (screenshot: artifacts/lesson-presence-and-total/track3-daily-workflow-sidebar.png).",
+        "Audit confirms 6/6 lesson routes with H1 + substantial body text; titles: Effective Prompting, Context Management, Specification Mode, Auto-Run, Working with Tests, Debugging with Droid.",
+        "URLs verified under /tracks/daily-workflow/* via agent-browser session new-content-a1."
+      ]
+    },
+    {
+      "id": "VAL-LESSON-014",
+      "status": "fail",
+      "evidence": [
+        "Observed Track 4 label in UI is \"Customization\" (not \"Customization & Automation\") on tracks listing and lesson sidebar (screenshots: artifacts/lesson-presence-and-total/tracks-overview-counts.png, artifacts/lesson-presence-and-total/track4-customization-sidebar.png).",
+        "Lesson presence/content check itself passes for the track: 5/5 routes found with H1 + substantial body text; titles: Custom Droids, Skills, Hooks, Headless Droid, MCP Basics.",
+        "URLs verified under /tracks/customization/* via agent-browser session new-content-a1."
+      ],
+      "reason": "Track name does not match assertion text (expected \"Customization & Automation\", observed \"Customization\")."
+    },
+    {
+      "id": "VAL-LESSON-015",
+      "status": "pass",
+      "evidence": [
+        "Track \"Scaling Up\" shows 5 lessons in sidebar and track listing (screenshot: artifacts/lesson-presence-and-total/track5-scaling-up-sidebar.png).",
+        "Audit confirms 5/5 lesson routes with H1 + substantial body text; titles: Agent Readiness, Large Features, Multi-Phase Implementation, Missions Overview, Mission Control.",
+        "URLs verified under /tracks/scaling-up/* via agent-browser session new-content-a1."
+      ]
+    },
+    {
+      "id": "VAL-LESSON-016",
+      "status": "pass",
+      "evidence": [
+        "Sidebar lesson link extraction returned exactly 27 unique lesson routes across 5 tracks (artifact: artifacts/lesson-presence-and-total/lesson-audit-summary.json).",
+        "Track counts observed in UI: First Session 6, Project Setup 5, Daily Workflow 6, Customization 5, Scaling Up 5 (screenshot: artifacts/lesson-presence-and-total/tracks-overview-counts.png).",
+        "27 lesson routes were opened and checked in-session (artifact: artifacts/lesson-presence-and-total/lesson-audit.ndjson)."
+      ]
+    }
+  ],
+  "frictions": [
+    "Browser console repeatedly reports React runtime error from login flow: \"Cannot update a component (Router) while rendering a different component (LoginForm)\" and Next.js smooth-scroll warning during route changes."
+  ],
+  "blockers": []
+}
