@@ -1,3 +1,75 @@
 # Large Features
 
-This lesson covers how to tackle large-scale refactors with a plan-driven methodology. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+When a feature touches dozens of files — a database migration, an API redesign, or a framework upgrade — a single Droid session is not the right approach. Large features need a multi-phase strategy where each phase is scoped, executed, and validated independently.
+
+## When to Go Multi-Phase
+
+Use multi-phase when your change hits any of these thresholds:
+
+- Touches **more than 20-30 files** across multiple modules
+- Requires **multiple coordinated changes** (schema + API + UI + tests)
+- Has **high risk of cascading breakage** if done all at once
+- Would produce a pull request too large to review effectively
+
+If the feature fits in a single focused session, keep it simple. Multi-phase adds overhead that only pays off at scale.
+
+<Quiz
+  question="When should you use a multi-phase approach instead of a single Droid session?"
+  options={[
+    "For any change that modifies more than one file",
+    "When the change touches 20-30+ files across multiple modules",
+    "Only when the project has no test suite",
+    "Whenever Droid suggests it automatically"
+  ]}
+  correctIndex={1}
+  explanation="Multi-phase is worth the overhead when changes span many files and modules, where a single session would produce an unreviewable diff and risk cascading failures."
+/>
+
+## Planning the Approach
+
+Start by writing a master plan before any code changes. The plan should break the work into phases where each phase:
+
+1. **Has a clear, testable deliverable** — "API endpoints return new schema" not "work on the API"
+2. **Can be validated independently** — tests pass, types check, build succeeds after each phase
+3. **Minimises cross-phase dependencies** — later phases build on earlier ones, not the reverse
+
+Write this plan in Spec Mode (`Shift+Tab`) so Droid helps you think through the breakdown without making changes.
+
+<Quiz
+  question="What is the purpose of writing a master plan before starting a large feature?"
+  options={[
+    "To generate documentation for stakeholders",
+    "To break the work into independently testable phases with clear deliverables",
+    "To estimate the exact number of lines of code",
+    "To let Droid auto-generate all the code at once"
+  ]}
+  correctIndex={1}
+  explanation="A master plan breaks work into phases with testable deliverables, so each phase can be validated independently before moving to the next."
+/>
+
+## Fresh Sessions Per Phase
+
+Start a **new Droid session for each phase**. Context from previous phases clutters the window and increases the chance of Droid referencing stale information. Each fresh session gets the current state of the codebase on disk, which already reflects all completed phases.
+
+Reference your master plan at the start of each session so Droid knows the overall goal and which phase it is executing.
+
+<Quiz
+  question="Why should you start a new Droid session for each phase of a large feature?"
+  options={[
+    "Droid cannot handle sessions longer than 5 minutes",
+    "Fresh sessions avoid stale context and give Droid the current codebase state",
+    "Each session costs less money",
+    "Droid automatically deletes previous sessions"
+  ]}
+  correctIndex={1}
+  explanation="Fresh sessions prevent accumulated context from causing confusion. Each new session reads the current codebase state, which includes all changes from completed phases."
+/>
+
+## Summary
+
+- Use multi-phase for changes spanning 20+ files or multiple coordinated modules
+- Write a master plan first using Spec Mode, breaking work into testable phases
+- Start a fresh Droid session per phase, referencing the master plan each time
+- Each phase should be independently validatable — tests pass, types check, build succeeds

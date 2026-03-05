@@ -1,3 +1,74 @@
 # Mission Control
 
-This lesson covers how to monitor and steer orchestrated multi-agent missions. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Once a mission is running, you are not a spectator. Mission Control is how you monitor progress, intervene when workers get stuck, and manage costs.
+
+## Monitoring Progress
+
+The orchestrator tracks each feature's status — pending, in progress, completed, or failed. Watch for these signals:
+
+- A worker session running unusually long without commits
+- A feature marked as failed or returned to the orchestrator
+- Milestone validation failing after all features are marked complete
+
+<Quiz
+  question="Which signal indicates a mission worker may need intervention?"
+  options={[
+    "The worker commits code every few minutes",
+    "The worker session runs unusually long without any commits",
+    "The milestone has more than 5 features",
+    "The worker is using a different model than you expected"
+  ]}
+  correctIndex={1}
+  explanation="A worker running for an extended period without commits is a sign it may be stuck, looping, or working on the wrong approach — all situations that benefit from your intervention."
+/>
+
+## Intervening and Redirecting
+
+When a worker is stuck or heading the wrong direction, intervene through the orchestrator:
+
+- **Unblocking** — Providing missing context or decisions the worker cannot make on its own
+- **Redirecting** — Reassigning a feature with updated instructions when the approach is not working
+- **Splitting** — Breaking an oversized feature into smaller pieces
+
+Intervene early. Catching a blocker quickly saves time and tokens compared to letting a stuck worker exhaust its session.
+
+<Quiz
+  question="What is the advantage of intervening early when a mission worker appears stuck?"
+  options={[
+    "It ensures the worker finishes faster than the time limit",
+    "Early intervention saves time and tokens compared to letting the worker exhaust its session",
+    "Workers cannot recover on their own under any circumstances",
+    "The orchestrator penalises late interventions"
+  ]}
+  correctIndex={1}
+  explanation="Catching and resolving a blocker early prevents the worker from burning through tokens on an unproductive approach. A quick course correction is much cheaper than a full retry."
+/>
+
+## Cost Estimation and Management
+
+The mission cost formula — **features + 2 × milestones** — gives you a baseline, but actual cost depends on complexity and retries. To manage costs:
+
+- Keep features small and well-scoped
+- Front-load planning to avoid mid-mission redesigns
+- Intervene early rather than letting stuck workers retry repeatedly
+
+<Quiz
+  question="What is the baseline cost formula for a mission?"
+  options={[
+    "Number of milestones × 3",
+    "Number of features + 2 × number of milestones",
+    "Number of workers × number of files changed",
+    "A flat rate per mission regardless of size"
+  ]}
+  correctIndex={1}
+  explanation="Mission cost is estimated as features + 2 × milestones. Each feature needs a worker session, and each milestone triggers orchestrator coordination and validation."
+/>
+
+## Summary
+
+- Monitor worker progress — watch for long-running sessions and failed features
+- Intervene early when workers are stuck: unblock, redirect, or split the work
+- Cost scales with features and milestones — keep features small and plan thoroughly
+- Front-load planning to avoid expensive course corrections mid-mission

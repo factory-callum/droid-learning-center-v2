@@ -1,3 +1,78 @@
 # Agent Readiness
 
-This lesson covers how to prepare your codebase so Droid can work autonomously. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Before asking Droid to work autonomously, make sure your codebase gives it fast, reliable feedback. Linters, type checkers, and a fast test suite are the guardrails that let Droid catch its own mistakes — without them, errors compound silently across files.
+
+## Why Tooling Matters for Droid
+
+Droid runs your linter, type checker, and tests after making changes. If those tools report a problem, Droid fixes it in the same session. If those tools are missing or slow, Droid either flies blind or stalls waiting for results.
+
+Three tools form the minimum feedback loop:
+
+- **Linter** (ESLint, Ruff, etc.) — Catches style issues and common bugs instantly
+- **Type checker** (TypeScript `tsc`, mypy, etc.) — Catches type mismatches before runtime
+- **Test suite** — Validates that behaviour hasn't broken
+
+<Quiz
+  question="Why are linters and type checkers important when working with Droid?"
+  options={[
+    "They make your code look nicer in the editor",
+    "They provide fast feedback so Droid can catch and fix its own mistakes",
+    "Droid refuses to run without them installed",
+    "They reduce the file size of your project"
+  ]}
+  correctIndex={1}
+  explanation="Linters and type checkers give Droid immediate feedback after each change, allowing it to self-correct errors in the same session rather than letting them propagate."
+/>
+
+## Fast Tests Are Critical
+
+A test suite that takes ten minutes to run defeats the purpose. Droid runs tests frequently — after edits, after refactors, before committing. Target test execution under 30 seconds for the files Droid is changing.
+
+Strategies for fast test feedback:
+
+- Use `--testPathPattern` or equivalent to run only relevant tests
+- Keep unit tests isolated from network and database calls
+- Use watch mode or incremental test runners where available
+
+<Quiz
+  question="What is the recommended target for test execution time when Droid is making changes?"
+  options={[
+    "Under 5 minutes",
+    "Under 30 seconds for affected files",
+    "Tests should be disabled during Droid sessions",
+    "Under 10 minutes for the full suite"
+  ]}
+  correctIndex={1}
+  explanation="Fast, targeted test runs (under 30 seconds) let Droid validate its changes frequently without stalling the session."
+/>
+
+## Document Your Setup in AGENTS.md
+
+Tell Droid how to run your tools by listing the commands in your `AGENTS.md` file. Include the lint command, the type check command, and the test command — with any flags Droid should use for fast, targeted runs.
+
+```markdown
+## Testing
+- Lint: `npm run lint`
+- Type check: `npx tsc --noEmit`
+- Test (targeted): `npx vitest run --testPathPattern <file>`
+```
+
+<Quiz
+  question="Where should you document your lint, type check, and test commands for Droid?"
+  options={[
+    "In a README.md file",
+    "In your CI configuration",
+    "In AGENTS.md",
+    "In the package.json description field"
+  ]}
+  correctIndex={2}
+  explanation="AGENTS.md is the file Droid reads to understand your project. Including your tooling commands there ensures Droid knows how to validate its own work."
+/>
+
+## Summary
+
+- Linters, type checkers, and tests give Droid a feedback loop to self-correct
+- Target test runs under 30 seconds for the files being changed
+- Document all tooling commands in `AGENTS.md` so Droid can run them automatically

@@ -1,3 +1,74 @@
 # Missions Overview
 
-This lesson covers how missions coordinate multiple agents across a shared goal. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Missions are Factory's system for orchestrating multi-agent work. When a project is too large for a single session or even a multi-phase approach, missions coordinate multiple worker agents executing features in parallel under an orchestrator.
+
+## What Missions Are
+
+A mission is a structured plan where an orchestrator breaks a large goal into **features** grouped into **milestones**. Each feature is assigned to a worker agent. The orchestrator manages dependencies, validates work, and coordinates handoffs.
+
+<Quiz
+  question="What is the role of the orchestrator in a mission?"
+  options={[
+    "It writes all the code for every feature",
+    "It breaks the goal into features, assigns workers, and validates results",
+    "It only runs tests after all work is done",
+    "It serves as a backup if a worker fails"
+  ]}
+  correctIndex={1}
+  explanation="The orchestrator plans the mission, assigns features to workers, manages dependencies between features, and validates work at milestone boundaries."
+/>
+
+## Starting a Mission
+
+Launch missions with the `/missions` slash command. You describe the high-level goal, and Droid enters a collaborative planning phase where you and the orchestrator define:
+
+- **Features** — Individual units of work (e.g., "Add user authentication", "Build dashboard API")
+- **Milestones** — Groups of features that form a logical checkpoint (e.g., "Backend Complete", "MVP Ready")
+- **Dependencies** — Which features must complete before others can start
+
+The planning phase is critical. A well-defined mission plan with clear feature boundaries produces better results than a vague goal with implicit dependencies.
+
+<Quiz
+  question="How do you start a mission in Droid?"
+  options={[
+    "Run `droid --mission start`",
+    "Use the /missions slash command",
+    "Create a missions.yaml file manually",
+    "Missions start automatically for large projects"
+  ]}
+  correctIndex={1}
+  explanation="The /missions slash command starts the mission planning process, where you collaborate with the orchestrator to define features, milestones, and dependencies."
+/>
+
+## Collaborative Planning
+
+Push back on the orchestrator's proposals during planning. If a feature is too large, ask for it to be split. The plan is a contract — once accepted, the orchestrator executes it. Good feature definitions are:
+
+- **Small enough** for one worker session to complete
+- **Independently testable** — each feature should leave the build passing
+- **Clearly scoped** — no ambiguity about what "done" means
+
+<Quiz
+  question="Why is the planning phase of a mission considered critical?"
+  options={[
+    "It determines the total cost of the mission",
+    "The plan acts as a contract — well-defined features with clear boundaries produce better results",
+    "Droid cannot start coding until planning is approved by an admin",
+    "Planning is optional but speeds up the orchestrator"
+  ]}
+  correctIndex={1}
+  explanation="The mission plan is a contract the orchestrator executes. Well-scoped features with clear boundaries and correct dependencies produce far better outcomes than rushing into execution."
+/>
+
+## Cost Estimation
+
+Missions have a cost formula: **number of features + 2 × number of milestones**. Each feature requires a worker session, and each milestone triggers orchestrator coordination plus validation. Keep this in mind when deciding how granular to make your plan — more features means more sessions, but too few features means oversized, risky work units.
+
+## Summary
+
+- Missions coordinate multiple worker agents executing features in parallel
+- Start with `/missions` and collaborate on the plan before execution begins
+- Define small, independently testable features grouped into milestones
+- Cost scales with features and milestones — balance granularity with overhead
