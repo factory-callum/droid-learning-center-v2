@@ -1,3 +1,77 @@
 # Reasoning Effort
 
-This lesson explains how to control the thinking depth Droid applies to your requests. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Reasoning effort controls how much thinking Droid invests in each response. Higher effort means deeper analysis and more careful planning. Lower effort means faster, more concise replies. You can adjust this to match the complexity of your current task.
+
+## The Five Levels
+
+Droid offers five reasoning effort levels:
+
+| Level | Thinking Depth | Use When |
+|-------|---------------|----------|
+| **Off** | No extended thinking | Quick factual lookups, simple questions |
+| **Low** | Minimal reasoning | Straightforward edits, renaming, formatting |
+| **Medium** | Balanced analysis | General coding tasks, standard features |
+| **High** | Deep reasoning | Complex debugging, architecture decisions |
+| **Max** | Maximum analysis | Critical multi-file refactors, subtle bugs |
+
+The default is typically Medium, which works well for most development tasks. You only need to adjust when the task demands it.
+
+<Quiz
+  question="What does reasoning effort control in Droid?"
+  options={[
+    "The number of files Droid can read",
+    "How much thinking Droid invests per response",
+    "The maximum response length",
+    "Which programming languages Droid supports"
+  ]}
+  correctIndex={1}
+  explanation="Reasoning effort controls the depth of analysis Droid applies. Higher levels mean more careful thinking, lower levels mean faster responses."
+/>
+
+## When to Use Each Level
+
+**Off and Low** — Use these for tasks where the answer is obvious and speed matters. Renaming a variable across a file, generating boilerplate, or answering "what does this function do?" do not need deep reasoning.
+
+**Medium** — Your everyday default. Handles feature implementation, writing tests, and standard debugging well.
+
+**High and Max** — Reserve these for problems where getting it wrong is costly. Think: redesigning a database schema, diagnosing a race condition, or planning a large refactor across dozens of files. The extra thinking time pays off in accuracy.
+
+<Quiz
+  question="Which reasoning effort level is best for diagnosing a subtle race condition?"
+  options={[
+    "Off",
+    "Low",
+    "Medium",
+    "High or Max"
+  ]}
+  correctIndex={3}
+  explanation="Race conditions require careful analysis of timing and state. High or Max effort gives Droid the thinking depth needed to trace these subtle bugs."
+/>
+
+## Adjusting Effort
+
+You can change reasoning effort through Droid's settings. This pairs well with model selection — you might use a top-tier model at High effort for planning, then switch to a faster model at Low effort for executing the plan.
+
+The key principle: match effort to complexity. Over-thinking simple tasks wastes time. Under-thinking hard problems produces mistakes that cost more time to fix.
+
+<Quiz
+  question="What is the recommended default reasoning effort level for most coding tasks?"
+  options={[
+    "Off",
+    "Low",
+    "Medium",
+    "Max"
+  ]}
+  correctIndex={2}
+  explanation="Medium is the balanced default that handles general coding tasks well. Adjust up for complex problems and down for trivial edits."
+/>
+
+## Summary
+
+- Reasoning effort has five levels: Off, Low, Medium, High, Max
+- Medium is the default — good for everyday coding tasks
+- Use High/Max for complex debugging, architecture, and multi-file refactors
+- Use Off/Low for quick lookups and straightforward edits
+- Pair effort level with model choice for optimal speed and accuracy

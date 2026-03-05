@@ -1,3 +1,80 @@
 # Choosing Models
 
-This lesson covers how to select the right model for each task in your workflow. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Droid supports multiple AI models, each with different strengths in speed, reasoning depth, and cost. Picking the right model for your task helps you get better results faster.
+
+## The Model Stack Rank
+
+Factory maintains a stack rank — a priority ordering from most capable to fastest:
+
+| Rank | Model | Best For |
+|------|-------|----------|
+| 1 | Opus 4.6 | Complex architecture, multi-file refactors, nuanced reasoning |
+| 2 | Opus 4.6 Fast | Same capability, lower latency — good default for most work |
+| 3 | Opus 4.5 | Strong reasoning at a lower cost tier |
+| 4 | GPT-5.1-Codex-Max | Alternative provider with strong code generation |
+| 5 | Sonnet 4.5 | Fast responses for simple edits, explanations, and quick tasks |
+
+Use top-ranked models for complex work and drop down when speed matters more.
+
+<Quiz
+  question="Which model is recommended for complex multi-file refactors?"
+  options={[
+    "Sonnet 4.5",
+    "GPT-5.1-Codex-Max",
+    "Opus 4.6",
+    "Opus 4.5"
+  ]}
+  correctIndex={2}
+  explanation="Opus 4.6 sits at the top of the stack rank and is recommended for complex architecture decisions and multi-file refactors."
+/>
+
+## Switching Models with /model
+
+Change models at any time with the `/model` slash command:
+
+```bash
+/model
+```
+
+Droid displays the available models and lets you pick one. The switch takes effect immediately — conversation history and project context carry over. Start with a powerful model for planning, then switch to a faster one for edits.
+
+<Quiz
+  question="What happens to your session context when you switch models with /model?"
+  options={[
+    "The session restarts from scratch",
+    "Context is preserved — the new model picks up where the old one left off",
+    "You need to re-send your previous prompts",
+    "Only the last 5 messages are kept"
+  ]}
+  correctIndex={1}
+  explanation="Switching models preserves your full conversation history and project context. The new model continues seamlessly from where you left off."
+/>
+
+## When to Switch
+
+Match the model to the complexity of what you are asking:
+
+- **Complex reasoning** (architecture decisions, debugging subtle issues) → Use top-ranked models like Opus 4.6
+- **Routine edits** (renaming, adding imports, simple refactors) → Use faster models like Sonnet 4.5
+- **Cost-sensitive workflows** (long sessions, repetitive tasks) → Drop to a lower-ranked model after the hard planning is done
+
+<Quiz
+  question="When is it a good idea to switch to a faster model mid-session?"
+  options={[
+    "When you are debugging a complex race condition",
+    "When the planning phase is done and you need straightforward edits",
+    "When you first start a new session",
+    "Never — always use the same model"
+  ]}
+  correctIndex={1}
+  explanation="After complex planning is done, switching to a faster model for routine edits saves time and cost without sacrificing quality."
+/>
+
+## Summary
+
+- Droid supports multiple models ranked by capability and speed
+- Use `/model` to switch mid-session without losing context
+- Match model capability to task complexity — powerful for planning, fast for edits
+- The stack rank runs from Opus 4.6 (most capable) to Sonnet 4.5 (fastest)

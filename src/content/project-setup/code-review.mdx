@@ -1,3 +1,85 @@
 # Code Review
 
-This lesson covers how to use Droid for automated code review. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+The `/review` command triggers an AI-powered code review directly in your Droid session. It analyses your changes, flags potential issues, and ranks findings by severity so you know what to fix first.
+
+## Running a Review
+
+Type `/review` in your Droid session to start a code review. Droid prompts you to select which type of review you want:
+
+- **Base branch** — Compares your current branch against the base branch (e.g., `main`). Ideal before opening a pull request.
+- **Uncommitted changes** — Reviews everything in your working directory that has not been committed yet. Useful for a quick sanity check before you commit.
+- **Commit review** — Reviews a specific commit by its hash. Good for examining a teammate's recent changes.
+
+```bash
+/review
+```
+
+Droid scans the diff, analyses each change, and presents findings grouped by file.
+
+<Quiz
+  question="Which review type should you use before opening a pull request?"
+  options={[
+    "Uncommitted changes",
+    "Commit review",
+    "Base branch review",
+    "Full repository scan"
+  ]}
+  correctIndex={2}
+  explanation="Base branch review compares your current branch against the target branch (e.g., main), showing exactly what the PR will introduce."
+/>
+
+## Severity Levels
+
+Every finding in a Droid review gets a severity from P0 to P3:
+
+| Severity | Meaning | Example |
+|----------|---------|---------|
+| **P0** | Critical — must fix | Security vulnerability, data loss risk |
+| **P1** | Important — should fix | Bug that affects correctness, missing error handling |
+| **P2** | Moderate — worth fixing | Performance issue, inconsistent naming |
+| **P3** | Minor — nice to have | Style nitpick, optional simplification |
+
+Focus on P0 and P1 findings first. P2 and P3 are worth addressing but should not block your merge if time is tight.
+
+<Quiz
+  question="What does a P0 severity finding indicate?"
+  options={[
+    "A minor style suggestion",
+    "A performance optimisation opportunity",
+    "A critical issue that must be fixed, like a security vulnerability",
+    "An optional code simplification"
+  ]}
+  correctIndex={2}
+  explanation="P0 is the highest severity — it flags critical issues like security vulnerabilities or data loss risks that must be resolved before merging."
+/>
+
+## Code Review in CI
+
+You can automate code reviews in your CI pipeline using headless mode:
+
+```bash
+droid exec "/review"
+```
+
+This runs the review non-interactively, making it easy to integrate into pull request workflows. The exit code reflects whether critical issues were found, so you can gate merges on review results.
+
+<Quiz
+  question="How do you run a Droid code review in a CI pipeline?"
+  options={[
+    "Install the IDE plugin on the CI server",
+    "Use droid exec with the /review command in headless mode",
+    "Manually trigger /review in a terminal on the CI server",
+    "Code reviews cannot be automated"
+  ]}
+  correctIndex={1}
+  explanation="Running droid exec with /review executes the review in headless mode, which works in CI pipelines without a TUI."
+/>
+
+## Summary
+
+- Use `/review` to run AI-powered code reviews in your session
+- Three review types: base branch, uncommitted changes, and commit review
+- Findings are ranked P0 (critical) through P3 (minor)
+- Automate reviews in CI with `droid exec "/review"`

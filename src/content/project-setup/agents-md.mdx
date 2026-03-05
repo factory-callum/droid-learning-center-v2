@@ -1,3 +1,86 @@
 # AGENTS.md
 
-This lesson covers how to write and maintain an AGENTS.md file for your project. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+`AGENTS.md` is a markdown file you place in your repository to give Droid (and other AI coding agents) a concise briefing about your project. Think of it as onboarding documentation — but written for an AI, not a human.
+
+## What to Include
+
+Keep your `AGENTS.md` focused and under 150 lines. Cover the essentials:
+
+- **Tech stack** — Languages, frameworks, key libraries
+- **Build and test commands** — How to install, build, lint, and run tests
+- **Architecture overview** — Directory structure, key patterns, naming conventions
+- **Coding conventions** — Style rules, import preferences, error handling patterns
+- **Off-limits areas** — Files or directories Droid should not modify
+
+```markdown
+# AGENTS.md
+## Stack
+TypeScript, Next.js 14, Tailwind CSS, Prisma
+## Commands
+- Install: `npm install`
+- Test: `npm test`
+- Lint: `npm run lint`
+## Conventions
+- Use `@/` path aliases for all imports
+- Prefer server components; add "use client" only when needed
+```
+
+<Quiz
+  question="What is the primary purpose of AGENTS.md?"
+  options={[
+    "To document your API endpoints for users",
+    "To give AI coding agents project context and conventions",
+    "To configure your CI/CD pipeline",
+    "To replace your README.md file"
+  ]}
+  correctIndex={1}
+  explanation="AGENTS.md provides AI coding agents like Droid with a concise project briefing — tech stack, commands, conventions, and architecture."
+/>
+
+## Where to Put It
+
+Place `AGENTS.md` at your repository root. Droid discovers it automatically using a hierarchy:
+
+1. **Current working directory** — Checked first
+2. **Parent directories** — Walks up to the repo root
+3. **Sub-folders** — Scans child directories for additional context
+4. **`~/.factory/`** — Your global user-level configuration
+
+This means you can have a global `AGENTS.md` in `~/.factory/` for personal defaults and a project-specific one at the repo root that takes priority.
+
+<Quiz
+  question="Where does Droid look first for an AGENTS.md file?"
+  options={[
+    "The ~/.factory/ directory",
+    "The parent directory of the repo",
+    "The current working directory",
+    "A remote configuration server"
+  ]}
+  correctIndex={2}
+  explanation="Droid checks the current working directory first, then walks up parent directories, checks sub-folders, and finally falls back to ~/.factory/."
+/>
+
+## Cross-Agent Compatibility
+
+`AGENTS.md` is not exclusive to Droid. Other AI coding tools — Cursor, Aider, Copilot — also recognise this file. Writing one gives you a single source of truth that works across multiple tools, so your project conventions stay consistent regardless of which agent your team uses.
+
+<Quiz
+  question="How long should an AGENTS.md file be?"
+  options={[
+    "As long as possible to cover every detail",
+    "Under 150 lines — concise and focused",
+    "Exactly 10 lines",
+    "At least 500 lines for enterprise projects"
+  ]}
+  correctIndex={1}
+  explanation="Keep AGENTS.md under 150 lines. A concise file ensures Droid reads the most important context without wasting token budget on filler."
+/>
+
+## Summary
+
+- `AGENTS.md` gives Droid project context: stack, commands, conventions, and architecture
+- Place it at your repo root; Droid discovers it via CWD → parents → sub-folders → `~/.factory/`
+- Keep it under 150 lines — concise beats comprehensive
+- It works with other AI tools too, making it a single source of truth

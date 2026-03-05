@@ -1,3 +1,76 @@
 # IDE Plugin
 
-This lesson covers how to install and configure the Droid IDE plugin. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+The Droid IDE plugin connects your editor to Droid so it can see what you see — open files, cursor position, selected text, and diagnostics. This makes Droid's responses more accurate without you manually describing what you are looking at.
+
+## What the Plugin Provides
+
+With the plugin installed, Droid automatically receives:
+
+- **Open files** — Which files you have open in your editor tabs
+- **Active file and cursor** — The file you are editing and where your cursor sits
+- **Selected text** — Any highlighted code, so you can say "refactor this" without pasting
+- **Diagnostics** — Linting errors, type errors, and warnings from your editor
+
+Instead of typing "fix the TypeScript error on line 42 of src/utils/parse.ts," select the error and say "fix this."
+
+<Quiz
+  question="What context does the IDE plugin automatically share with Droid?"
+  options={[
+    "Only your clipboard contents",
+    "Open files, cursor position, selected text, and diagnostics",
+    "Your entire file system",
+    "Only the file you last saved"
+  ]}
+  correctIndex={1}
+  explanation="The IDE plugin shares your open files, cursor position, selected text, and editor diagnostics — giving Droid rich context without manual effort."
+/>
+
+## Installing the Plugin
+
+Install the Droid extension from your editor's marketplace:
+
+- **VS Code** — Search for "Droid" in the Extensions panel and click Install
+- **JetBrains IDEs** — Find "Droid" in the Plugins marketplace (Settings → Plugins)
+
+After installation, the plugin connects to your running Droid session automatically. A status indicator in your editor's status bar confirms the connection.
+
+<Quiz
+  question="How do you install the Droid IDE plugin in VS Code?"
+  options={[
+    "Run `npm install droid-plugin` in your terminal",
+    "Download it from the Factory website",
+    "Search for 'Droid' in the VS Code Extensions panel",
+    "It comes pre-installed with Droid"
+  ]}
+  correctIndex={2}
+  explanation="The Droid plugin is installed from the VS Code Extensions marketplace. Search for 'Droid' and click Install."
+/>
+
+## Using the Plugin Effectively
+
+Once installed, the plugin works in the background. A few tips:
+
+- **Select code before prompting** — Highlight the section you want Droid to work on for more precise results.
+- **Keep relevant files open** — Droid sees your open tabs, giving it useful cross-file context.
+- **Watch the diagnostics** — Droid sees your editor errors too. Ask "fix the errors in this file" and it knows exactly what to address.
+
+<Quiz
+  question="How can you help Droid give more accurate responses when using the IDE plugin?"
+  options={[
+    "Close all files except the one you are editing",
+    "Keep relevant files open and select the code you want Droid to work on",
+    "Disable all editor extensions",
+    "Always type the full file path in your prompt"
+  ]}
+  correctIndex={1}
+  explanation="Keeping related files open gives Droid cross-file context, and selecting specific code narrows the scope for more precise responses."
+/>
+
+## Summary
+
+- The IDE plugin gives Droid visibility into your editor: open files, cursor, selections, and diagnostics
+- Install it from your editor's extension marketplace (VS Code, JetBrains)
+- Select code before prompting to narrow Droid's scope
+- Keep related files open so Droid has cross-file context automatically
