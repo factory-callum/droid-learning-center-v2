@@ -3,6 +3,7 @@ import { CalloutBox } from "@/components/CalloutBox";
 import { Quiz } from "@/components/Quiz";
 import { ExpandableExample } from "@/components/ExpandableExample";
 import { CodeBlock } from "@/components/CodeBlock";
+import { VideoPlaceholder } from "@/components/VideoPlaceholder";
 import type { ComponentPropsWithoutRef } from "react";
 
 /** Shape of props on a code element rendered by rehype-pretty-code. */
@@ -146,6 +147,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Quiz,
     ExpandableExample,
     CodeBlock,
+    VideoPlaceholder,
     ...components,
   };
 }
