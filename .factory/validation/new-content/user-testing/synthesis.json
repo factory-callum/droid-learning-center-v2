@@ -1,27 +1,24 @@
 {
   "milestone": "new-content",
-  "round": 1,
-  "status": "fail",
+  "round": 2,
+  "status": "pass",
   "assertionsSummary": {
-    "total": 6,
-    "passed": 5,
-    "failed": 1,
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
     "blocked": 0
   },
   "passedAssertions": [
-    "VAL-LESSON-011",
-    "VAL-LESSON-012",
-    "VAL-LESSON-013",
-    "VAL-LESSON-015",
-    "VAL-LESSON-016"
+    "VAL-LESSON-014"
   ],
-  "failedAssertions": [
+  "failedAssertions": [],
+  "blockedAssertions": [],
+  "appliedUpdates": [
     {
-      "id": "VAL-LESSON-014",
-      "reason": "Track name does not match assertion text (expected \"Customization & Automation\", observed \"Customization\")."
+      "target": "user-testing.md",
+      "description": "Added a known-quirk note to ensure validations start from droid-learning-center-v2, avoiding route mismatches from similarly named sibling repo.",
+      "source": "setup"
     }
   ],
-  "blockedAssertions": [],
-  "appliedUpdates": [],
-  "previousRound": null
+  "previousRound": "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/new-content/user-testing/synthesis.round1.json"
 }

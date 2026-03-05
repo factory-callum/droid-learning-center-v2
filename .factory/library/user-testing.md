@@ -35,6 +35,7 @@ Testing surface, tools, setup steps, and known quirks for manual validation.
 - During browser validation, Track progress updates can emit non-blocking React hydration mismatch warnings because server-rendered 0% differs from client localStorage state; treat as known noise unless UI state is incorrect.
 - After bulk completion changes (e.g., full-certification setup), `/profile` can briefly show a transient `Loading...` state before badges/progress settle. Wait for final rendered state before capturing assertion evidence.
 - Droid Whisperer confetti is short-lived (~4s); for celebration assertions, wait for `[data-testid='confetti-container']` and capture evidence immediately.
+- This workspace has sibling repos with similar names; always start the dev server from `/Users/callummiles/Documents/code/droid-learning-center-v2` (not `/Users/callummiles/Documents/code/droid-learning-center`) to avoid validating the wrong app surface/routes.
 
 ## Flow Validator Guidance: web-ui
 - Use only your assigned account email and data namespace in notes/screenshots.
