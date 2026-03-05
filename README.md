@@ -1,6 +1,6 @@
 # Droid Learning Center
 
-A standalone web application that teaches developers how to use Factory's AI coding agent, Droid. The Learning Center provides 15 interactive lessons across 5 structured tracks, progressing from fundamentals to advanced multi-agent orchestration.
+A standalone web application that teaches developers how to use Factory's AI coding agent, Droid. The Learning Center provides 27 interactive micro-lessons across 5 structured tracks, progressing from fundamentals to advanced multi-agent orchestration. Each lesson is 200-500 words of short, practical content with 2-4 quizzes and a video placeholder for future video embedding.
 
 ## Tech Stack
 
@@ -66,26 +66,27 @@ src/
 
 ## Learning Tracks
 
-The curriculum is organized into 5 tracks with 15 lessons total.
+The curriculum is organized into 5 tracks with 27 lessons total.
 
-**Track 1 -- Getting Started** (3 lessons, free)
-Fundamentals of Factory and Droid, from installation through first session and effective prompting patterns.
+**Track 1 -- First Session** (6 lessons, free)
+Getting up and running with Droid: Installing Droid, Login & UI Tour, Your First Command, Keyboard Shortcuts, Settings & Preferences, Slash Commands.
 
-**Track 2 -- Project Setup** (3 lessons, free)
-Project configuration for AI-assisted development, including AGENTS.md authoring, code review, and model selection.
+**Track 2 -- Project Setup** (5 lessons, free)
+Project configuration for AI-assisted development: AGENTS.md, Choosing Models, Reasoning Effort, IDE Plugin, Code Review.
 
-**Track 3 -- Workflow Optimization** (3 lessons, requires login)
-Power-user workflows covering specification mode, auto-run, and combined productivity techniques.
+**Track 3 -- Daily Workflow** (6 lessons, requires login)
+Core day-to-day techniques: Effective Prompting, Context Management, Specification Mode, Auto-Run, Working with Tests, Debugging with Droid.
 
-**Track 4 -- Advanced Configuration** (4 lessons, requires login)
-Extending Droid with MCP integrations, custom droids, skills, and lifecycle hooks.
+**Track 4 -- Customization & Automation** (5 lessons, requires login)
+Extending Droid to fit your workflow: Custom Droids, Skills, Hooks, Headless Droid, MCP Basics.
 
-**Track 5 -- Scaling Up** (2 lessons, requires login)
-Large-scale feature implementation and multi-agent mission orchestration for enterprise projects.
+**Track 5 -- Scaling Up** (5 lessons, requires login)
+Tackling large-scale work: Agent Readiness, Large Features, Multi-Phase Implementation, Missions Overview, Mission Control.
 
 ## Features
 
-- **Interactive quizzes** embedded in lessons with immediate feedback
+- **Quiz-heavy interactive format** with 2-4 quizzes per lesson for active learning
+- **VideoPlaceholder component** for future video content embedding alongside each lesson
 - **Expandable examples** for supplementary code and configuration samples
 - **Progress tracking** persisted to localStorage with per-track and overall completion
 - **Badge system** awarding track-specific badges and a "Droid Whisperer" certification for full completion
