@@ -1,0 +1,46 @@
+{
+  "milestone": "content-integration",
+  "round": 1,
+  "status": "pass",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && npx eslint .",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "failedFeatures": []
+  },
+  "blockingIssues": [],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Update lesson-content guidance to match rendering architecture: MDX lessons should start with <VideoPlaceholder /> (without an in-file H1) because LessonView renders the canonical lesson title H1.",
+      "evidence": "Mission AGENTS guidance still mandates VideoPlaceholder after an MDX H1, while LessonView already renders <h1>{lesson.title}</h1> and content-integration-verification removed MDX # headings from all 27 lessons to fix duplicate titles.",
+      "isSystemic": true
+    },
+    {
+      "target": "skills",
+      "suggestion": "Reconcile skill assignment/discoverability for platform-worker so feature metadata, mission guidance, and runtime skill resolution agree.",
+      "evidence": "Feature metadata references platform-worker, workers report falling back to mission-worker-base, mission AGENTS notes platform-worker not found, and a platform-worker SKILL.md still exists.",
+      "isSystemic": true
+    }
+  ],
+  "rejectedObservations": [],
+  "previousRound": null
+}

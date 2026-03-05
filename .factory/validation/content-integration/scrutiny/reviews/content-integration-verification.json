@@ -1,0 +1,26 @@
+{
+  "featureId": "content-integration-verification",
+  "reviewedAt": "2026-03-05T20:19:37Z",
+  "commitId": "5ed7b79e9ed7a2881c1c917f32b5b0aeb4357886",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The commit cleanly removes duplicated top-level lesson headings from all 27 MDX files, which matches the existing LessonView H1 rendering and resolves the duplicate-title rendering defect without introducing functional regressions in the touched content files.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Mission guidance still says each lesson MDX should place VideoPlaceholder after an in-file H1, but this feature intentionally removed MDX H1s across all lessons because LessonView already renders the page H1. Shared guidance should be updated to avoid future contradictory edits.",
+      "evidence": "Mission AGENTS.md lines 39, 46, and 87 require VideoPlaceholder after H1 in MDX; src/components/LessonView.tsx:85 renders <h1>{lesson.title}</h1>; commit 5ed7b79 removes the opening '# Title' lines from all 27 MDX files (e.g., src/content/first-session/installing-droid.mdx now starts at line 1 with <VideoPlaceholder />)."
+    },
+    {
+      "area": "skills",
+      "observation": "Feature metadata references platform-worker, but worker execution fell back to mission-worker-base and recorded a deviation for not invoking platform-worker. Skill discoverability/assignment appears inconsistent with runtime behavior and should be reconciled.",
+      "evidence": "Feature entry skillName is platform-worker; handoff file lines 97-98 records deviation ('Invoke platform-worker skill' -> used mission-worker-base); mission AGENTS.md line 65 states platform-worker is not found, while .factory/skills/platform-worker/SKILL.md line 2 defines name: platform-worker."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review passed. The implemented fix in commit 5ed7b79 is scoped and correct for the detected integration issue (duplicate H1 headings) and aligns with the rendered lesson layout. No blocking or non-blocking code defects were found in the patch itself; two shared-state documentation/skill-alignment gaps were identified for follow-up."
+}
