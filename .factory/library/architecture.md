@@ -46,10 +46,10 @@ src/
 │   └── CodeBlock.tsx
 ├── content/              # MDX lesson content + track definitions
 │   ├── tracks.ts         # Track/lesson metadata and ordering
-│   ├── getting-started/       # Track 1 lessons
+│   ├── first-session/         # Track 1 lessons
 │   ├── project-setup/         # Track 2 lessons
-│   ├── workflow-optimization/ # Track 3 lessons
-│   ├── advanced-configuration/ # Track 4 lessons
+│   ├── daily-workflow/        # Track 3 lessons
+│   ├── customization/         # Track 4 lessons
 │   └── scaling-up/            # Track 5 lessons
 └── lib/                  # Utilities
     ├── auth.tsx          # Auth context + localStorage

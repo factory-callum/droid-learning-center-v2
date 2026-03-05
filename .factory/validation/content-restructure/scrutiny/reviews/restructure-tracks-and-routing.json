@@ -1,0 +1,26 @@
+{
+  "featureId": "restructure-tracks-and-routing",
+  "reviewedAt": "2026-03-05T19:05:34Z",
+  "commitId": "e746dcf",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The implementation matches the feature description and expected behavior: tracks/lessons were restructured to 27 lessons across 5 renamed tracks, the lesson import map was expanded to 27 entries, profile/landing stats were updated, old content directories were removed, new directories and 27 stub MDX files were created, and route generation remains aligned with the new lesson paths.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The worker initially read files from the off-limits sibling repo before correcting to -v2 after reading AGENTS guidance, suggesting the startup procedure should force early repository-path verification before any repo file reads.",
+      "evidence": "worker-transcripts.jsonl skeleton lines 28 and 33 read /Users/callummiles/Documents/code/droid-learning-center/.factory/services.yaml and /Users/callummiles/Documents/code/droid-learning-center/README.md; line 39 then corrects to /Users/callummiles/Documents/code/droid-learning-center-v2."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Shared architecture docs are stale after this restructure and still describe removed content directories/slugs, which can mislead future workers during navigation and content updates.",
+      "evidence": ".factory/library/architecture.md lines 49, 51, 52 still list getting-started/, workflow-optimization/, and advanced-configuration/ even though this feature migrated to first-session/, daily-workflow/, and customization/."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed commit e746dcf and the worker transcript skeleton for restructure-tracks-and-routing. No blocking or non-blocking code defects were identified for feature scope; the feature passes review. Logged two shared-state observations (startup path-verification workflow and stale architecture library entries)."
+}
