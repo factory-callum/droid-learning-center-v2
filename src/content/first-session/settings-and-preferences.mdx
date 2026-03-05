@@ -1,3 +1,80 @@
 # Settings & Preferences
 
-This lesson covers how to customise Droid defaults and preferences. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Droid ships with sensible defaults, but you can customise its behaviour to match your workflow. The `/settings` command is your entry point for configuration.
+
+## Opening Settings
+
+Type `/settings` in the Droid input area and press Enter:
+
+```
+/settings
+```
+
+This opens an interactive settings panel where you can browse and modify configuration options. Changes take effect immediately in your current session and persist across future sessions.
+
+<Quiz
+  question="How do you access Droid's configuration?"
+  options={[
+    "Edit a config file in ~/.droid/",
+    "Type `/settings` in the Droid input area",
+    "Pass flags when starting Droid",
+    "Use the Factory web dashboard"
+  ]}
+  correctIndex={1}
+  explanation="The `/settings` command opens an interactive panel where you can browse and modify all Droid configuration options."
+/>
+
+## What You Can Configure
+
+Key settings you can adjust:
+
+- **Model selection** — Choose which AI model Droid uses. Different models offer trade-offs between speed, cost, and capability. You can also change models mid-session with `/model`.
+- **Reasoning effort** — Control how deeply Droid thinks before responding. Options range from Off to Max — lower effort is faster, higher effort produces more thorough analysis.
+- **Auto-Run level** — Set the default autonomy level (Low, Medium, High) that determines how many actions Droid takes without asking for confirmation.
+- **Theme and display** — Adjust how Droid renders output in your terminal.
+
+<CalloutBox type="tip">
+Start with the defaults and adjust as you develop preferences. Most users only change model selection and Auto-Run level in their first week.
+</CalloutBox>
+
+## Configuration Locations
+
+Droid stores settings in a JSON configuration file. There are two scopes:
+
+- **User-level** — Settings in `~/.factory/` apply to all your sessions across every project.
+- **Project-level** — Settings in your project's `.factory/` directory override user-level defaults for that specific repository.
+
+This layered approach lets you set global preferences while customising behaviour per project. For example, you might use a faster model by default but switch to a more capable one for complex codebases.
+
+<Quiz
+  question="If you set a model in your project's .factory/ directory and a different model in ~/.factory/, which takes precedence?"
+  options={[
+    "The user-level (~/.factory/) setting always wins",
+    "The project-level (.factory/) setting overrides the user-level",
+    "Droid asks you to choose each time",
+    "The most recently changed setting wins"
+  ]}
+  correctIndex={1}
+  explanation="Project-level settings in `.factory/` override user-level settings in `~/.factory/`, letting you customise behaviour per repository."
+/>
+
+<Quiz
+  question="Which of these is NOT configurable through Droid's settings?"
+  options={[
+    "AI model selection",
+    "Reasoning effort level",
+    "Your GitHub authentication token",
+    "Auto-Run autonomy level"
+  ]}
+  correctIndex={2}
+  explanation="Droid settings cover model selection, reasoning effort, Auto-Run level, and display preferences. Authentication tokens are managed separately through the Factory login flow."
+/>
+
+## Summary
+
+- Type `/settings` to open the interactive configuration panel
+- Configure model, reasoning effort, Auto-Run level, and display options
+- User-level settings live in `~/.factory/`; project-level settings in `.factory/` override them
+- Start with defaults and adjust as you learn your preferences

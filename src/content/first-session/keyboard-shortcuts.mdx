@@ -1,3 +1,88 @@
 # Keyboard Shortcuts
 
-This lesson covers the essential keyboard shortcuts for navigating Droid. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Droid's terminal interface is controlled entirely through keyboard shortcuts. Learning these core shortcuts makes your sessions faster and more fluid.
+
+## Essential Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| **Enter** | Send your current prompt to Droid |
+| **Shift+Enter** | Add a new line without sending (for multi-line prompts) |
+| **Shift+Tab** | Cycle between input modes (Normal → Spec Mode → Auto-Run levels) |
+| **Ctrl+C** | Interrupt Droid mid-task or exit the session |
+| **?** | Show the full keyboard shortcuts help menu |
+
+These five shortcuts cover everything you need for day-to-day use.
+
+<Quiz
+  question="Which shortcut sends your prompt to Droid?"
+  options={[
+    "Ctrl+Enter",
+    "Shift+Enter",
+    "Enter",
+    "Tab"
+  ]}
+  correctIndex={2}
+  explanation="Press Enter to send your prompt. Use Shift+Enter when you need to add a new line without sending."
+/>
+
+## Multi-line Prompts
+
+Sometimes you need prompts that span multiple lines — pasting error messages, describing multi-step tasks, or including code snippets. Press **Shift+Enter** to insert a line break. Your prompt stays in the input area until you press **Enter** to send it.
+
+This is particularly useful when providing Droid with structured context:
+
+```
+Fix the failing test in src/utils/parser.test.ts.
+Here's the error output:
+
+TypeError: Cannot read properties of undefined (reading 'map')
+  at parseTokens (src/utils/parser.ts:42:18)
+```
+
+<Quiz
+  question="How do you write a multi-line prompt without sending it?"
+  options={[
+    "Press Enter twice",
+    "Press Shift+Enter to add line breaks",
+    "Press Tab to indent",
+    "Wrap the prompt in triple backticks"
+  ]}
+  correctIndex={1}
+  explanation="Shift+Enter inserts a line break in your prompt. The prompt is only sent when you press Enter."
+/>
+
+## Switching Modes with Shift+Tab
+
+**Shift+Tab** cycles through Droid's operating modes:
+
+- **Normal** — Default mode. Droid asks for confirmation before running most actions.
+- **Spec Mode** — Read-only analysis mode. Droid plans without executing, so you can review before committing to changes.
+- **Auto-Run** — Droid executes actions with increasing autonomy (Low, Medium, High). Higher levels require fewer confirmations.
+
+You'll explore Spec Mode and Auto-Run in detail in later lessons. For now, know that Shift+Tab is how you switch between them.
+
+## Getting Help
+
+Press **?** at any time to display the full shortcuts reference directly in your terminal. This overlay lists every available keybinding and what it does — useful when you forget a shortcut mid-session.
+
+<Quiz
+  question="What does Shift+Tab do in Droid?"
+  options={[
+    "Autocompletes the current command",
+    "Cycles between input modes (Normal, Spec Mode, Auto-Run)",
+    "Indents the current line",
+    "Opens the settings panel"
+  ]}
+  correctIndex={1}
+  explanation="Shift+Tab cycles through Droid's operating modes: Normal, Spec Mode, and Auto-Run levels."
+/>
+
+## Summary
+
+- **Enter** sends, **Shift+Enter** adds a new line
+- **Shift+Tab** cycles between Normal, Spec Mode, and Auto-Run
+- **Ctrl+C** interrupts or exits
+- **?** opens the shortcuts help overlay

@@ -1,3 +1,73 @@
 # Installing Droid
 
-This lesson covers how to download and install Droid on your machine. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Droid is Factory's AI coding agent that runs directly in your terminal. Before you can start a session, you need to install it on your machine.
+
+## Install via the Install Script
+
+The fastest way to install Droid is with the official install script:
+
+```bash
+curl -fsSL https://factory.ai/install | sh
+```
+
+This downloads the latest release binary and adds it to your PATH. It works on macOS and Linux out of the box.
+
+## Install via npm
+
+If you prefer managing Droid through npm, install it globally:
+
+```bash
+npm install -g @anthropic-ai/droid
+```
+
+This approach works well if you already use Node.js and want npm to handle updates.
+
+<Quiz
+  question="What is the recommended way to install Droid?"
+  options={[
+    "Download a .zip from the website",
+    "Run the curl install script or use npm install",
+    "Clone the GitHub repository and build from source",
+    "Install via the Mac App Store"
+  ]}
+  correctIndex={1}
+  explanation="Droid is installed via `curl -fsSL https://factory.ai/install | sh` or `npm install -g @anthropic-ai/droid`."
+/>
+
+## Verify Your Installation
+
+After installing, confirm Droid is available by checking the version:
+
+```bash
+droid --version
+```
+
+You should see a version number printed to your terminal. If you get a "command not found" error, make sure the install directory is on your `PATH`.
+
+<CalloutBox type="tip">
+If `droid --version` fails after a successful install, try opening a new terminal window. Your shell needs to reload its PATH to pick up the new binary.
+</CalloutBox>
+
+## Staying Up to Date
+
+Droid updates frequently with new capabilities. To update, re-run the same install command you used initially — it will replace your current version with the latest release.
+
+<Quiz
+  question="How do you verify Droid is installed correctly?"
+  options={[
+    "Run `droid verify`",
+    "Run `droid --version`",
+    "Run `droid doctor`",
+    "Check the Applications folder"
+  ]}
+  correctIndex={1}
+  explanation="Running `droid --version` prints the installed version number, confirming the binary is on your PATH and working."
+/>
+
+## Summary
+
+- Install Droid via `curl -fsSL https://factory.ai/install | sh` or `npm install -g @anthropic-ai/droid`
+- Verify with `droid --version`
+- Re-run the install command to update to the latest version

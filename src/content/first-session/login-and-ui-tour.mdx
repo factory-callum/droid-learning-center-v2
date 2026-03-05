@@ -1,3 +1,64 @@
 # Login & UI Tour
 
-This lesson walks you through authenticating with Droid and touring the terminal interface. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Once Droid is installed, launch it by running `droid` in your terminal. Your first session starts with authentication, then drops you into the interactive interface.
+
+## Starting Droid
+
+Open your terminal, navigate to any project directory, and run:
+
+```bash
+droid
+```
+
+On first launch, Droid prompts you to authenticate with your Factory account. Follow the browser-based login flow — once authenticated, your credentials are cached locally so you won't need to log in again.
+
+<Quiz
+  question="How do you start a Droid session?"
+  options={[
+    "Run `droid start` in your terminal",
+    "Run `droid` in your terminal",
+    "Open the Factory desktop app",
+    "Run `factory login` first, then `droid`"
+  ]}
+  correctIndex={1}
+  explanation="Simply running `droid` in your terminal starts an interactive session. Authentication happens automatically on first launch."
+/>
+
+## The Interface Layout
+
+Droid runs entirely in your terminal. The interface has three key areas:
+
+- **Input area** — The bottom of the screen where you type prompts and commands. This is where you tell Droid what to do.
+- **Conversation view** — The main area showing Droid's responses, tool calls, file edits, and terminal output. Each action Droid takes is displayed here in real time.
+- **Status indicators** — Information about the current model, token usage, and session state appears at the edges of the interface.
+
+<CalloutBox type="info">
+Droid reads your project context automatically. It looks at your repository structure, `AGENTS.md`, and nearby files to understand what you're working on.
+</CalloutBox>
+
+## How a Session Works
+
+Each session is a conversation. You type a prompt, Droid reads your project context, generates a plan, and executes it — editing files, running commands, and reading output. You can interrupt, redirect, or ask follow-up questions at any point.
+
+Droid operates in your actual project directory. When it edits files, those edits happen on your local file system. When it runs commands, they execute in your shell. Everything is real and reversible via git.
+
+<Quiz
+  question="Where does Droid make file edits during a session?"
+  options={[
+    "In a sandboxed virtual environment",
+    "In a cloud workspace synced later",
+    "Directly on your local file system",
+    "In a temporary branch that must be merged"
+  ]}
+  correctIndex={2}
+  explanation="Droid edits files directly on your local file system. Changes are real and immediate, and you can revert them with standard git commands."
+/>
+
+## Summary
+
+- Run `droid` in your project directory to start a session
+- Authenticate once via browser — credentials are cached locally
+- The interface shows your input area, conversation view, and status indicators
+- Droid operates directly on your local files and shell

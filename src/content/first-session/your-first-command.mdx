@@ -1,3 +1,71 @@
 # Your First Command
 
-This lesson guides you through running your first Droid command. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+With Droid running, it's time to give it a task. Type a natural language prompt, press Enter, and watch Droid work through the problem step by step.
+
+## Writing a Prompt
+
+At the input area, type what you want Droid to do. Be specific — include file paths, describe the desired outcome, and mention any constraints. For your first command, try something concrete:
+
+```
+Add a .gitignore file that excludes node_modules, dist, and .env files
+```
+
+Press **Enter** to send. Droid reads your project context, plans the approach, and begins executing.
+
+<Quiz
+  question="What makes a good first prompt for Droid?"
+  options={[
+    "A vague request like 'make my code better'",
+    "A specific task with clear outcomes like 'add a .gitignore excluding node_modules'",
+    "A multi-paragraph essay describing your entire project",
+    "A single word like 'refactor'"
+  ]}
+  correctIndex={1}
+  explanation="Specific prompts with clear outcomes give Droid the context it needs to produce accurate results on the first try."
+/>
+
+## Watching Droid Work
+
+After you send a prompt, Droid shows each step it takes in the conversation view:
+
+1. **Reading files** — Droid examines relevant files in your project to understand the current state.
+2. **Planning** — It determines what changes to make and in what order.
+3. **Executing** — File edits, terminal commands, and other actions appear in real time. You see exactly what Droid creates, modifies, or runs.
+4. **Reporting** — Droid summarizes what it did and highlights anything that needs your attention.
+
+Every tool call — file reads, writes, and shell commands — is shown transparently. Nothing happens behind the scenes.
+
+<CalloutBox type="try">
+After Droid finishes, run `git diff` to review exactly what changed. This gives you full visibility and the ability to revert anything.
+</CalloutBox>
+
+## Understanding the Response
+
+Droid's response includes the reasoning behind its decisions, not just the final output. If it chose one approach over another, it explains why. If something looks off, you can ask follow-up questions in the same session:
+
+```
+Why did you use a separate .env.example file instead of adding .env to .gitignore directly?
+```
+
+Droid maintains full conversational context, so follow-ups build on what came before.
+
+<Quiz
+  question="What should you do after Droid completes a task?"
+  options={[
+    "Close the terminal immediately",
+    "Review the changes with `git diff` and ask follow-up questions if needed",
+    "Restart Droid to clear the session",
+    "Nothing — Droid automatically commits the changes"
+  ]}
+  correctIndex={1}
+  explanation="Reviewing changes with `git diff` gives you full visibility. You can ask follow-up questions in the same session to refine the result."
+/>
+
+## Summary
+
+- Type a specific, descriptive prompt and press Enter
+- Watch Droid read files, plan, execute, and report — all visible in real time
+- Review changes with `git diff` after completion
+- Ask follow-up questions to refine or extend the result
