@@ -1,3 +1,89 @@
 # Hooks
 
-This lesson covers how to automate lifecycle events with deterministic shell hooks. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Hooks let you run shell commands automatically at specific points in Droid's lifecycle. They are deterministic — unlike Droid's AI-driven decisions, hooks execute the exact command you define, every time, with no variation.
+
+## Lifecycle Events
+
+Droid exposes several lifecycle events you can attach hooks to:
+
+| Event | When It Fires |
+|---|---|
+| `PreToolUse` | Before Droid executes any tool (read, edit, execute, etc.) |
+| `PostToolUse` | After a tool finishes executing |
+| `UserPromptSubmit` | When you send a message to Droid |
+| `Notification` | When Droid generates a notification |
+| `Stop` | When Droid finishes its response |
+| `SessionStart` | When a new Droid session begins |
+| `SessionEnd` | When a session is closed |
+
+Each event gives your hook access to context about what triggered it — the tool name, file paths, or prompt text — so your command can make decisions based on real data.
+
+<Quiz
+  question="When does the PreToolUse hook fire?"
+  options={[
+    "After Droid finishes executing a tool",
+    "Before Droid executes any tool",
+    "When you type a slash command",
+    "When Droid encounters an error"
+  ]}
+  correctIndex={1}
+  explanation="PreToolUse fires before Droid executes any tool, giving your hook a chance to run a command (like validation or logging) before the action happens."
+/>
+
+## Configuring Hooks
+
+Set up hooks using the `/hooks` slash command in a Droid session. This opens an interactive configuration where you select the lifecycle event and provide the shell command to run.
+
+Hooks are stored in your settings file (`settings.json`), which means they persist across sessions. You can define hooks at two levels:
+
+- **User-level** — Applies to all your Droid sessions across every project
+- **Project-level** — Stored in the project's `.factory/` configuration, shared with your team
+
+<Quiz
+  question="How do you configure a new hook in Droid?"
+  options={[
+    "Edit the hooks.yaml file manually",
+    "Use the /hooks slash command",
+    "Add a hooks section to AGENTS.md",
+    "Run droid hooks --add in the terminal"
+  ]}
+  correctIndex={1}
+  explanation="The /hooks slash command opens an interactive configuration where you select the event and provide the shell command to execute."
+/>
+
+## Practical Use Cases
+
+Hooks are powerful for enforcing team standards automatically:
+
+- **PreToolUse on file edits** — Run a linter before Droid modifies a file, blocking the edit if linting fails
+- **PostToolUse** — Trigger tests after Droid writes code to catch regressions immediately
+- **SessionStart** — Pull the latest main branch or install dependencies when starting a session
+- **Stop** — Run `git diff --stat` when Droid finishes, so you see a summary of all changes
+
+```bash
+# Example: Run ESLint after every file edit
+# Event: PostToolUse
+# Command:
+npx eslint --fix $DROID_FILE_PATH
+```
+
+<Quiz
+  question="Which hook event would you use to automatically run tests after Droid writes code?"
+  options={[
+    "PreToolUse",
+    "PostToolUse",
+    "SessionStart",
+    "UserPromptSubmit"
+  ]}
+  correctIndex={1}
+  explanation="PostToolUse fires after a tool finishes executing, making it the right place to run tests or linters after Droid modifies files."
+/>
+
+## Summary
+
+- Hooks execute deterministic shell commands at Droid lifecycle events
+- Events include `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop`, and more
+- Configure hooks via `/hooks` — they persist in `settings.json`
+- Use hooks to automate linting, testing, and other team standards

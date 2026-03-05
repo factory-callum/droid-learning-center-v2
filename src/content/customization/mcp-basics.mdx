@@ -1,3 +1,86 @@
 # MCP Basics
 
-This lesson covers how to connect Droid to external tools via the Model Context Protocol. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+The Model Context Protocol (MCP) is an open standard that lets Droid connect to external tool servers. Instead of building every integration into Droid itself, MCP lets third-party services expose their capabilities — database queries, API calls, deployment tools — as tools Droid can use directly.
+
+## What MCP Does
+
+Without MCP, Droid's tools are limited to what ships built-in: file reading, editing, executing commands, and web searches. MCP extends that by connecting Droid to external servers that provide additional tools. Once connected, Droid can call those tools as naturally as its built-in ones.
+
+For example, an MCP server for your database could let Droid run queries, inspect schemas, and generate migrations — without you pasting SQL into the chat.
+
+<Quiz
+  question="What does MCP allow Droid to do?"
+  options={[
+    "Run faster by using multiple CPUs",
+    "Connect to external tool servers that provide additional capabilities",
+    "Replace its built-in AI model with a custom one",
+    "Send notifications to your phone"
+  ]}
+  correctIndex={1}
+  explanation="MCP (Model Context Protocol) connects Droid to external servers that expose tools like database queries, API calls, and deployment actions."
+/>
+
+## Connecting a Server
+
+Use the `/mcp` slash command to manage MCP connections interactively. This opens a manager where you can browse the MCP registry (with 40+ available servers), add new connections, and test existing ones.
+
+MCP supports two transport types:
+
+- **HTTP** — Connects to a remote server over HTTP. Good for shared team services.
+- **Stdio** — Launches a local process and communicates via stdin/stdout. Good for local tools.
+
+```bash
+# Example: connecting a Stdio-based MCP server
+# The server command runs locally
+npx @mcp/postgres-server --connection-string "postgresql://localhost/mydb"
+```
+
+<Quiz
+  question="How do you manage MCP connections in Droid?"
+  options={[
+    "Edit the mcp.yaml file manually",
+    "Use the /mcp slash command",
+    "Run droid mcp --connect in the terminal",
+    "MCP connections are configured automatically"
+  ]}
+  correctIndex={1}
+  explanation="The /mcp slash command opens an interactive manager where you can browse the registry, add servers, and test connections."
+/>
+
+## Configuration Locations
+
+MCP server configurations are stored as JSON in two locations:
+
+- **User-level** — `~/.factory/mcp.json` applies to all your projects
+- **Project-level** — `.factory/mcp.json` in the repo root, shared with your team via version control
+
+Project-level configurations take priority. This lets your team define shared MCP servers (like a staging database) while you keep personal servers (like a local dev tool) in your user config.
+
+<Quiz
+  question="Where is a project-level MCP configuration stored?"
+  options={[
+    "~/.factory/mcp.json",
+    ".factory/mcp.json in the repository root",
+    "package.json under the mcp key",
+    "mcp.config.ts at the project root"
+  ]}
+  correctIndex={1}
+  explanation="Project-level MCP configurations live in .factory/mcp.json at the repository root, making them version-controlled and shared with your team."
+/>
+
+## The MCP Registry
+
+Droid's MCP registry includes over 40 pre-built servers for common services — databases, cloud providers, monitoring tools, and more. Browse the registry via `/mcp` to see what's available before building a custom server.
+
+<CalloutBox type="tip">
+Start with the MCP registry before building custom servers. There is likely a pre-built server for the service you need — databases (Postgres, MySQL), cloud platforms (AWS, GCP), and developer tools (GitHub, Sentry) are all covered.
+</CalloutBox>
+
+## Summary
+
+- MCP (Model Context Protocol) connects Droid to external tool servers
+- Use `/mcp` to browse the registry, add servers, and manage connections
+- Two transport types: HTTP (remote) and Stdio (local process)
+- Config stored in `~/.factory/mcp.json` (user) or `.factory/mcp.json` (project)

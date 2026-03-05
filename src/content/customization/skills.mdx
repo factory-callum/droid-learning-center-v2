@@ -1,3 +1,101 @@
 # Skills
 
-This lesson covers how to encode repeatable team workflows as skills for Droid. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Skills are reusable procedure documents that teach Droid how to perform specific workflows. While custom droids define *what* a droid is, skills define *how* it should do something — step-by-step instructions for repeatable tasks.
+
+## The Skills Directory
+
+Skills live in `.factory/skills/` inside your repository. Each skill is a directory containing a `SKILL.md` file:
+
+```
+.factory/skills/
+  deploy/
+    SKILL.md
+  migrate-db/
+    SKILL.md
+```
+
+The directory name becomes the skill's identifier. The `SKILL.md` file contains YAML frontmatter for metadata, followed by the markdown instructions Droid follows when the skill is invoked.
+
+<Quiz
+  question="What file format defines a skill's instructions?"
+  options={[
+    "A YAML file named skill.yaml",
+    "A SKILL.md file with YAML frontmatter and markdown body",
+    "A JSON configuration in package.json",
+    "A TypeScript file exporting a function"
+  ]}
+  correctIndex={1}
+  explanation="Each skill is defined by a SKILL.md file inside its named directory under .factory/skills/. It uses YAML frontmatter for metadata and markdown for the procedure."
+/>
+
+## SKILL.md Format
+
+The frontmatter defines how the skill is discovered and invoked:
+
+```markdown
+---
+name: deploy
+description: Deploy the app to production with pre-flight checks
+user-invocable: true
+disable-model-invocation: false
+---
+
+## Steps
+1. Run the test suite and confirm all tests pass
+2. Build the production bundle
+3. Run database migrations
+4. Deploy via `npm run deploy`
+5. Verify the health endpoint responds
+```
+
+The `user-invocable` field determines whether you can trigger the skill manually. The `disable-model-invocation` field controls whether Droid can invoke it automatically when it detects a relevant task.
+
+## User-Invocable vs Auto-Invoked
+
+Skills have two invocation modes:
+
+- **User-invocable** — You trigger it with a slash command like `/deploy`. Set `user-invocable: true` in the frontmatter.
+- **Auto-invoked** — Droid detects when a skill is relevant and runs it automatically. Enabled by default unless you set `disable-model-invocation: true`.
+
+A skill can be both user-invocable and auto-invoked. For example, a "deploy" skill that you can trigger manually, but Droid also invokes when you ask it to ship a feature.
+
+<Quiz
+  question="How do you trigger a user-invocable skill?"
+  options={[
+    "By typing the skill name in a prompt",
+    "Using a slash command like /deploy",
+    "By editing the SKILL.md file",
+    "Skills can only be triggered automatically"
+  ]}
+  correctIndex={1}
+  explanation="User-invocable skills are triggered with slash commands matching the skill's directory name, like /deploy for a skill in .factory/skills/deploy/."
+/>
+
+## Writing Effective Skills
+
+Keep your skill instructions specific and actionable. Include the exact commands to run, the files to check, and the success criteria. Droid follows SKILL.md like a checklist — vague instructions produce inconsistent results.
+
+<CalloutBox type="tip">
+Skills work best for multi-step workflows your team runs repeatedly — deployments, migrations, release processes, and code generation patterns.
+</CalloutBox>
+
+<Quiz
+  question="What happens when disable-model-invocation is set to true?"
+  options={[
+    "The skill is completely disabled",
+    "Droid cannot auto-invoke the skill — it can only be triggered manually",
+    "The skill runs without any AI model",
+    "The skill is removed from the slash command list"
+  ]}
+  correctIndex={1}
+  explanation="Setting disable-model-invocation to true prevents Droid from automatically invoking the skill. It can still be triggered manually via its slash command if user-invocable is true."
+/>
+
+## Summary
+
+- Skills live in `.factory/skills/<name>/SKILL.md` with YAML frontmatter and markdown steps
+- `user-invocable: true` lets you trigger skills via slash commands
+- `disable-model-invocation: true` prevents automatic invocation by Droid
+- Write specific, step-by-step procedures for the best results
