@@ -1,3 +1,93 @@
 # Debugging with Droid
 
-This lesson covers how to use Droid to diagnose failures and fix bugs faster. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Droid is an effective debugging partner when you give it the right information. Sharing error messages, stack traces, and reproduction steps turns Droid into a targeted debugging tool instead of a guessing machine.
+
+## Sharing Error Messages
+
+When you hit an error, paste the full error output into your prompt. Don't paraphrase or summarize — Droid needs the exact text:
+
+```
+I'm getting this error when I start the dev server:
+
+Error: Module not found: Can't resolve '@/components/Header'
+  at /src/app/layout.tsx:3:1
+
+The file exists at src/components/Header.tsx. Why can't it resolve?
+```
+
+The exact error message, file path, and line number give Droid everything it needs to diagnose the problem. Vague descriptions like "the import isn't working" force Droid to guess.
+
+<Quiz
+  question="What's the most effective way to share an error with Droid?"
+  options={[
+    "Describe the error in your own words",
+    "Paste the full error message including file paths and line numbers",
+    "Just share the error type (e.g., 'TypeError')",
+    "Take a screenshot and describe what you see"
+  ]}
+  correctIndex={1}
+  explanation="Pasting the full error message with file paths and line numbers gives Droid precise context to diagnose the issue without guessing."
+/>
+
+## Working with Stack Traces
+
+Stack traces show the chain of function calls that led to the error. Include the entire trace — Droid uses it to trace the problem from the crash site back to the root cause:
+
+```
+Fix this crash in the payment processing flow:
+
+TypeError: Cannot read properties of null (reading 'amount')
+    at processPayment (src/services/payment.ts:47:23)
+    at handleCheckout (src/handlers/checkout.ts:112:5)
+    at Router.post (src/routes/api.ts:34:3)
+```
+
+Droid reads the trace bottom-up, identifies where `null` enters the chain, and proposes a fix at the right level — not just a null check at the crash site, but addressing why the value is null in the first place.
+
+<Quiz
+  question="Why should you include the full stack trace when debugging with Droid?"
+  options={[
+    "It makes the prompt longer, which improves results",
+    "Droid uses it to trace the problem from the crash site back to the root cause",
+    "Stack traces are required for Droid to operate",
+    "It helps Droid skip reading the source files"
+  ]}
+  correctIndex={1}
+  explanation="Stack traces show the chain of function calls leading to the error. Droid uses them to identify the root cause, not just where the crash happened."
+/>
+
+## The Debugging Workflow
+
+A structured approach to debugging with Droid produces faster results:
+
+1. **Share the error** — Paste the full error message and stack trace.
+2. **Provide reproduction steps** — "This happens when I submit the form with an empty email field."
+3. **Give constraints** — "The fix should maintain backward compatibility" or "Don't change the API contract."
+4. **Review the diagnosis** — Droid explains what it found. Confirm the diagnosis makes sense before applying the fix.
+5. **Verify** — Ask Droid to run the relevant tests or reproduce the scenario to confirm the fix works.
+
+<CalloutBox type="tip">
+Use Spec Mode for complex bugs. Let Droid analyze the problem and propose a diagnosis before it starts changing code — this prevents fixes that address symptoms instead of root causes.
+</CalloutBox>
+
+<Quiz
+  question="After Droid proposes a fix for a bug, what should you do next?"
+  options={[
+    "Accept the fix and move on immediately",
+    "Ask Droid to verify the fix by running tests or reproducing the scenario",
+    "Close the session and test manually",
+    "Rewrite the fix yourself"
+  ]}
+  correctIndex={1}
+  explanation="Ask Droid to verify the fix by running tests or reproducing the scenario. This confirms the fix addresses the root cause and doesn't introduce regressions."
+/>
+
+## Summary
+
+- Paste full error messages and stack traces — don't paraphrase
+- Include reproduction steps and constraints for the fix
+- Review Droid's diagnosis before applying changes
+- Verify the fix with tests or reproduction steps before moving on
+- Use Spec Mode for complex bugs to analyze before fixing

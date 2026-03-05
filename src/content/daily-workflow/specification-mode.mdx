@@ -1,3 +1,83 @@
 # Specification Mode
 
-This lesson covers how to use specification mode for a deliberate, reviewable workflow. Content is under development and will be available soon.
+<VideoPlaceholder />
+
+Spec Mode lets you see Droid's plan before it writes any code. Instead of jumping straight into edits, Droid analyzes the problem, proposes an approach, and waits for your approval. This is plan-before-code in practice.
+
+## Activating Spec Mode
+
+Press **Shift+Tab** to cycle through Droid's operating modes. When you land on Spec Mode, the mode indicator in the terminal updates to reflect the change. Your next prompt enters the read-only analysis phase — Droid will think through the problem but won't create or modify any files.
+
+```bash
+# Mode cycle: Normal → Spec Mode → Auto-Run (Low) → Auto-Run (Medium) → Auto-Run (High)
+# Press Shift+Tab to advance to the next mode
+```
+
+<Quiz
+  question="How do you activate Spec Mode in Droid?"
+  options={[
+    "Type '/spec' as a slash command",
+    "Press Shift+Tab to cycle to Spec Mode",
+    "Add '--spec' flag to your prompt",
+    "Edit the settings file manually"
+  ]}
+  correctIndex={1}
+  explanation="Shift+Tab cycles through Droid's operating modes. Stop on Spec Mode to enter the read-only analysis phase."
+/>
+
+## The Spec Workflow
+
+Spec Mode follows a four-phase pattern:
+
+1. **Describe** — You explain the feature or change you want.
+2. **Spec** — Droid analyzes the codebase and produces a specification: which files to change, what approach to take, potential risks, and trade-offs.
+3. **Review** — You read the spec, ask questions, and request adjustments. No code has been written yet.
+4. **Implement** — Once you approve, switch back to Normal mode and tell Droid to proceed. It follows the agreed plan.
+
+This workflow is especially valuable for changes that touch multiple files or involve architectural decisions.
+
+<Quiz
+  question="What happens during the 'Spec' phase of Spec Mode?"
+  options={[
+    "Droid writes the code and asks you to review it",
+    "Droid analyzes the codebase and produces a plan without modifying any files",
+    "Droid runs your test suite to identify failures",
+    "Droid commits the changes to a feature branch"
+  ]}
+  correctIndex={1}
+  explanation="In the Spec phase, Droid analyzes your codebase and proposes an approach — which files to change, potential risks, and trade-offs — without writing any code."
+/>
+
+## When to Use Spec Mode
+
+Use Spec Mode for changes where mistakes are expensive to undo:
+
+- **Multi-file refactors** — Renaming a core interface used across dozens of files
+- **Architecture decisions** — Choosing between state management approaches
+- **Database migrations** — Schema changes that affect multiple services
+- **New feature design** — Planning the component structure before building it
+
+For simple, low-risk edits (fixing a typo, adding a log statement), Normal mode is faster and Spec Mode adds unnecessary overhead.
+
+<CalloutBox type="tip">
+Specs can be saved to `.factory/docs` for future reference. This creates a living record of architectural decisions your team can revisit later.
+</CalloutBox>
+
+<Quiz
+  question="When is Spec Mode most valuable?"
+  options={[
+    "When fixing a single typo in a config file",
+    "When making multi-file changes or architectural decisions where mistakes are costly",
+    "For every prompt regardless of complexity",
+    "Only during code review"
+  ]}
+  correctIndex={1}
+  explanation="Spec Mode shines when changes are complex or costly to undo — multi-file refactors, architecture decisions, and new feature design benefit most from planning before coding."
+/>
+
+## Summary
+
+- Press **Shift+Tab** to activate Spec Mode
+- Droid plans without writing code — you review the spec before implementation
+- Follow the four-phase pattern: Describe → Spec → Review → Implement
+- Use Spec Mode for high-stakes changes; skip it for simple edits
