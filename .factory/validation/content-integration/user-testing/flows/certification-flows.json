@@ -1,0 +1,93 @@
+{
+  "testedAt": "2026-03-05T20:28:18Z",
+  "credentials": {
+    "account": "cert-validator+ci2@factory.ai",
+    "namespace": "ci-cert-g2"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-CERT-005",
+      "status": "pass",
+      "reason": "From a 26/27 state, completing the final lesson (/tracks/scaling-up/mission-control) unlocked Droid Whisperer and triggered celebration UI.",
+      "evidence": [
+        "Completed final lesson in UI: /tracks/scaling-up/mission-control -> Mark as Complete (evidence-certification/12-final-lesson-marked-complete.png)",
+        "Profile showed active confetti celebration (evidence-certification/13-profile-confetti-whisperer.png)",
+        "Profile showed Droid Whisperer unlocked with all track badges earned (evidence-certification/14-profile-all-badges-unlocked.png)"
+      ]
+    },
+    {
+      "id": "VAL-CERT-006",
+      "status": "pass",
+      "reason": "At 26/27 completed lessons, Droid Whisperer remained locked.",
+      "evidence": [
+        "Set dlc-progress to 26/27 (Scaling Up 4/5) in session localStorage, then reloaded /profile",
+        "Profile screenshot shows Droid Whisperer locked while first four track badges are unlocked (evidence-certification/11-profile-26-of-27-whisperer-locked.png)",
+        "DOM readback confirmed badge states: first-session/project-setup/daily-workflow/customization=unlocked, scaling-up=locked, droid-whisperer=locked"
+      ]
+    },
+    {
+      "id": "VAL-CROSS-003",
+      "status": "pass",
+      "reason": "Starting from 0%, all 6 Track 1 lessons were completed via lesson-page toggles; Track 1 badge unlocked and profile showed 100% for that track.",
+      "evidence": [
+        "0% baseline on /tracks (evidence-certification/02-tracks-0-percent.png)",
+        "Completed Track 1 lessons via UI on: /tracks/first-session/installing-droid, /login-and-ui-tour, /your-first-command, /keyboard-shortcuts, /settings-and-preferences, /slash-commands",
+        "Track 1 reached 100% on tracks page (evidence-certification/09-tracks-track1-100.png)",
+        "Profile showed First Session badge unlocked and 6/6 lessons · 100% (evidence-certification/10-profile-track1-badge-earned.png)"
+      ]
+    },
+    {
+      "id": "VAL-CROSS-004",
+      "status": "pass",
+      "reason": "Track listing percentages increased progressively for Track 1 and remained 0% for all other tracks until explicitly changed.",
+      "evidence": [
+        "Initial /tracks state: first-session 0%, others 0% (evidence-certification/02-tracks-0-percent.png)",
+        "After 1 completion: first-session 17%, others 0% (evidence-certification/05-tracks-after-1-lesson.png)",
+        "After 2 completions: first-session 33%, others 0% (evidence-certification/07-tracks-after-2-lessons.png)",
+        "After completing Track 1: first-session 100%, others 0% (evidence-certification/09-tracks-track1-100.png)"
+      ]
+    },
+    {
+      "id": "VAL-CROSS-006",
+      "status": "pass",
+      "reason": "Full certification state verified: all 27 lessons completed (final step in gated Track 5 while logged in), all 6 badges unlocked, and all track bars at 100%.",
+      "evidence": [
+        "Authenticated session used assigned account cert-validator+ci2@factory.ai",
+        "Completed final gated lesson in Track 5: /tracks/scaling-up/mission-control (evidence-certification/12-final-lesson-marked-complete.png)",
+        "Profile after completion showed all 5 tracks at 100% and all 6 badges unlocked (evidence-certification/14-profile-all-badges-unlocked.png)",
+        "DOM readback confirmed progress rows: 6/6, 5/5, 6/6, 5/5, 5/5 and all badge states=unlocked"
+      ]
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Console emitted React hydration mismatch warnings while progress differed from SSR defaults (0%) during localStorage-driven updates.",
+      "resolved": true,
+      "resolution": "Treated as known non-blocking noise per .factory/library/user-testing.md guidance; UI state and assertions still validated correctly.",
+      "affectedAssertions": [
+        "VAL-CROSS-003",
+        "VAL-CROSS-004",
+        "VAL-CERT-006",
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    },
+    {
+      "description": "Assigned password was not usable because the login UI currently supports email-only authentication (no password field).",
+      "resolved": true,
+      "resolution": "Used assigned account email for authentication as implemented by the app.",
+      "affectedAssertions": [
+        "VAL-CROSS-003",
+        "VAL-CROSS-004",
+        "VAL-CERT-006",
+        "VAL-CERT-005",
+        "VAL-CROSS-006"
+      ]
+    }
+  ],
+  "blockers": []
+}

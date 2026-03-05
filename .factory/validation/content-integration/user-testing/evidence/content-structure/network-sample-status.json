@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/tracks/first-session/installing-droid",
+    "status": 200
+  },
+  {
+    "path": "/tracks/project-setup/agents-md",
+    "status": 200
+  },
+  {
+    "path": "/tracks/daily-workflow/effective-prompting",
+    "status": 200
+  },
+  {
+    "path": "/tracks/customization/custom-droids",
+    "status": 200
+  },
+  {
+    "path": "/tracks/scaling-up/mission-control",
+    "status": 200
+  }
+]
