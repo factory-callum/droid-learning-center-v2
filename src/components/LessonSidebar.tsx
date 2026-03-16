@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getAllTracks, getTrackLessons } from "@/content/tracks";
 import {
-  isLessonComplete,
-  getTrackProgress,
+  isLessonCompleteFromSnapshot,
+  getTrackProgressFromSnapshot,
   subscribeProgress,
   getProgressSnapshot,
   getProgressServerSnapshot,
@@ -24,7 +24,7 @@ export function LessonSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Subscribe to progress changes so checkmarks and counts re-render
-  useSyncExternalStore(
+  const progressSnapshot = useSyncExternalStore(
     subscribeProgress,
     getProgressSnapshot,
     getProgressServerSnapshot,
@@ -126,7 +126,10 @@ export function LessonSidebar() {
       >
         {tracks.map((track) => {
           const lessons = getTrackLessons(track.slug);
-          const progress = getTrackProgress(track.slug);
+          const progress = getTrackProgressFromSnapshot(
+            track.slug,
+            progressSnapshot,
+          );
           const isExpanded = expandedTracks.has(track.slug);
 
           return (
@@ -172,9 +175,10 @@ export function LessonSidebar() {
                   {lessons.map((lesson) => {
                     const lessonPath = `/tracks/${track.slug}/${lesson.slug}`;
                     const isCurrent = pathname === lessonPath;
-                    const completed = isLessonComplete(
+                    const completed = isLessonCompleteFromSnapshot(
                       track.slug,
                       lesson.slug,
+                      progressSnapshot,
                     );
 
                     return (

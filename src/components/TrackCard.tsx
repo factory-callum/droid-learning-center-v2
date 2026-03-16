@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ProgressBar } from "@/components/ProgressBar";
 import {
-  getTrackProgress,
+  getTrackProgressFromSnapshot,
   subscribeProgress,
   getProgressSnapshot,
   getProgressServerSnapshot,
@@ -27,13 +27,13 @@ export function TrackCard({ track }: TrackCardProps) {
   const { isAuthenticated } = useAuth();
 
   // Subscribe to progress changes so progress bar updates in real time
-  useSyncExternalStore(
+  const progressSnapshot = useSyncExternalStore(
     subscribeProgress,
     getProgressSnapshot,
     getProgressServerSnapshot,
   );
 
-  const progress = getTrackProgress(track.slug);
+  const progress = getTrackProgressFromSnapshot(track.slug, progressSnapshot);
   const isLocked = track.requiresAuth && !isAuthenticated;
   const lessons = getTrackLessons(track.slug);
 

@@ -35,6 +35,30 @@ function emitChange(): void {
   }
 }
 
+function parseStore(raw: string | null | undefined): Record<string, string[]> {
+  if (!raw) return {};
+
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+
+    const normalized: Record<string, string[]> = {};
+    for (const [trackSlug, completedLessons] of Object.entries(parsed)) {
+      if (Array.isArray(completedLessons)) {
+        normalized[trackSlug] = completedLessons.filter(
+          (lessonSlug): lessonSlug is string => typeof lessonSlug === "string",
+        );
+      }
+    }
+
+    return normalized;
+  } catch {
+    return {};
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Low-level helpers
 // ---------------------------------------------------------------------------
@@ -45,15 +69,7 @@ function emitChange(): void {
  */
 function readStore(): Record<string, string[]> {
   if (typeof window === "undefined") return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      return JSON.parse(raw) as Record<string, string[]>;
-    }
-  } catch {
-    // Corrupted data — treat as empty
-  }
-  return {};
+  return parseStore(localStorage.getItem(STORAGE_KEY));
 }
 
 /** Persist the progress map back to localStorage. */
@@ -134,17 +150,28 @@ export function isLessonComplete(
 }
 
 /**
- * Get progress for a single track.
- * Returns completed count, total lesson count, and percentage (0-100, rounded).
+ * Snapshot-based lesson completion check for SSR-safe client rendering.
  */
-export function getTrackProgress(trackSlug: string): TrackProgress {
+export function isLessonCompleteFromSnapshot(
+  trackSlug: string,
+  lessonSlug: string,
+  snapshot: string,
+): boolean {
+  const data = parseStore(snapshot);
+  const completed = data[trackSlug] ?? [];
+  return completed.includes(lessonSlug);
+}
+
+function getTrackProgressFromData(
+  trackSlug: string,
+  data: Record<string, string[]>,
+): TrackProgress {
   const trackLessons = getTrackLessons(trackSlug);
   const total = trackLessons.length;
   if (total === 0) {
     return { completed: 0, total: 0, percent: 0 };
   }
 
-  const data = readStore();
   const completedSlugs = data[trackSlug] ?? [];
   // Only count slugs that correspond to actual lessons in the track
   const completed = trackLessons.filter((l) =>
@@ -153,6 +180,24 @@ export function getTrackProgress(trackSlug: string): TrackProgress {
   const percent = Math.round((completed / total) * 100);
 
   return { completed, total, percent };
+}
+
+/**
+ * Get progress for a single track.
+ * Returns completed count, total lesson count, and percentage (0-100, rounded).
+ */
+export function getTrackProgress(trackSlug: string): TrackProgress {
+  return getTrackProgressFromData(trackSlug, readStore());
+}
+
+/**
+ * Snapshot-based track progress for SSR-safe client rendering.
+ */
+export function getTrackProgressFromSnapshot(
+  trackSlug: string,
+  snapshot: string,
+): TrackProgress {
+  return getTrackProgressFromData(trackSlug, parseStore(snapshot));
 }
 
 /**

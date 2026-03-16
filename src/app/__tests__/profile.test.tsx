@@ -26,8 +26,8 @@ vi.mock("@/lib/auth", () => ({
 const mockSubscribeProgress = vi.fn((_cb: () => void) => () => {});
 const mockGetProgressSnapshot = vi.fn(() => "{}");
 const mockGetProgressServerSnapshot = vi.fn(() => "{}");
-const mockGetTrackProgress = vi.fn(
-  (_trackSlug: string) =>
+const mockGetTrackProgressFromSnapshot = vi.fn(
+  (_trackSlug: string, _snapshot: string) =>
     ({ completed: 0, total: 3, percent: 0 }) as {
       completed: number;
       total: number;
@@ -39,11 +39,12 @@ vi.mock("@/lib/progress", () => ({
   subscribeProgress: (cb: () => void) => mockSubscribeProgress(cb),
   getProgressSnapshot: () => mockGetProgressSnapshot(),
   getProgressServerSnapshot: () => mockGetProgressServerSnapshot(),
-  getTrackProgress: (trackSlug: string) => mockGetTrackProgress(trackSlug),
+  getTrackProgressFromSnapshot: (trackSlug: string, snapshot: string) =>
+    mockGetTrackProgressFromSnapshot(trackSlug, snapshot),
 }));
 
 // Mock badges
-const mockGetAllBadgeStates = vi.fn(() => ({
+const mockGetAllBadgeStatesFromSnapshot = vi.fn((_snapshot: string) => ({
   trackBadges: {
     "getting-started": false,
     "project-setup": false,
@@ -53,11 +54,10 @@ const mockGetAllBadgeStates = vi.fn(() => ({
   },
   droidWhisperer: false,
 }));
-const mockIsDroidWhispererEarned = vi.fn(() => false);
 
 vi.mock("@/lib/badges", () => ({
-  getAllBadgeStates: () => mockGetAllBadgeStates(),
-  isDroidWhispererEarned: () => mockIsDroidWhispererEarned(),
+  getAllBadgeStatesFromSnapshot: (snapshot: string) =>
+    mockGetAllBadgeStatesFromSnapshot(snapshot),
 }));
 
 // Import after mocks
@@ -69,7 +69,7 @@ describe("ProfilePage", () => {
     mockReplace.mockClear();
     // Clear celebration flag between tests
     localStorage.removeItem("dlc-celebration-shown");
-    mockGetAllBadgeStates.mockReturnValue({
+    mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
       trackBadges: {
         "getting-started": false,
         "project-setup": false,
@@ -79,8 +79,7 @@ describe("ProfilePage", () => {
       },
       droidWhisperer: false,
     });
-    mockIsDroidWhispererEarned.mockReturnValue(false);
-    mockGetTrackProgress.mockReturnValue({
+    mockGetTrackProgressFromSnapshot.mockReturnValue({
       completed: 0,
       total: 3,
       percent: 0,
@@ -166,7 +165,7 @@ describe("ProfilePage", () => {
 
     it("shows correct percentage for each track", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetTrackProgress.mockImplementation((trackSlug: string) => {
+      mockGetTrackProgressFromSnapshot.mockImplementation((trackSlug: string) => {
         if (trackSlug === "getting-started")
           return { completed: 2, total: 3, percent: 67 };
         if (trackSlug === "project-setup")
@@ -228,7 +227,7 @@ describe("ProfilePage", () => {
 
     it("shows unlocked badge when track is complete", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": false,
@@ -251,7 +250,7 @@ describe("ProfilePage", () => {
 
     it("shows all badges unlocked including Droid Whisperer when all complete", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -261,7 +260,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
       const { container } = render(<ProfilePage />);
       const unlockedBadges = container.querySelectorAll(
         '[data-badge-state="unlocked"]',
@@ -271,7 +269,7 @@ describe("ProfilePage", () => {
 
     it("shows congratulations message when Droid Whisperer is earned", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -323,7 +321,7 @@ describe("ProfilePage", () => {
   describe("confetti celebration trigger", () => {
     it("triggers confetti on first visit when Droid Whisperer is already earned", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -333,7 +331,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
 
       render(<ProfilePage />);
 
@@ -344,7 +341,7 @@ describe("ProfilePage", () => {
     it("sets celebration-shown flag in localStorage after confetti completes", () => {
       vi.useFakeTimers();
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -354,7 +351,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
 
       render(<ProfilePage />);
 
@@ -373,7 +369,7 @@ describe("ProfilePage", () => {
 
     it("does NOT re-trigger confetti on subsequent visits (celebration-shown flag set)", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -383,7 +379,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
 
       // Simulate that the celebration was already shown
       localStorage.setItem("dlc-celebration-shown", "true");
@@ -396,7 +391,16 @@ describe("ProfilePage", () => {
 
     it("does NOT trigger confetti when badge is not earned", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockIsDroidWhispererEarned.mockReturnValue(false);
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
+        trackBadges: {
+          "getting-started": false,
+          "project-setup": false,
+          "workflow-optimization": false,
+          "advanced-configuration": false,
+          "scaling-up": false,
+        },
+        droidWhisperer: false,
+      });
 
       render(<ProfilePage />);
 
@@ -406,7 +410,7 @@ describe("ProfilePage", () => {
     it("auto-dismisses confetti after timeout", () => {
       vi.useFakeTimers();
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -416,7 +420,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
 
       render(<ProfilePage />);
 
@@ -439,7 +442,7 @@ describe("ProfilePage", () => {
       const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
 
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -449,7 +452,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
 
       const { unmount } = render(<ProfilePage />);
 
@@ -473,7 +475,16 @@ describe("ProfilePage", () => {
       const removeItemSpy = vi.spyOn(Storage.prototype, "removeItem");
 
       mockUser = { name: "alice", email: "alice@example.com" };
-      mockIsDroidWhispererEarned.mockReturnValue(false);
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
+        trackBadges: {
+          "getting-started": false,
+          "project-setup": false,
+          "workflow-optimization": false,
+          "advanced-configuration": false,
+          "scaling-up": false,
+        },
+        droidWhisperer: false,
+      });
 
       render(<ProfilePage />);
 
@@ -505,7 +516,7 @@ describe("ProfilePage", () => {
 
       // Start with badge earned + celebration already shown
       localStorage.setItem("dlc-celebration-shown", "true");
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -515,7 +526,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: true,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(true);
 
       const { rerender } = render(<ProfilePage />);
 
@@ -523,7 +533,7 @@ describe("ProfilePage", () => {
       expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
 
       // Now simulate badge revocation: mock returns false
-      mockGetAllBadgeStates.mockReturnValue({
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
           "getting-started": true,
           "project-setup": true,
@@ -533,7 +543,6 @@ describe("ProfilePage", () => {
         },
         droidWhisperer: false,
       });
-      mockIsDroidWhispererEarned.mockReturnValue(false);
       // Trigger progress change to re-evaluate
       mockGetProgressSnapshot.mockReturnValueOnce('{"changed":true}');
 
