@@ -1,5 +1,5 @@
 import { tracks } from "@/content/tracks";
-import { getTrackProgress } from "@/lib/progress";
+import { getTrackProgress, getTrackProgressFromSnapshot } from "@/lib/progress";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -24,11 +24,31 @@ export function isTrackBadgeEarned(trackSlug: string): boolean {
 }
 
 /**
+ * Snapshot-based track badge evaluation for SSR-safe client rendering.
+ */
+export function isTrackBadgeEarnedFromSnapshot(
+  trackSlug: string,
+  snapshot: string,
+): boolean {
+  const progress = getTrackProgressFromSnapshot(trackSlug, snapshot);
+  return progress.total > 0 && progress.completed === progress.total;
+}
+
+/**
  * Checks whether the "Droid Whisperer" badge has been earned.
  * This requires ALL lessons in ALL 5 tracks to be complete.
  */
 export function isDroidWhispererEarned(): boolean {
   return tracks.every((track) => isTrackBadgeEarned(track.slug));
+}
+
+/**
+ * Snapshot-based Droid Whisperer evaluation for SSR-safe client rendering.
+ */
+export function isDroidWhispererEarnedFromSnapshot(snapshot: string): boolean {
+  return tracks.every((track) =>
+    isTrackBadgeEarnedFromSnapshot(track.slug, snapshot),
+  );
 }
 
 /**
@@ -42,5 +62,22 @@ export function getAllBadgeStates(): AllBadgeStates {
   return {
     trackBadges,
     droidWhisperer: isDroidWhispererEarned(),
+  };
+}
+
+/**
+ * Snapshot-based badge states for SSR-safe client rendering.
+ */
+export function getAllBadgeStatesFromSnapshot(snapshot: string): AllBadgeStates {
+  const trackBadges: Record<string, boolean> = {};
+  for (const track of tracks) {
+    trackBadges[track.slug] = isTrackBadgeEarnedFromSnapshot(
+      track.slug,
+      snapshot,
+    );
+  }
+  return {
+    trackBadges,
+    droidWhisperer: isDroidWhispererEarnedFromSnapshot(snapshot),
   };
 }

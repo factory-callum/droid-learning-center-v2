@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore, useCallback } from "react";
 import {
-  isLessonComplete,
+  isLessonCompleteFromSnapshot,
   markLessonComplete,
   markLessonIncomplete,
   subscribeProgress,
@@ -20,13 +20,17 @@ export function CompletionToggle({
   lessonSlug,
 }: CompletionToggleProps) {
   // Subscribe to progress store so the component re-renders on change
-  useSyncExternalStore(
+  const progressSnapshot = useSyncExternalStore(
     subscribeProgress,
     getProgressSnapshot,
     getProgressServerSnapshot,
   );
 
-  const completed = isLessonComplete(trackSlug, lessonSlug);
+  const completed = isLessonCompleteFromSnapshot(
+    trackSlug,
+    lessonSlug,
+    progressSnapshot,
+  );
 
   const handleToggle = useCallback(() => {
     if (completed) {

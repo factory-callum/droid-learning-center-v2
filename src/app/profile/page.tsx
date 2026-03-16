@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore, useReducer } from "react";
 import { getAllTracks } from "@/content/tracks";
 import {
-  getTrackProgress,
+  getTrackProgressFromSnapshot,
   subscribeProgress,
   getProgressSnapshot,
   getProgressServerSnapshot,
 } from "@/lib/progress";
-import { getAllBadgeStates, isDroidWhispererEarned } from "@/lib/badges";
+import { getAllBadgeStatesFromSnapshot } from "@/lib/badges";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Badge } from "@/components/Badge";
 import { Confetti } from "@/components/Confetti";
@@ -104,21 +104,18 @@ export default function ProfilePage() {
     showCelebration: false,
     prevWhisperer: null,
   });
-
-
-  // Derive badge states from the progress snapshot (forces recalc on change).
-  void progressSnapshot; // consumed to trigger re-render on progress change
-  const badgeStates = getAllBadgeStates();
+  // Derive badge states from the progress snapshot.
+  const badgeStates = getAllBadgeStatesFromSnapshot(progressSnapshot);
 
   // Check for Droid Whisperer transition on each progress change.
   // useReducer dispatch is stable and safe within effects.
   // localStorage is read HERE (outside the reducer) to keep the reducer pure.
   useEffect(() => {
-    const currentlyEarned = isDroidWhispererEarned();
+    const currentlyEarned = badgeStates.droidWhisperer;
     const alreadyShown =
       localStorage.getItem(CELEBRATION_SHOWN_KEY) === "true";
     dispatchCelebration({ type: "check", currentlyEarned, alreadyShown });
-  }, [progressSnapshot, dispatchCelebration]);
+  }, [badgeStates.droidWhisperer, dispatchCelebration]);
 
   // Sync localStorage based on celebration state changes:
   // - Clear flag when badge is revoked (so re-earning can trigger again).
@@ -190,7 +187,10 @@ export default function ProfilePage() {
             </h2>
             <div className="space-y-4">
               {tracks.map((track) => {
-                const progress = getTrackProgress(track.slug);
+                const progress = getTrackProgressFromSnapshot(
+                  track.slug,
+                  progressSnapshot,
+                );
                 return (
                   <div
                     key={track.slug}
