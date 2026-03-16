@@ -1,0 +1,94 @@
+<VideoPlaceholder />
+
+Slash commands are built-in shortcuts that trigger specific Droid features. Type a `/` followed by the command name in the input area and press Enter.
+
+## Available Commands
+
+Here's the full set of slash commands:
+
+| Command | Purpose |
+|---|---|
+| `/help` | Display help information and available commands |
+| `/review` | Run an AI-powered code review on your changes |
+| `/model` | Switch the AI model mid-session |
+| `/settings` | Open the interactive settings panel |
+| `/mcp` | Manage Model Context Protocol server connections |
+| `/missions` | Start or manage multi-agent missions |
+| `/droids` | List and manage custom Droid configurations |
+
+<Quiz
+  question="Which slash command runs an AI code review?"
+  options={[
+    "/check",
+    "/review",
+    "/lint",
+    "/audit"
+  ]}
+  correctIndex={1}
+  explanation="The `/review` command triggers an AI-powered code review. It can review uncommitted changes, specific commits, or differences against a base branch."
+/>
+
+## Code Review with /review
+
+The `/review` command is one of the most useful features for daily development. It supports multiple review types:
+
+- **Base branch review** — Compare your current branch against the base branch (e.g., `main`). Useful before opening a pull request.
+- **Uncommitted changes** — Review everything in your working directory that hasn't been committed yet.
+- **Commit review** — Review a specific commit by hash.
+
+Reviews include severity levels from P0 (critical) to P3 (minor), so you can prioritise what to fix first.
+
+## Model Switching with /model
+
+The `/model` command lets you change which AI model Droid uses without restarting your session. This is useful when you want to switch between a faster model for simple tasks and a more capable model for complex reasoning.
+
+```
+/model
+```
+
+Droid displays the available models and lets you pick one. The change applies immediately to all subsequent prompts in the session.
+
+<Quiz
+  question="What happens when you switch models with /model mid-session?"
+  options={[
+    "Your session restarts from scratch",
+    "The new model applies immediately to subsequent prompts",
+    "You need to re-authenticate",
+    "Previous conversation context is lost"
+  ]}
+  correctIndex={1}
+  explanation="Switching models with `/model` takes effect immediately. Your conversation history and context are preserved."
+/>
+
+## MCP Connections with /mcp
+
+The `/mcp` command manages connections to Model Context Protocol servers. MCP extends Droid's capabilities by connecting it to external tools and data sources — databases, APIs, documentation, and more. You'll explore MCP in depth in a later track.
+
+## Missions and Custom Droids
+
+Two advanced commands round out the set:
+
+- `/missions` — Launches multi-agent orchestrated work where Droid plans and coordinates features across multiple sessions. Ideal for large-scale changes.
+- `/droids` — Lists custom Droid configurations you've defined. Custom droids let you create specialised agents with specific models, tools, and instructions.
+
+Both are covered in detail in the Customization and Scaling Up tracks.
+
+<Quiz
+  question="Which command would you use to connect Droid to an external database tool?"
+  options={[
+    "/settings",
+    "/droids",
+    "/mcp",
+    "/review"
+  ]}
+  correctIndex={2}
+  explanation="The `/mcp` command manages Model Context Protocol connections, which let Droid access external tools and data sources like databases."
+/>
+
+## Summary
+
+- Slash commands start with `/` and trigger specific Droid features
+- `/review` runs AI code reviews with severity-ranked findings
+- `/model` switches AI models mid-session without losing context
+- `/mcp` connects Droid to external tools via Model Context Protocol
+- `/missions` and `/droids` handle advanced orchestration and customisation

@@ -1,0 +1,81 @@
+<VideoPlaceholder />
+
+With a master plan in hand, execution becomes a cycle: implement a phase, validate it, commit it, move on. Each phase produces a clean, reviewable pull request with validation at every boundary.
+
+## Phase-Specific PRs
+
+Each phase should produce its own pull request — keeping diffs reviewable and making it easy to revert one phase without losing others. Structure your PRs so each one:
+
+- Has a descriptive title referencing the phase ("Phase 2: Migrate API endpoints to new schema")
+- Includes a summary linking back to the master plan
+- Passes all checks (lint, type check, tests, build) independently
+
+<Quiz
+  question="Why should each phase of a large feature produce its own pull request?"
+  options={[
+    "GitHub limits PR size to 500 lines",
+    "It keeps diffs reviewable and allows reverting individual phases",
+    "Droid cannot create PRs that span multiple phases",
+    "It is required by the Factory platform"
+  ]}
+  correctIndex={1}
+  explanation="Phase-specific PRs keep diffs small and reviewable. If a phase introduces a problem, you can revert just that PR without losing work from other phases."
+/>
+
+## Commit Strategy
+
+Within each phase, commit at meaningful checkpoints — not just one giant commit at the end. Good commit points include:
+
+- After completing a logical sub-task (e.g., "add new database columns")
+- After getting tests passing for a chunk of work
+- Before starting a risky refactor (so you have a rollback point)
+
+Tell Droid your commit preferences in the session prompt. For example: "Commit after each model migration and again after updating the API layer."
+
+<Quiz
+  question="When should you create commits within a single phase?"
+  options={[
+    "Only once, at the very end of the phase",
+    "At meaningful checkpoints like completed sub-tasks or before risky changes",
+    "After every single file change",
+    "Commits should only happen when all phases are done"
+  ]}
+  correctIndex={1}
+  explanation="Committing at logical checkpoints within a phase gives you rollback points and makes the history easier to understand and bisect if issues arise."
+/>
+
+## Validation at Boundaries
+
+Every phase boundary is a quality gate. Before considering a phase done, run the full validation suite:
+
+```bash
+npx tsc --noEmit        # Types still check
+npx eslint .            # Lint rules pass
+npx vitest run          # Tests pass
+npx next build          # Build succeeds (for Next.js projects)
+```
+
+If validation fails, fix it before moving on. Carrying broken state into the next phase compounds the problem.
+
+<CalloutBox type="warning">
+Never skip validation between phases. A broken type check or failing test in Phase 2 becomes a much harder debugging problem in Phase 4 when the original context is gone.
+</CalloutBox>
+
+<Quiz
+  question="What should you do if validation fails at a phase boundary?"
+  options={[
+    "Skip it and fix everything in the final phase",
+    "Fix the failures before starting the next phase",
+    "Delete the phase and start over from scratch",
+    "Disable the failing checks temporarily"
+  ]}
+  correctIndex={1}
+  explanation="Fix validation failures immediately at the phase boundary. Carrying broken state forward compounds problems because later sessions lack the context to debug earlier mistakes."
+/>
+
+## Summary
+
+- Create one pull request per phase with descriptive titles and master plan references
+- Commit at meaningful checkpoints within each phase for rollback safety
+- Run full validation (types, lint, tests, build) at every phase boundary
+- Never carry broken state into the next phase — fix it before moving on

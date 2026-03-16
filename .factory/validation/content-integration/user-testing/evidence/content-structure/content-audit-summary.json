@@ -1,0 +1,207 @@
+{
+  "summary": {
+    "count": 27,
+    "wordRange": {
+      "min": 223,
+      "max": 381
+    },
+    "outside200to500": [],
+    "quizLt2": [],
+    "videoTopFalse": [],
+    "optionalTotals": {
+      "max": 4,
+      "avg": 1.78
+    }
+  },
+  "rows": [
+    {
+      "path": "/tracks/customization/custom-droids",
+      "wordCount": 288,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 2
+    },
+    {
+      "path": "/tracks/customization/headless-droid",
+      "wordCount": 270,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 4
+    },
+    {
+      "path": "/tracks/customization/hooks",
+      "wordCount": 311,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/customization/mcp-basics",
+      "wordCount": 365,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 2
+    },
+    {
+      "path": "/tracks/customization/skills",
+      "wordCount": 306,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 3
+    },
+    {
+      "path": "/tracks/daily-workflow/auto-run",
+      "wordCount": 348,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/daily-workflow/context-management",
+      "wordCount": 287,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 4
+    },
+    {
+      "path": "/tracks/daily-workflow/debugging-with-droid",
+      "wordCount": 331,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 3
+    },
+    {
+      "path": "/tracks/daily-workflow/effective-prompting",
+      "wordCount": 288,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 3
+    },
+    {
+      "path": "/tracks/daily-workflow/specification-mode",
+      "wordCount": 320,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 2
+    },
+    {
+      "path": "/tracks/daily-workflow/working-with-tests",
+      "wordCount": 315,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 3
+    },
+    {
+      "path": "/tracks/first-session/installing-droid",
+      "wordCount": 223,
+      "quizCount": 2,
+      "videoTop": true,
+      "optionalTotal": 4
+    },
+    {
+      "path": "/tracks/first-session/keyboard-shortcuts",
+      "wordCount": 282,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/first-session/login-and-ui-tour",
+      "wordCount": 291,
+      "quizCount": 2,
+      "videoTop": true,
+      "optionalTotal": 2
+    },
+    {
+      "path": "/tracks/first-session/settings-and-preferences",
+      "wordCount": 299,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 2
+    },
+    {
+      "path": "/tracks/first-session/slash-commands",
+      "wordCount": 381,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/first-session/your-first-command",
+      "wordCount": 288,
+      "quizCount": 2,
+      "videoTop": true,
+      "optionalTotal": 3
+    },
+    {
+      "path": "/tracks/project-setup/agents-md",
+      "wordCount": 271,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/project-setup/choosing-models",
+      "wordCount": 283,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/project-setup/code-review",
+      "wordCount": 293,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 2
+    },
+    {
+      "path": "/tracks/project-setup/ide-plugin",
+      "wordCount": 288,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 0
+    },
+    {
+      "path": "/tracks/project-setup/reasoning-effort",
+      "wordCount": 322,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 0
+    },
+    {
+      "path": "/tracks/scaling-up/agent-readiness",
+      "wordCount": 273,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 1
+    },
+    {
+      "path": "/tracks/scaling-up/large-features",
+      "wordCount": 324,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 0
+    },
+    {
+      "path": "/tracks/scaling-up/mission-control",
+      "wordCount": 235,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 0
+    },
+    {
+      "path": "/tracks/scaling-up/missions-overview",
+      "wordCount": 320,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 0
+    },
+    {
+      "path": "/tracks/scaling-up/multi-phase-implementation",
+      "wordCount": 288,
+      "quizCount": 3,
+      "videoTop": true,
+      "optionalTotal": 2
+    }
+  ]
+}

@@ -5,7 +5,7 @@
  * @/lib/lessons module (which would mean we're testing the mock, not
  * the real code), we import the real module and:
  *
- * 1. Verify `lessonImportKeys` covers all 15 lessons.
+ * 1. Verify `lessonImportKeys` covers all 27 lessons.
  * 2. Test `getLessonContent` with a mock import map injected via the
  *    optional `importMap` parameter, exercising the real lookup, error
  *    handling, and return logic.
@@ -33,33 +33,45 @@ function brokenImporter() {
 
 /** A mock import map covering a few valid keys. */
 const mockMap: Record<string, () => Promise<{ default: () => string }>> = {
-  "getting-started/what-is-factory": fakeImporter("WhatIsFactory"),
-  "getting-started/your-first-session": fakeImporter("YourFirstSession"),
+  "first-session/installing-droid": fakeImporter("InstallingDroid"),
+  "first-session/login-and-ui-tour": fakeImporter("LoginAndUiTour"),
   "project-setup/agents-md": fakeImporter("AgentsMd"),
   "broken-track/broken-lesson": brokenImporter(),
 };
 
 describe("lessonImportKeys", () => {
   const expectedKeys = [
-    "getting-started/what-is-factory",
-    "getting-started/your-first-session",
-    "getting-started/how-to-talk-to-a-droid",
+    "first-session/installing-droid",
+    "first-session/login-and-ui-tour",
+    "first-session/your-first-command",
+    "first-session/keyboard-shortcuts",
+    "first-session/settings-and-preferences",
+    "first-session/slash-commands",
     "project-setup/agents-md",
+    "project-setup/choosing-models",
+    "project-setup/reasoning-effort",
+    "project-setup/ide-plugin",
     "project-setup/code-review",
-    "project-setup/choosing-your-model",
-    "workflow-optimization/specification-mode",
-    "workflow-optimization/auto-run",
-    "workflow-optimization/become-a-power-user",
-    "advanced-configuration/mcp",
-    "advanced-configuration/custom-droids",
-    "advanced-configuration/skills",
-    "advanced-configuration/hooks",
+    "daily-workflow/effective-prompting",
+    "daily-workflow/context-management",
+    "daily-workflow/specification-mode",
+    "daily-workflow/auto-run",
+    "daily-workflow/working-with-tests",
+    "daily-workflow/debugging-with-droid",
+    "customization/custom-droids",
+    "customization/skills",
+    "customization/hooks",
+    "customization/headless-droid",
+    "customization/mcp-basics",
+    "scaling-up/agent-readiness",
     "scaling-up/large-features",
-    "scaling-up/missions",
+    "scaling-up/multi-phase-implementation",
+    "scaling-up/missions-overview",
+    "scaling-up/mission-control",
   ];
 
-  it("contains exactly 15 lesson keys", () => {
-    expect(lessonImportKeys).toHaveLength(15);
+  it("contains exactly 27 lesson keys", () => {
+    expect(lessonImportKeys).toHaveLength(27);
   });
 
   it("covers all expected track/lesson combinations", () => {
@@ -78,8 +90,8 @@ describe("lessonImportKeys", () => {
 describe("getLessonContent", () => {
   it("returns a component for a valid track/lesson combo", async () => {
     const Content = await getLessonContent(
-      "getting-started",
-      "what-is-factory",
+      "first-session",
+      "installing-droid",
       mockMap,
     );
     expect(Content).not.toBeNull();
@@ -98,7 +110,7 @@ describe("getLessonContent", () => {
   it("returns null for a nonexistent track", async () => {
     const Content = await getLessonContent(
       "nonexistent",
-      "what-is-factory",
+      "installing-droid",
       mockMap,
     );
     expect(Content).toBeNull();
@@ -106,7 +118,7 @@ describe("getLessonContent", () => {
 
   it("returns null for a nonexistent lesson", async () => {
     const Content = await getLessonContent(
-      "getting-started",
+      "first-session",
       "nonexistent",
       mockMap,
     );
@@ -129,13 +141,13 @@ describe("getLessonContent", () => {
 
   it("returns the default export of the resolved module", async () => {
     const Content = await getLessonContent(
-      "getting-started",
-      "your-first-session",
+      "first-session",
+      "login-and-ui-tour",
       mockMap,
     );
     expect(Content).not.toBeNull();
     expect((Content as { displayName?: string }).displayName).toBe(
-      "YourFirstSession",
+      "LoginAndUiTour",
     );
   });
 });

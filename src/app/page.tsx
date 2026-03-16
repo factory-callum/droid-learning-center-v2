@@ -194,7 +194,7 @@ export default function HomePage() {
             </div>
             <div className="text-center">
               <div className="font-mono text-2xl font-bold text-light-base-primary">
-                15
+                27
               </div>
               <div className="font-mono text-xs uppercase tracking-wide text-neutral-500">
                 Lessons
@@ -202,7 +202,7 @@ export default function HomePage() {
             </div>
             <div className="text-center">
               <div className="font-mono text-2xl font-bold text-light-base-primary">
-                300+
+                100+
               </div>
               <div className="font-mono text-xs uppercase tracking-wide text-neutral-500">
                 Minutes

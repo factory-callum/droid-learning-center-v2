@@ -1,0 +1,31 @@
+{
+  "milestone": "content-integration",
+  "round": 1,
+  "status": "pass",
+  "assertionsSummary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-LESSON-009",
+    "VAL-INTERACT-011",
+    "VAL-INTERACT-017",
+    "VAL-CERT-005",
+    "VAL-CERT-006",
+    "VAL-CROSS-003",
+    "VAL-CROSS-004",
+    "VAL-CROSS-006"
+  ],
+  "failedAssertions": [],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Documented intermittent non-blocking login redirect console warning (Router/LoginForm setState-in-render) observed during flow validation.",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": null
+}

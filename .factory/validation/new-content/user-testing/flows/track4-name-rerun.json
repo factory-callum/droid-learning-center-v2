@@ -1,0 +1,21 @@
+{
+  "flowId": "track4-name-rerun",
+  "milestone": "new-content",
+  "surface": "web-ui",
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-LESSON-014",
+      "status": "pass",
+      "evidence": [
+        "Route check: opened http://127.0.0.1:3100/tracks and verified Track 4 card text includes exact display name 'Customization & Automation' (snapshot line: 'Track 4 Customization & Automation ...'; screenshot: .factory/validation/new-content/user-testing/artifacts/track4-name-rerun-tracks.png).",
+        "Route check: opened http://127.0.0.1:3100/tracks/customization/custom-droids (after login with validator_new_content_u1@factory.test) and verified sidebar track button text 'Customization & Automation 0/5' plus breadcrumb link text 'Customization & Automation' (screenshot: .factory/validation/new-content/user-testing/artifacts/track4-name-rerun-custom-droids.png).",
+        "Console error checks via 'agent-browser errors' after route loads returned no errors."
+      ]
+    }
+  ],
+  "frictions": [],
+  "blockers": []
+}

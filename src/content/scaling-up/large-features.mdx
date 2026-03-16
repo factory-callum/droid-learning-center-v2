@@ -1,326 +1,73 @@
-{/* Lesson 14 — Implementing Large Features */}
+<VideoPlaceholder />
 
-## Introduction
+When a feature touches dozens of files — a database migration, an API redesign, or a framework upgrade — a single Droid session is not the right approach. Large features need a multi-phase strategy where each phase is scoped, executed, and validated independently.
 
-Some changes are too large for a single session. Migrating an authentication provider across fifty components, restructuring a monolith into microservices, or refactoring an entire API layer from REST to GraphQL — these projects touch hundreds of files and require careful coordination to avoid breaking production. Attempting this kind of work in one shot invites disaster: context overload, cascading errors, and incomplete migrations that leave the codebase inconsistent.
+## When to Go Multi-Phase
 
-Droid handles large-scale changes through a structured, multi-phase methodology. You break the project into discrete phases, plan each one with Spec Mode, implement iteratively with fresh sessions, and validate at every boundary. This mirrors how experienced engineering teams manage major initiatives — with a master plan, incremental delivery, and continuous verification.
+Use multi-phase when your change hits any of these thresholds:
 
-## When to Use This Workflow
+- Touches **more than 20-30 files** across multiple modules
+- Requires **multiple coordinated changes** (schema + API + UI + tests)
+- Has **high risk of cascading breakage** if done all at once
+- Would produce a pull request too large to review effectively
 
-Not every task requires multi-phase planning. Simple features, bug fixes, and focused refactors work well in a single Droid session. The multi-phase workflow becomes essential when the scope exceeds what a single session can reliably manage.
+If the feature fits in a single focused session, keep it simple. Multi-phase adds overhead that only pays off at scale.
 
-| Scenario | Files Affected | Recommended Approach |
-| --- | --- | --- |
-| Bug fix or small feature | 1–10 files | Single session |
-| Medium refactor | 10–30 files | Single session with Spec Mode |
-| Large feature implementation | 30–100 files | Multi-phase workflow |
-| Massive migration or refactor | 100+ files | Multi-phase workflow (required) |
-| Cross-system architectural change | Entire codebase | Multi-phase with milestone PRs |
+<Quiz
+  question="When should you use a multi-phase approach instead of a single Droid session?"
+  options={[
+    "For any change that modifies more than one file",
+    "When the change touches 20-30+ files across multiple modules",
+    "Only when the project has no test suite",
+    "Whenever Droid suggests it automatically"
+  ]}
+  correctIndex={1}
+  explanation="Multi-phase is worth the overhead when changes span many files and modules, where a single session would produce an unreviewable diff and risk cascading failures."
+/>
 
-<CalloutBox type="info">
-The multi-phase workflow is not just about file count. Consider it whenever a change requires preserving backward compatibility during migration, coordinating multiple subsystems, or when a failure mid-way through would leave the codebase in a broken state difficult to recover from.
-</CalloutBox>
+## Planning the Approach
 
-## The Five-Phase Workflow
+Start by writing a master plan before any code changes. The plan should break the work into phases where each phase:
 
-The methodology follows five phases that repeat for each major milestone of the project. Think of it as a cycle: plan, implement, commit, validate, and update.
+1. **Has a clear, testable deliverable** — "API endpoints return new schema" not "work on the API"
+2. **Can be validated independently** — tests pass, types check, build succeeds after each phase
+3. **Minimises cross-phase dependencies** — later phases build on earlier ones, not the reverse
 
-### Phase 1: Master Planning with Spec Mode
+Write this plan in Spec Mode (`Shift+Tab`) so Droid helps you think through the breakdown without making changes.
 
-Every large feature begins with a master plan. Press **Shift+Tab** to enter Spec Mode, which puts Droid into a read-only analysis state where it examines your codebase and produces a comprehensive breakdown without modifying any files.
-
-```bash
-# Enter Spec Mode with Shift+Tab, then describe the project:
-Create a detailed implementation plan for migrating our entire authentication
-system from Firebase Auth to Auth0. This affects user login, registration,
-session management, role-based access control, and integrations across
-50+ components.
-
-Break this into major phases that can be implemented independently with
-clear testing and validation points. Each phase should be completable
-in 1-2 days and have minimal dependencies on other phases.
-```
-
-Spec Mode generates a structured plan including a phase breakdown (four to six phases with clear boundaries), dependency mapping, a testing strategy for each phase, a risk assessment with mitigation strategies, and a rollback plan. Once you approve the specification, save it as `IMPLEMENTATION_PLAN.md` in your project root or under `.factory/docs/`.
-
-<CalloutBox type="tip">
-Write your initial request with enough detail for Droid to produce a useful plan. Include the scope, systems affected, constraints (backward compatibility, zero-downtime requirements), and timeline. The more context you provide up front, the fewer iterations the planning phase requires.
-</CalloutBox>
-
-### Phase 2: Iterative Implementation
-
-With the master plan in place, you implement one phase at a time. Each phase gets its own fresh Droid session to ensure clean context and focused execution.
-
-**Start a fresh session for each phase.** Context from previous phases — especially large ones — can pollute the session and cause Droid to make incorrect assumptions. A fresh session ensures the agent reads the current state of the codebase rather than relying on stale information.
-
-```bash
-# Start a new session and reference the master plan
-I'm implementing Phase 2 of the authentication migration plan documented in
-IMPLEMENTATION_PLAN.md.
-
-Phase 2 focuses on creating the Auth0 integration service and adapter layer
-without modifying the existing Firebase authentication flow.
-
-Please read the plan document and implement this phase, then update the
-document to mark Phase 2 as complete.
-```
-
-For particularly complex phases, use Spec Mode again within the phase session. This creates a two-level planning hierarchy: the master plan covers the overall project, while phase-level specs handle the implementation details of each individual phase.
-
-<CalloutBox type="warning">
-Do not attempt to implement multiple phases in a single session. Even if phases appear simple, splitting them across sessions prevents context overflow and ensures each phase receives the agent's full attention. A session that tries to handle three phases simultaneously is far more likely to introduce subtle errors than three focused sessions.
-</CalloutBox>
-
-### Phase 3: Commits and Pull Requests
-
-After each phase completes, immediately create a git commit and a phase-specific pull request.
-
-```bash
-# After completing the phase implementation:
-Commit all changes for Phase 2 of the auth migration with a detailed message
-covering each major change.
-
-# Then create a PR for the phase:
-Create a PR for auth-migration-phase-2 with a comprehensive description of
-what was completed and what testing was done.
-```
-
-Phase-specific PRs provide isolated review (one logical unit instead of hundreds of files), safe rollback (revert Phase 3 without losing earlier progress), incremental CI (each phase validated independently), and progress visibility for stakeholders.
-
-### Phase 4: Validation and Testing
-
-Do not wait until the end of the project to validate. Test functionality after every phase.
-
-```bash
-# After each phase, run targeted validation:
-Run the authentication tests and verify the Auth0 service works in isolation.
-Test user registration, login, and logout with the new service.
-```
-
-Effective validation at phase boundaries includes unit tests for new code, integration tests verifying the phase works with earlier phases, regression tests confirming existing functionality, and manual smoke tests for critical workflows. For migrations, consider feature flags for gradual rollout:
-
-```bash
-# Add a feature flag for progressive migration:
-Add a feature flag for auth0-migration with 10% rollout controlled by
-environment variable.
-```
-
-### Phase 5: Plan Updates
-
-After validating each phase, update the master plan document. Mark completed phases, note any deviations from the original plan, and adjust remaining phases based on what you learned during implementation.
-
-This feedback loop is critical. Early phases often reveal complexity that was not apparent during initial planning. Perhaps a shared module needs refactoring before Phase 3 can proceed, or the original Phase 4 needs to be split into two smaller phases. Updating the plan keeps the project on track and prevents drift between what was planned and what is actually happening.
-
-<ExpandableExample title="Example: A master plan document after three completed phases">
-```markdown
-# Auth Migration — Master Implementation Plan
-
-## Status: Phase 3 of 5 Complete
-
-### Phase 1: Auth0 Configuration & Service Setup ✅
-- Set up Auth0 tenant and application configuration
-- Created AuthService adapter with Auth0 SDK
-- Added environment variables and configuration management
-- **Deviation:** Added a caching layer not in original plan (Auth0 rate limits)
-
-### Phase 2: User Migration Pipeline ✅
-- Built migration script for user records (Firebase → Auth0)
-- Implemented dual-write pattern for new registrations
-- Created rollback procedure for user data
-- **Tested:** 500 test users migrated successfully
-
-### Phase 3: Login Component Migration ✅
-- Updated LoginForm, RegisterForm, ForgotPassword components
-- Maintained backward compatibility with feature flag
-- Added Auth0-specific error handling and retry logic
-- **Deviation:** Split SSO integration into Phase 3b (complexity)
-
-### Phase 3b: SSO Integration (ADDED)
-- Migrate enterprise SSO providers to Auth0 connections
-- Update callback URL configuration
-- Test with each SSO provider independently
-
-### Phase 4: Session Management & RBAC (IN PROGRESS)
-- Replace Firebase token handling with Auth0 JWT
-- Migrate role definitions to Auth0 authorization
-- Update middleware and route guards
-
-### Phase 5: Cleanup & Cutover
-- Remove Firebase dependencies
-- Remove feature flags
-- Update documentation
-- Final regression testing
-```
-
-This plan evolved during execution. Phase 3b was added when SSO proved more complex than expected. The caching layer in Phase 1 was an unplanned addition. This kind of adaptation is normal and expected — the plan is a living document, not a rigid contract.
-</ExpandableExample>
+<Quiz
+  question="What is the purpose of writing a master plan before starting a large feature?"
+  options={[
+    "To generate documentation for stakeholders",
+    "To break the work into independently testable phases with clear deliverables",
+    "To estimate the exact number of lines of code",
+    "To let Droid auto-generate all the code at once"
+  ]}
+  correctIndex={1}
+  explanation="A master plan breaks work into phases with testable deliverables, so each phase can be validated independently before moving to the next."
+/>
 
 ## Fresh Sessions Per Phase
 
-Session management is one of the most important aspects of large-feature implementation. Each Droid session maintains a context window that accumulates information as you work. For large changes, this context can grow rapidly and eventually degrade the quality of the agent's responses.
+Start a **new Droid session for each phase**. Context from previous phases clutters the window and increases the chance of Droid referencing stale information. Each fresh session gets the current state of the codebase on disk, which already reflects all completed phases.
 
-| Practice | Rationale |
-| --- | --- |
-| One session per phase | Prevents context overflow and stale references |
-| Reference the master plan | Gives the session immediate context about the overall project |
-| Include phase-specific constraints | Focuses the agent on the current scope |
-| End session after phase completes | Ensures a clean starting point for the next phase |
-
-<CalloutBox type="try">
-Try this workflow on your next large migration: open Droid, press Shift+Tab to enter Spec Mode, and describe a 50+ file change you have been putting off. Review the generated plan, then implement Phase 1 in a fresh session. You will see how much more manageable the work becomes when broken into discrete phases with clear boundaries.
-</CalloutBox>
-
-## Commit Frequently
-
-Within each phase, commit early and commit often. Intermediate commits provide save points that you can roll back to if a later change causes issues. Commit after every logical unit of work:
-
-```bash
-# Commit after each logical unit within a phase
-Commit the Auth0 service adapter and configuration changes.
-Commit the login and registration component updates for Auth0.
-Commit the Auth0 integration test suite.
-```
-
-Each commit should be self-contained and leave the codebase in a compilable, testable state. If you need to stop mid-way through a logical change, either complete it or revert to the previous commit.
-
-## Validation Strategy
-
-Validation is not a phase that happens once at the end — it is a continuous practice woven through every step of the implementation.
-
-### Phase-Level Validation
-
-After each phase, run the full test suite to catch regressions:
-
-```bash
-# Run all tests after phase completion
-Run the full test suite including unit, integration, and e2e tests.
-Fix any failures before proceeding to the next phase.
-```
-
-### Boundary Testing
-
-Focus particular attention on the interfaces between old and new systems — API contracts between migrated and unmigrated components, data serialization at system boundaries, and state management across components that straddle the migration boundary. These boundaries are where most bugs hide during migrations.
+Reference your master plan at the start of each session so Droid knows the overall goal and which phase it is executing.
 
 <Quiz
-  question="You are migrating a payment system that spans 80+ files. After completing Phase 2, you discover that a shared utility module needs restructuring before Phase 3 can proceed. What is the correct approach?"
+  question="Why should you start a new Droid session for each phase of a large feature?"
   options={[
-    "Push through Phase 3 anyway and fix the utility module later",
-    "Revert Phase 2 and start over with a new plan",
-    "Update the master plan to add a Phase 2.5 for the utility restructuring, then proceed",
-    "Abandon the multi-phase approach and implement everything in one session"
-  ]}
-  correctIndex={2}
-  explanation="The master plan is a living document. When you discover unexpected complexity during implementation, update the plan to accommodate it. Adding a Phase 2.5 maintains the structured approach while addressing the newly discovered dependency. This is a normal part of large-feature implementation — plans evolve as you learn more about the codebase."
-/>
-
-## Recovery Strategies
-
-Large projects encounter obstacles. A phase might introduce a regression, a dependency might behave unexpectedly, or the original approach might prove impractical. Recovery strategies ensure you can handle these situations without losing progress.
-
-### Immediate Rollback
-
-When a phase introduces critical issues, use git to revert to the last known stable state:
-
-```bash
-# Revert the problematic phase
-git revert --no-commit HEAD~3..HEAD
-git commit -m "Revert Phase 3: Auth0 SSO causing redirect loops"
-```
-
-Because each phase has its own commits and PR, rollback is surgical. You revert only the affected phase while preserving all earlier work.
-
-### Issue Analysis and Plan Adjustment
-
-After rolling back, document what went wrong before attempting the phase again — what specifically failed, what assumptions proved incorrect, and what investigation is needed before retrying. Then adjust remaining phases based on the analysis. Keep stakeholders informed about timeline adjustments; the structured approach makes this straightforward since you can report exactly which phase encountered issues and what the revised plan looks like.
-
-<CalloutBox type="warning">
-Never skip the analysis step after a failed phase. Rolling back and immediately retrying with the same approach usually produces the same failure. Take the time to understand what went wrong, update the plan, and approach the retry with new information.
-</CalloutBox>
-
-## Enterprise Project Management
-
-For organizations running large-scale migrations or refactors, the multi-phase workflow integrates naturally with enterprise project management practices.
-
-The master plan serves as the single source of truth for team coordination — engineers own their assigned phases, dependencies prevent stepping on each other, and status updates provide built-in progress tracking. For regulated environments, the multi-phase approach creates a natural audit trail: dedicated PRs with review history, granular self-documenting commits, and a plan document recording all decisions and deviations.
-
-<ExpandableExample title="Example: Droid session implementing Phase 1 of a large migration">
-Here is what a typical Phase 1 session looks like when implementing a database migration across a large application:
-
-**User prompt:**
-```
-I'm starting Phase 1 of the database migration plan in IMPLEMENTATION_PLAN.md.
-
-Phase 1 covers: Create the new PostgreSQL schema and migration scripts
-without touching the existing MongoDB models. Set up the dual-write
-adapter that will be used during the transition.
-
-Read the plan document, implement Phase 1, then update the document
-to mark it as complete with any deviations noted.
-```
-
-**Droid response (abbreviated):**
-```
-I'll read the implementation plan and begin Phase 1.
-
-After analyzing the plan and the current codebase, here's my approach for
-Phase 1:
-
-1. Create PostgreSQL schema files matching current MongoDB document structures
-2. Write migration scripts using node-pg-migrate
-3. Build a DualWriteAdapter class that wraps both database clients
-4. Add configuration for PostgreSQL connection (environment variables)
-5. Write unit tests for the adapter and migration scripts
-
-Starting with the schema definitions...
-
-[Droid implements the changes, creates commits]
-
-Phase 1 is complete. I've updated IMPLEMENTATION_PLAN.md:
-- Marked Phase 1 as ✅ Complete
-- Noted deviation: Added connection pooling configuration (not in original plan)
-- Added a note for Phase 2: The User model has a nested address sub-document
-  that will need special handling during migration
-```
-
-Notice how Droid reads the plan, implements the phase, commits changes, updates the plan document, and proactively identifies considerations for future phases. This systematic approach ensures nothing falls through the cracks during a complex migration.
-</ExpandableExample>
-
-## Best Practices Summary
-
-| Practice | Why It Matters |
-| --- | --- |
-| Start with read-only analysis | Understand the full scope before making changes |
-| Maintain backward compatibility | Keep old systems working while new ones are built |
-| Use feature flags | Enable gradual rollout and quick rollback |
-| Document learnings | Update the plan based on discoveries |
-| Test boundary conditions | Focus testing on interfaces between old and new |
-| Plan for rollback | Each phase should be reversible |
-| Communicate progress | Keep stakeholders updated with each PR |
-
-<Quiz
-  question="Why should each phase of a large feature be implemented in a fresh Droid session rather than continuing in the same session?"
-  options={[
-    "Fresh sessions are faster because they skip the initialization step",
-    "Fresh sessions prevent context overflow and stale references from previous phases",
-    "Droid cannot handle sessions longer than 30 minutes",
-    "Fresh sessions automatically merge the previous phase's PR before starting"
+    "Droid cannot handle sessions longer than 5 minutes",
+    "Fresh sessions avoid stale context and give Droid the current codebase state",
+    "Each session costs less money",
+    "Droid automatically deletes previous sessions"
   ]}
   correctIndex={1}
-  explanation="Each Droid session maintains a context window that accumulates information as you work. For large features, continuing in the same session across multiple phases risks context overflow — the agent may reference stale file contents or make assumptions based on earlier work that has since changed. A fresh session forces Droid to read the current codebase state, producing more accurate results."
+  explanation="Fresh sessions prevent accumulated context from causing confusion. Each new session reads the current codebase state, which includes all changes from completed phases."
 />
 
 ## Summary
 
-In this lesson, you learned:
-
-- **When to use multi-phase implementation** — for projects touching 30+ files, especially massive refactors, major migrations, and cross-system architectural changes.
-- **The five-phase workflow** — master planning with Spec Mode, iterative implementation with fresh sessions, frequent commits and phase-specific PRs, validation at every boundary, and continuous plan updates.
-- **Master planning with Spec Mode** — press Shift+Tab to enter read-only analysis mode, describe the project scope, and produce a comprehensive breakdown with phases, dependencies, testing strategies, and rollback plans.
-- **Fresh sessions per phase** — each phase gets its own Droid session to prevent context overflow and ensure the agent works with current codebase state.
-- **Commit frequently** — create granular commits within each phase for safe rollback points, and phase-specific PRs for isolated review and CI validation.
-- **Validation is continuous** — test after every phase, focus on system boundaries, and use feature flags for gradual rollout during migrations.
-- **Recovery strategies** — use git rollback for failed phases, analyze root causes before retrying, and update the plan based on learnings.
-- **Enterprise project management** — the master plan serves as a single source of truth for team coordination, progress tracking, and compliance auditing.
-
-The multi-phase workflow transforms overwhelming projects into a series of manageable, verifiable steps. Combined with Spec Mode for planning and disciplined version control practices, it enables your team to deliver large-scale changes reliably and predictably. Refer to the [Implementing Large Features guide](https://docs.factory.ai/cli/user-guides/implementing-large-features) for the complete workflow reference.
+- Use multi-phase for changes spanning 20+ files or multiple coordinated modules
+- Write a master plan first using Spec Mode, breaking work into testable phases
+- Start a fresh Droid session per phase, referencing the master plan each time
+- Each phase should be independently validatable — tests pass, types check, build succeeds

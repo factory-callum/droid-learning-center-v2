@@ -1,0 +1,266 @@
+{
+  "summary": {
+    "rowCount": 27,
+    "expectedCount": 27,
+    "missingPaths": [],
+    "extraPaths": [],
+    "non200to500Words": [
+      "/tracks/daily-workflow/context-management",
+      "/tracks/daily-workflow/debugging-with-droid",
+      "/tracks/daily-workflow/effective-prompting",
+      "/tracks/daily-workflow/working-with-tests"
+    ],
+    "quizLt2": [],
+    "videoNotVisible": [],
+    "videoNotNearTop": [],
+    "wordRange": {
+      "min": 320,
+      "max": 565
+    }
+  },
+  "rows": [
+    {
+      "path": "/tracks/customization/custom-droids",
+      "words": 442,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/customization/headless-droid",
+      "words": 487,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/customization/hooks",
+      "words": 434,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/customization/mcp-basics",
+      "words": 500,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/customization/skills",
+      "words": 481,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/daily-workflow/auto-run",
+      "words": 458,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/daily-workflow/context-management",
+      "words": 508,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/daily-workflow/debugging-with-droid",
+      "words": 565,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/daily-workflow/effective-prompting",
+      "words": 524,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/daily-workflow/specification-mode",
+      "words": 475,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/daily-workflow/working-with-tests",
+      "words": 525,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/first-session/installing-droid",
+      "words": 320,
+      "quizButtons": 2,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/first-session/keyboard-shortcuts",
+      "words": 396,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/first-session/login-and-ui-tour",
+      "words": 380,
+      "quizButtons": 2,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/first-session/settings-and-preferences",
+      "words": 417,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/first-session/slash-commands",
+      "words": 464,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/first-session/your-first-command",
+      "words": 415,
+      "quizButtons": 2,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/project-setup/agents-md",
+      "words": 423,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/project-setup/choosing-models",
+      "words": 415,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/project-setup/code-review",
+      "words": 423,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/project-setup/ide-plugin",
+      "words": 435,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/project-setup/reasoning-effort",
+      "words": 410,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/scaling-up/agent-readiness",
+      "words": 436,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/scaling-up/large-features",
+      "words": 480,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/scaling-up/mission-control",
+      "words": 386,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/scaling-up/missions-overview",
+      "words": 472,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    },
+    {
+      "path": "/tracks/scaling-up/multi-phase-implementation",
+      "words": 470,
+      "quizButtons": 3,
+      "videoVisible": true,
+      "videoChildIndex": 2,
+      "videoBeforeFirstH2": true,
+      "hasArticle": true
+    }
+  ]
+}

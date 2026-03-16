@@ -57,10 +57,10 @@ describe("Tracks Page", () => {
 
   it("renders all 5 track cards", () => {
     render(<TracksPage />);
-    expect(screen.getByText("Getting Started")).toBeInTheDocument();
+    expect(screen.getByText("First Session")).toBeInTheDocument();
     expect(screen.getByText("Project Setup")).toBeInTheDocument();
-    expect(screen.getByText("Workflow Optimization")).toBeInTheDocument();
-    expect(screen.getByText("Advanced Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Daily Workflow")).toBeInTheDocument();
+    expect(screen.getByText("Customization & Automation")).toBeInTheDocument();
     expect(screen.getByText("Scaling Up")).toBeInTheDocument();
   });
 
@@ -77,11 +77,12 @@ describe("Tracks Page", () => {
 
   it("shows lesson counts for each track", () => {
     render(<TracksPage />);
-    // Multiple tracks have 3 lessons (track 1, 2, and 3)
-    const threeLesson = screen.getAllByText("3 lessons");
-    expect(threeLesson.length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText("4 lessons")).toBeDefined();
-    expect(screen.getByText("2 lessons")).toBeDefined();
+    // Track 1 has 6 lessons, Track 3 has 6 lessons
+    const sixLessons = screen.getAllByText("6 lessons");
+    expect(sixLessons.length).toBe(2);
+    // Tracks 2, 4, 5 have 5 lessons each
+    const fiveLessons = screen.getAllByText("5 lessons");
+    expect(fiveLessons.length).toBe(3);
   });
 
   it("shows lock indicators for tracks 3-5 when unauthenticated", () => {
@@ -113,7 +114,7 @@ describe("Tracks Page", () => {
   it("track descriptions are rendered", () => {
     render(<TracksPage />);
     expect(
-      screen.getByText(/Learn the fundamentals of Factory and Droid/),
+      screen.getByText(/Get up and running with Droid/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Configure your projects for maximum AI-assisted productivity/),
@@ -123,20 +124,20 @@ describe("Tracks Page", () => {
   it("gated track cards link to track route even when unauthenticated", () => {
     render(<TracksPage />);
     // Auth gating happens at the lesson level via LoginGate, not at the track card level
-    const workflowCard = screen.getByText("Workflow Optimization").closest("a");
+    const workflowCard = screen.getByText("Daily Workflow").closest("a");
     expect(workflowCard).toHaveAttribute(
       "href",
-      "/tracks/workflow-optimization/specification-mode",
+      "/tracks/daily-workflow/effective-prompting",
     );
   });
 
   it("gated track cards link to first lesson when authenticated", () => {
     mockUser = { name: "test", email: "test@test.com" };
     render(<TracksPage />);
-    const workflowCard = screen.getByText("Workflow Optimization").closest("a");
+    const workflowCard = screen.getByText("Daily Workflow").closest("a");
     expect(workflowCard).toHaveAttribute(
       "href",
-      "/tracks/workflow-optimization/specification-mode",
+      "/tracks/daily-workflow/effective-prompting",
     );
   });
 });

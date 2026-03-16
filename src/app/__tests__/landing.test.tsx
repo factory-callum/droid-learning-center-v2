@@ -98,17 +98,17 @@ describe("Landing Page", () => {
 
   it("renders all 5 track titles", () => {
     render(<HomePage />);
-    expect(screen.getByText("Getting Started")).toBeInTheDocument();
+    expect(screen.getByText("First Session")).toBeInTheDocument();
     expect(screen.getByText("Project Setup")).toBeInTheDocument();
-    expect(screen.getByText("Workflow Optimization")).toBeInTheDocument();
-    expect(screen.getByText("Advanced Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Daily Workflow")).toBeInTheDocument();
+    expect(screen.getByText("Customization & Automation")).toBeInTheDocument();
     expect(screen.getByText("Scaling Up")).toBeInTheDocument();
   });
 
   it("renders track descriptions", () => {
     render(<HomePage />);
     expect(
-      screen.getByText(/Learn the fundamentals of Factory and Droid/),
+      screen.getByText(/Get up and running with Droid/),
     ).toBeInTheDocument();
   });
 

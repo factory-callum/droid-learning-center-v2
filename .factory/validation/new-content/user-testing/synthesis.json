@@ -1,0 +1,24 @@
+{
+  "milestone": "new-content",
+  "round": 2,
+  "status": "pass",
+  "assertionsSummary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-LESSON-014"
+  ],
+  "failedAssertions": [],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added a known-quirk note to ensure validations start from droid-learning-center-v2, avoiding route mismatches from similarly named sibling repo.",
+      "source": "setup"
+    }
+  ],
+  "previousRound": "/Users/callummiles/Documents/code/droid-learning-center-v2/.factory/validation/new-content/user-testing/synthesis.round1.json"
+}

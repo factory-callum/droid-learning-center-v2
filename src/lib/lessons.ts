@@ -10,48 +10,72 @@ type LessonImporter = () => Promise<{ default: ComponentType }>;
  * located at `src/content/{trackSlug}/{lessonSlug}.mdx`.
  *
  * NOTE: We must use explicit static import paths for Next.js to discover
- * them at build time. This map covers all 15 lessons.
+ * them at build time. This map covers all 27 lessons.
  */
 const lessonImports: Record<string, LessonImporter> = {
-  // Track 1 — Getting Started
-  "getting-started/what-is-factory": () =>
-    import("@/content/getting-started/what-is-factory.mdx"),
-  "getting-started/your-first-session": () =>
-    import("@/content/getting-started/your-first-session.mdx"),
-  "getting-started/how-to-talk-to-a-droid": () =>
-    import("@/content/getting-started/how-to-talk-to-a-droid.mdx"),
+  // Track 1 — First Session (6 lessons)
+  "first-session/installing-droid": () =>
+    import("@/content/first-session/installing-droid.mdx"),
+  "first-session/login-and-ui-tour": () =>
+    import("@/content/first-session/login-and-ui-tour.mdx"),
+  "first-session/your-first-command": () =>
+    import("@/content/first-session/your-first-command.mdx"),
+  "first-session/keyboard-shortcuts": () =>
+    import("@/content/first-session/keyboard-shortcuts.mdx"),
+  "first-session/settings-and-preferences": () =>
+    import("@/content/first-session/settings-and-preferences.mdx"),
+  "first-session/slash-commands": () =>
+    import("@/content/first-session/slash-commands.mdx"),
 
-  // Track 2 — Project Setup
+  // Track 2 — Project Setup (5 lessons)
   "project-setup/agents-md": () =>
     import("@/content/project-setup/agents-md.mdx"),
+  "project-setup/choosing-models": () =>
+    import("@/content/project-setup/choosing-models.mdx"),
+  "project-setup/reasoning-effort": () =>
+    import("@/content/project-setup/reasoning-effort.mdx"),
+  "project-setup/ide-plugin": () =>
+    import("@/content/project-setup/ide-plugin.mdx"),
   "project-setup/code-review": () =>
     import("@/content/project-setup/code-review.mdx"),
-  "project-setup/choosing-your-model": () =>
-    import("@/content/project-setup/choosing-your-model.mdx"),
 
-  // Track 3 — Workflow Optimization
-  "workflow-optimization/specification-mode": () =>
-    import("@/content/workflow-optimization/specification-mode.mdx"),
-  "workflow-optimization/auto-run": () =>
-    import("@/content/workflow-optimization/auto-run.mdx"),
-  "workflow-optimization/become-a-power-user": () =>
-    import("@/content/workflow-optimization/become-a-power-user.mdx"),
+  // Track 3 — Daily Workflow (6 lessons)
+  "daily-workflow/effective-prompting": () =>
+    import("@/content/daily-workflow/effective-prompting.mdx"),
+  "daily-workflow/context-management": () =>
+    import("@/content/daily-workflow/context-management.mdx"),
+  "daily-workflow/specification-mode": () =>
+    import("@/content/daily-workflow/specification-mode.mdx"),
+  "daily-workflow/auto-run": () =>
+    import("@/content/daily-workflow/auto-run.mdx"),
+  "daily-workflow/working-with-tests": () =>
+    import("@/content/daily-workflow/working-with-tests.mdx"),
+  "daily-workflow/debugging-with-droid": () =>
+    import("@/content/daily-workflow/debugging-with-droid.mdx"),
 
-  // Track 4 — Advanced Configuration
-  "advanced-configuration/mcp": () =>
-    import("@/content/advanced-configuration/mcp.mdx"),
-  "advanced-configuration/custom-droids": () =>
-    import("@/content/advanced-configuration/custom-droids.mdx"),
-  "advanced-configuration/skills": () =>
-    import("@/content/advanced-configuration/skills.mdx"),
-  "advanced-configuration/hooks": () =>
-    import("@/content/advanced-configuration/hooks.mdx"),
+  // Track 4 — Customization (5 lessons)
+  "customization/custom-droids": () =>
+    import("@/content/customization/custom-droids.mdx"),
+  "customization/skills": () =>
+    import("@/content/customization/skills.mdx"),
+  "customization/hooks": () =>
+    import("@/content/customization/hooks.mdx"),
+  "customization/headless-droid": () =>
+    import("@/content/customization/headless-droid.mdx"),
+  "customization/mcp-basics": () =>
+    import("@/content/customization/mcp-basics.mdx"),
 
-  // Track 5 — Scaling Up
+  // Track 5 — Scaling Up (5 lessons)
+  "scaling-up/agent-readiness": () =>
+    import("@/content/scaling-up/agent-readiness.mdx"),
   "scaling-up/large-features": () =>
     import("@/content/scaling-up/large-features.mdx"),
-  "scaling-up/missions": () =>
-    import("@/content/scaling-up/missions.mdx"),
+  "scaling-up/multi-phase-implementation": () =>
+    import("@/content/scaling-up/multi-phase-implementation.mdx"),
+  "scaling-up/missions-overview": () =>
+    import("@/content/scaling-up/missions-overview.mdx"),
+  "scaling-up/mission-control": () =>
+    import("@/content/scaling-up/mission-control.mdx"),
 };
 
 /**
@@ -65,8 +89,8 @@ export const lessonImportKeys: ReadonlyArray<string> =
  * Load the MDX component for a specific lesson.
  * Returns the React component, or null if the lesson content is not found.
  *
- * @param trackSlug - The track slug (e.g. "getting-started")
- * @param lessonSlug - The lesson slug (e.g. "what-is-factory")
+ * @param trackSlug - The track slug (e.g. "first-session")
+ * @param lessonSlug - The lesson slug (e.g. "installing-droid")
  * @param importMap - Optional override for the import map (used in testing)
  */
 export async function getLessonContent(

@@ -1,0 +1,91 @@
+<VideoPlaceholder />
+
+Droid can write, run, and iterate on tests as part of your development workflow. Whether you prefer test-first or test-after, Droid integrates testing directly into the implementation process.
+
+## Having Droid Write Tests
+
+Ask Droid to write tests the same way you'd ask for any other code. Be specific about what to test and which framework to use:
+
+```
+Write unit tests for the parseConfig function in @src/lib/config.ts
+using Vitest. Cover:
+- Valid JSON input
+- Missing required fields
+- Malformed JSON string
+```
+
+Droid reads the source file, understands the function signature and behavior, and generates tests that match your project's existing test patterns.
+
+<Quiz
+  question="What makes a good prompt when asking Droid to write tests?"
+  options={[
+    "'Write some tests'",
+    "'Write unit tests for parseConfig in @src/lib/config.ts using Vitest, covering valid input, missing fields, and malformed JSON'",
+    "'Test everything in the project'",
+    "'Run the test suite and fix failures'"
+  ]}
+  correctIndex={1}
+  explanation="Specific prompts that name the function, file, test framework, and scenarios give Droid the context to produce relevant, focused tests."
+/>
+
+## Test-First Development
+
+Droid supports a test-driven development (TDD) workflow. Write your tests first — or have Droid write them — then ask Droid to implement the code that makes them pass:
+
+1. **Write the test**: "Write a Vitest test for a `slugify` function that converts strings to URL-safe slugs. Test spaces, special characters, and uppercase letters."
+2. **Run and confirm failure**: Droid runs the tests and confirms they fail (the function doesn't exist yet).
+3. **Implement**: "Now implement the `slugify` function in `@src/utils/string.ts` to make these tests pass."
+4. **Verify**: Droid runs the tests again to confirm they pass.
+
+This loop keeps the implementation focused. Droid knows exactly what "done" looks like because the tests define it.
+
+<Quiz
+  question="In a TDD workflow with Droid, what happens after the tests are written?"
+  options={[
+    "Droid immediately writes the implementation",
+    "You manually run the tests and report results",
+    "Droid runs the tests, confirms they fail, then implements code to make them pass",
+    "The tests are saved for later use"
+  ]}
+  correctIndex={2}
+  explanation="In TDD with Droid, tests are run first to confirm they fail (no implementation yet), then Droid writes the code to make them pass and verifies by running them again."
+/>
+
+## Iterating on Failing Tests
+
+When existing tests break after a change, share the failure output with Droid:
+
+```
+The test suite is failing after my refactor. Here's the output:
+
+FAIL src/utils/parser.test.ts
+  ✕ parses nested objects correctly
+    TypeError: Cannot read properties of undefined (reading 'children')
+
+Fix the implementation to make this test pass without changing the test.
+```
+
+Specifying "without changing the test" is important — it tells Droid the test defines the correct behavior and the implementation needs to match.
+
+<CalloutBox type="tip">
+Include the full test failure output in your prompt. Stack traces and error messages give Droid the exact context it needs to pinpoint the fix.
+</CalloutBox>
+
+<Quiz
+  question="When sharing test failures with Droid, what should you include?"
+  options={[
+    "Just the test file name",
+    "Only the word 'failing'",
+    "The full test output including error messages and stack traces",
+    "A screenshot of the terminal"
+  ]}
+  correctIndex={2}
+  explanation="Full test output with error messages and stack traces gives Droid the exact context needed to identify the root cause and fix the issue accurately."
+/>
+
+## Summary
+
+- Ask Droid to write tests by specifying the function, framework, and scenarios to cover
+- Use TDD: write tests first, confirm failure, then have Droid implement the code
+- Share full test failure output when debugging — stack traces help Droid pinpoint fixes
+- Specify whether Droid should fix the test or fix the implementation

@@ -1,0 +1,57 @@
+{
+  "testedAt": "2026-03-05T20:30:53.273842+00:00",
+  "credentials": {
+    "account": "content-validator+ci1@factory.ai",
+    "namespace": "ci-content-g1"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "python3",
+    "curl"
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-LESSON-009",
+      "status": "pass",
+      "reason": "Deterministic audit across all 27 lesson MDX files found prose word counts (excluding code/Quiz markup) in range 223-381 with no out-of-range lessons; spot UI checks on 5 lessons confirmed substantive rendered content.",
+      "evidence": [
+        "content-audit-summary.json: summary.count=27, summary.wordRange.min=223, summary.wordRange.max=381, summary.outside200to500=[]",
+        "sample-ui-audit.jsonl: rendered lesson samples across 5 tracks show visible substantive content",
+        "Screenshots: sample-first-session-installing-droid.png, sample-project-setup-agents-md.png, sample-daily-workflow-effective-prompting.png"
+      ]
+    },
+    {
+      "id": "VAL-INTERACT-011",
+      "status": "pass",
+      "reason": "All 27 lessons satisfy minimum quiz requirement and interactive usage remains sparse: UI audit shows 2-3 quiz check buttons per lesson; MDX audit shows no lesson below 2 quizzes and optional interactive usage average 1.78 (max 4).",
+      "evidence": [
+        "ui-interactive-summary.json: count=27, quizButtonsRange={min:2,max:3}, quizLt2=[]",
+        "content-audit-summary.json: summary.quizLt2=[], summary.optionalTotals={max:4,avg:1.78}",
+        "Screenshots: lesson-installing-droid-top.png, sample-customization-custom-droids.png, sample-scaling-up-mission-control.png"
+      ]
+    },
+    {
+      "id": "VAL-INTERACT-017",
+      "status": "pass",
+      "reason": "VideoPlaceholder is present and placed near top for every lesson: exhaustive UI audit across all 27 routes found no missing placeholders and no top-placement violations; source audit confirms VideoPlaceholder is first non-empty line in every lesson MDX file.",
+      "evidence": [
+        "ui-interactive-summary.json: videoVisibleFalse=[], videoTopViolations=[] across 27 lessons",
+        "content-audit-summary.json: summary.videoTopFalse=[]",
+        "Screenshots: lesson-installing-droid-top.png, sample-daily-workflow-effective-prompting.png, sample-scaling-up-mission-control.png"
+      ]
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Browser console intermittently logs React error during login redirect checks: 'Cannot update a component (Router) while rendering a different component (LoginForm)'.",
+      "resolved": false,
+      "resolution": "Did not block assigned assertions; proceeded with validation and recorded as friction.",
+      "affectedAssertions": [
+        "VAL-LESSON-009",
+        "VAL-INTERACT-011",
+        "VAL-INTERACT-017"
+      ]
+    }
+  ],
+  "blockers": []
+}

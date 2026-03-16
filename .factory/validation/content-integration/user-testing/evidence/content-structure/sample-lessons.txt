@@ -1,0 +1,5 @@
+first-session/installing-droid
+project-setup/agents-md
+daily-workflow/effective-prompting
+customization/custom-droids
+scaling-up/mission-control

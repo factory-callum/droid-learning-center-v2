@@ -1,0 +1,85 @@
+<VideoPlaceholder />
+
+Custom droids let you create specialised Droid configurations tailored to specific tasks. Instead of explaining your project's testing framework every time, you build a "test-writer" droid that already knows your conventions.
+
+## The Droids Directory
+
+Custom droids live in YAML files inside a `droids/` directory. There are two locations:
+
+- **Project droids** — `.factory/droids/` in your repo, shared with your team via version control
+- **Personal droids** — `~/.factory/droids/` on your machine, available across all your projects
+
+Each `.yaml` file in these directories defines one droid. Droid discovers them automatically — no registration step required.
+
+<Quiz
+  question="Where do project-scoped custom droids live?"
+  options={[
+    "~/.factory/droids/",
+    ".factory/droids/ in the repository root",
+    "node_modules/.droids/",
+    ".droid/config/"
+  ]}
+  correctIndex={1}
+  explanation="Project droids live in .factory/droids/ at your repository root. This makes them version-controlled and shared with your entire team."
+/>
+
+## YAML Configuration
+
+A droid YAML file has a frontmatter-style structure defining the droid's name, description, model, and available tools:
+
+```yaml
+name: test-writer
+description: Writes unit tests following our project conventions
+model: claude-opus-4-6
+tools:
+  - read
+  - edit
+  - execute
+```
+
+The `model` field sets which AI model the droid uses. The `tools` list controls what the droid can do — `read` for reading files, `edit` for modifying them, `execute` for running shell commands, `web` for web searches, and `mcp` for MCP server tools.
+
+<Quiz
+  question="What does the tools list in a droid YAML file control?"
+  options={[
+    "Which npm packages the droid can install",
+    "Which capabilities (read, edit, execute, web, mcp) the droid has access to",
+    "Which files the droid can see",
+    "Which team members can use the droid"
+  ]}
+  correctIndex={1}
+  explanation="The tools list defines the droid's capabilities — restricting it to only the tool categories it needs for its specific task."
+/>
+
+## Project vs Personal Droids
+
+Choose project droids when the configuration is specific to a codebase and your team should share it — like a droid that knows your API patterns. Choose personal droids for your own workflow preferences — like a droid that writes commit messages in your preferred style.
+
+When both locations define a droid with the same filename, the project-level version takes priority.
+
+## Launching a Custom Droid
+
+Use the `/droids` slash command to see all available droids and launch one. You can also invoke a droid directly by name from the command line:
+
+```bash
+droid --droid test-writer "Add tests for the UserService class"
+```
+
+<Quiz
+  question="If a droid YAML file exists in both .factory/droids/ and ~/.factory/droids/ with the same name, which takes priority?"
+  options={[
+    "The personal (~/.factory/droids/) version",
+    "The project (.factory/droids/) version",
+    "Droid throws an error and refuses to load either",
+    "The most recently modified file"
+  ]}
+  correctIndex={1}
+  explanation="Project-level droids take priority over personal ones when both have the same filename, allowing teams to override personal defaults."
+/>
+
+## Summary
+
+- Custom droids are YAML files in `.factory/droids/` (project) or `~/.factory/droids/` (personal)
+- Configure model, tools, and instructions per droid
+- Project droids are shared via version control; personal droids are machine-local
+- Launch droids via `/droids` or `droid --droid <name>` from the command line

@@ -1,0 +1,23 @@
+{
+  "milestone": "content-restructure",
+  "round": 1,
+  "status": "pass",
+  "assertionsSummary": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 0
+  },
+  "passedAssertions": [],
+  "failedAssertions": [],
+  "blockedAssertions": [],
+  "appliedUpdates": [],
+  "flowReports": [],
+  "toolsUsed": [
+    "curl"
+  ],
+  "frictions": [],
+  "blockers": [],
+  "notes": "No testable assertions were produced for milestone 'content-restructure' because completed implementation features in this milestone had empty fulfills arrays.",
+  "previousRound": null
+}

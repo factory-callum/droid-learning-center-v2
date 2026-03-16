@@ -1,0 +1,73 @@
+{
+  "totalLessons": 27,
+  "tracks": {
+    "first-session": {
+      "count": 6,
+      "missingH1": 0,
+      "minWords": 427,
+      "maxWords": 576,
+      "titles": [
+        "Installing Droid",
+        "Login & UI Tour",
+        "Your First Command",
+        "Keyboard Shortcuts",
+        "Settings & Preferences",
+        "Slash Commands"
+      ]
+    },
+    "project-setup": {
+      "count": 5,
+      "missingH1": 0,
+      "minWords": 516,
+      "maxWords": 550,
+      "titles": [
+        "AGENTS.md",
+        "Choosing Models",
+        "Reasoning Effort",
+        "IDE Plugin",
+        "Code Review"
+      ]
+    },
+    "daily-workflow": {
+      "count": 6,
+      "missingH1": 0,
+      "minWords": 574,
+      "maxWords": 667,
+      "titles": [
+        "Effective Prompting",
+        "Context Management",
+        "Specification Mode",
+        "Auto-Run",
+        "Working with Tests",
+        "Debugging with Droid"
+      ]
+    },
+    "customization": {
+      "count": 5,
+      "missingH1": 0,
+      "minWords": 542,
+      "maxWords": 603,
+      "titles": [
+        "Custom Droids",
+        "Skills",
+        "Hooks",
+        "Headless Droid",
+        "MCP Basics"
+      ]
+    },
+    "scaling-up": {
+      "count": 5,
+      "missingH1": 0,
+      "minWords": 505,
+      "maxWords": 593,
+      "titles": [
+        "Agent Readiness",
+        "Large Features",
+        "Multi-Phase Implementation",
+        "Missions Overview",
+        "Mission Control"
+      ]
+    }
+  },
+  "allHaveContent": true
+}

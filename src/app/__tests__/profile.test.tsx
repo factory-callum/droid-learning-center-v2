@@ -28,7 +28,7 @@ const mockGetProgressSnapshot = vi.fn(() => "{}");
 const mockGetProgressServerSnapshot = vi.fn(() => "{}");
 const mockGetTrackProgressFromSnapshot = vi.fn(
   (_trackSlug: string, _snapshot: string) =>
-    ({ completed: 0, total: 3, percent: 0 }) as {
+    ({ completed: 0, total: 6, percent: 0 }) as {
       completed: number;
       total: number;
       percent: number;
@@ -46,10 +46,10 @@ vi.mock("@/lib/progress", () => ({
 // Mock badges
 const mockGetAllBadgeStatesFromSnapshot = vi.fn((_snapshot: string) => ({
   trackBadges: {
-    "getting-started": false,
+    "first-session": false,
     "project-setup": false,
-    "workflow-optimization": false,
-    "advanced-configuration": false,
+    "daily-workflow": false,
+    customization: false,
     "scaling-up": false,
   },
   droidWhisperer: false,
@@ -71,17 +71,17 @@ describe("ProfilePage", () => {
     localStorage.removeItem("dlc-celebration-shown");
     mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
       trackBadges: {
-        "getting-started": false,
+        "first-session": false,
         "project-setup": false,
-        "workflow-optimization": false,
-        "advanced-configuration": false,
+        "daily-workflow": false,
+        customization: false,
         "scaling-up": false,
       },
       droidWhisperer: false,
     });
     mockGetTrackProgressFromSnapshot.mockReturnValue({
       completed: 0,
-      total: 3,
+      total: 6,
       percent: 0,
     });
   });
@@ -156,25 +156,25 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
       // Track names appear in both progress and badge sections, so use getAllByText
-      expect(screen.getAllByText("Getting Started").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("First Session").length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText("Project Setup").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText("Workflow Optimization").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText(/Advanced Config/).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Daily Workflow").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Customization & Automation").length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText("Scaling Up").length).toBeGreaterThanOrEqual(1);
     });
 
     it("shows correct percentage for each track", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetTrackProgressFromSnapshot.mockImplementation((trackSlug: string) => {
-        if (trackSlug === "getting-started")
-          return { completed: 2, total: 3, percent: 67 };
+        if (trackSlug === "first-session")
+          return { completed: 4, total: 6, percent: 67 };
         if (trackSlug === "project-setup")
-          return { completed: 3, total: 3, percent: 100 };
-        return { completed: 0, total: 3, percent: 0 };
+          return { completed: 5, total: 5, percent: 100 };
+        return { completed: 0, total: 6, percent: 0 };
       });
       render(<ProfilePage />);
-      expect(screen.getByText(/2\/3 lessons · 67%/)).toBeInTheDocument();
-      expect(screen.getByText(/3\/3 lessons · 100%/)).toBeInTheDocument();
+      expect(screen.getByText(/4\/6 lessons · 67%/)).toBeInTheDocument();
+      expect(screen.getByText(/5\/5 lessons · 100%/)).toBeInTheDocument();
     });
   });
 
@@ -197,10 +197,10 @@ describe("ProfilePage", () => {
       render(<ProfilePage />);
       // Track badge labels
       const badgeLabels = [
-        "Getting Started",
+        "First Session",
         "Project Setup",
-        "Workflow Optimization",
-        "Advanced Config",
+        "Daily Workflow",
+        "Customization & Automation",
         "Scaling Up",
       ];
       for (const label of badgeLabels) {
@@ -229,10 +229,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": false,
-          "workflow-optimization": false,
-          "advanced-configuration": false,
+          "daily-workflow": false,
+          customization: false,
           "scaling-up": false,
         },
         droidWhisperer: false,
@@ -252,10 +252,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -271,10 +271,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -292,7 +292,7 @@ describe("ProfilePage", () => {
       render(<ProfilePage />);
       expect(
         screen.getByText(
-          /Complete all 15 lessons across 5 tracks/,
+          /Complete all 27 lessons across 5 tracks/,
         ),
       ).toBeInTheDocument();
     });
@@ -323,10 +323,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -343,10 +343,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -371,10 +371,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -412,10 +412,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -444,10 +444,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -518,10 +518,10 @@ describe("ProfilePage", () => {
       localStorage.setItem("dlc-celebration-shown", "true");
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": true,
-          "advanced-configuration": true,
+          "daily-workflow": true,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: true,
@@ -535,10 +535,10 @@ describe("ProfilePage", () => {
       // Now simulate badge revocation: mock returns false
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": true,
+          "first-session": true,
           "project-setup": true,
-          "workflow-optimization": false,
-          "advanced-configuration": true,
+          "daily-workflow": false,
+          customization: true,
           "scaling-up": true,
         },
         droidWhisperer: false,

@@ -152,8 +152,8 @@ describe("Header", () => {
     expect(tracksLink.className).toContain("text-accent-100");
   });
 
-  it("applies active style to Tracks on /tracks/getting-started/what-is-factory", () => {
-    mockPathname.mockReturnValue("/tracks/getting-started/what-is-factory");
+  it("applies active style to Tracks on /tracks/first-session/installing-droid", () => {
+    mockPathname.mockReturnValue("/tracks/first-session/installing-droid");
     render(<Header />);
     const nav = screen.getByLabelText("Main navigation");
     const tracksLink = within(nav).getByText("Tracks");

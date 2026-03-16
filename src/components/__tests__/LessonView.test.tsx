@@ -34,10 +34,11 @@ import type { Track, Lesson } from "@/types";
 
 const track: Track = {
   id: "track-1",
-  slug: "getting-started",
-  title: "Getting Started",
-  description: "Learn the fundamentals.",
-  lessonCount: 3,
+  slug: "first-session",
+  title: "First Session",
+  description:
+    "Get up and running with Droid — install it, explore the interface, and run your first commands.",
+  lessonCount: 6,
   requiresAuth: false,
   order: 1,
 };
@@ -45,29 +46,32 @@ const track: Track = {
 const lessons: Lesson[] = [
   {
     id: "lesson-1",
-    slug: "what-is-factory",
-    title: "What is Factory & Droid?",
-    trackSlug: "getting-started",
-    description: "Overview",
-    duration: "15 min",
+    slug: "installing-droid",
+    title: "Installing Droid",
+    trackSlug: "first-session",
+    description:
+      "Download and install Droid on your machine so you are ready to go.",
+    duration: "4 min",
     order: 1,
   },
   {
     id: "lesson-2",
-    slug: "your-first-session",
-    title: "Your First Session",
-    trackSlug: "getting-started",
-    description: "TUI navigation",
-    duration: "20 min",
+    slug: "login-and-ui-tour",
+    title: "Login & UI Tour",
+    trackSlug: "first-session",
+    description:
+      "Authenticate and take a guided tour of the Droid terminal interface.",
+    duration: "4 min",
     order: 2,
   },
   {
     id: "lesson-3",
-    slug: "how-to-talk-to-a-droid",
-    title: "How to Talk to a Droid",
-    trackSlug: "getting-started",
-    description: "Prompting",
-    duration: "20 min",
+    slug: "your-first-command",
+    title: "Your First Command",
+    trackSlug: "first-session",
+    description:
+      "Run your first Droid command and see results in real time.",
+    duration: "4 min",
     order: 3,
   },
 ];
@@ -93,10 +97,10 @@ describe("LessonView", () => {
       expect(within(breadcrumb).getByText("Home")).toBeInTheDocument();
       expect(within(breadcrumb).getByText("Tracks")).toBeInTheDocument();
       expect(
-        within(breadcrumb).getByText("Getting Started"),
+        within(breadcrumb).getByText("First Session"),
       ).toBeInTheDocument();
       expect(
-        within(breadcrumb).getByText("What is Factory & Droid?"),
+        within(breadcrumb).getByText("Installing Droid"),
       ).toBeInTheDocument();
     });
 
@@ -133,9 +137,9 @@ describe("LessonView", () => {
         </LessonView>,
       );
       const breadcrumb = screen.getByLabelText("Breadcrumb");
-      expect(within(breadcrumb).getByText("Getting Started")).toHaveAttribute(
+      expect(within(breadcrumb).getByText("First Session")).toHaveAttribute(
         "href",
-        "/tracks/getting-started/what-is-factory",
+        "/tracks/first-session/installing-droid",
       );
     });
 
@@ -147,7 +151,7 @@ describe("LessonView", () => {
       );
       const breadcrumb = screen.getByLabelText("Breadcrumb");
       const currentItem = within(breadcrumb).getByText(
-        "What is Factory & Droid?",
+        "Installing Droid",
       );
       expect(currentItem.tagName.toLowerCase()).toBe("span");
       expect(currentItem).toHaveAttribute("aria-current", "page");
@@ -161,7 +165,7 @@ describe("LessonView", () => {
       );
       const breadcrumb = screen.getByLabelText("Breadcrumb");
       expect(
-        within(breadcrumb).getByText("Your First Session"),
+        within(breadcrumb).getByText("Login & UI Tour"),
       ).toBeInTheDocument();
     });
   });
@@ -178,7 +182,7 @@ describe("LessonView", () => {
         </LessonView>,
       );
       expect(
-        screen.getByRole("heading", { level: 1, name: "What is Factory & Droid?" }),
+        screen.getByRole("heading", { level: 1, name: "Installing Droid" }),
       ).toBeInTheDocument();
     });
 
@@ -197,12 +201,12 @@ describe("LessonView", () => {
           <p>Content</p>
         </LessonView>,
       );
-      // "Getting Started" appears in both breadcrumb and metadata. Use getAllByText.
-      const allGS = screen.getAllByText(/Getting Started/);
-      expect(allGS.length).toBeGreaterThanOrEqual(2); // breadcrumb + metadata
+      // "First Session" appears in both breadcrumb and metadata. Use getAllByText.
+      const allFS = screen.getAllByText(/First Session/);
+      expect(allFS.length).toBeGreaterThanOrEqual(2); // breadcrumb + metadata
       // Metadata paragraph has the combined text
       expect(screen.getByText(/Lesson 1/)).toBeInTheDocument();
-      expect(screen.getByText(/15 min/)).toBeInTheDocument();
+      expect(screen.getByText(/4 min/)).toBeInTheDocument();
     });
   });
 
@@ -254,7 +258,7 @@ describe("LessonView", () => {
       const nextLink = nextElements.find((el) => el.closest("a"));
       expect(nextLink?.closest("a")).toHaveAttribute(
         "href",
-        "/tracks/getting-started/your-first-session",
+        "/tracks/first-session/login-and-ui-tour",
       );
     });
 
@@ -268,14 +272,14 @@ describe("LessonView", () => {
       const prevLink = prevElements.find((el) => el.closest("a"));
       expect(prevLink?.closest("a")).toHaveAttribute(
         "href",
-        "/tracks/getting-started/what-is-factory",
+        "/tracks/first-session/installing-droid",
       );
 
       const nextElements = screen.getAllByText("Next");
       const nextLink = nextElements.find((el) => el.closest("a"));
       expect(nextLink?.closest("a")).toHaveAttribute(
         "href",
-        "/tracks/getting-started/how-to-talk-to-a-droid",
+        "/tracks/first-session/your-first-command",
       );
     });
 
@@ -289,7 +293,7 @@ describe("LessonView", () => {
       const prevLink = prevElements.find((el) => el.closest("a"));
       expect(prevLink?.closest("a")).toHaveAttribute(
         "href",
-        "/tracks/getting-started/your-first-session",
+        "/tracks/first-session/login-and-ui-tour",
       );
     });
 

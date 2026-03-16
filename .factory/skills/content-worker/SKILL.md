@@ -1,6 +1,6 @@
 ---
 name: content-worker
-description: Writes educational MDX lesson content with interactive elements for the Droid Learning Center
+description: Writes concise, practical MDX lesson content with quizzes for the Droid Learning Center
 ---
 
 # Content Worker
@@ -10,11 +10,11 @@ NOTE: Startup and cleanup are handled by `worker-base`. This skill defines the W
 ## When to Use This Skill
 
 Use for features that involve:
-- Writing educational lesson content in MDX format
-- Creating quiz questions, expandable examples, and callout boxes within lessons
+- Writing short, practical lesson content in MDX format (200-500 words)
+- Creating quiz questions that test actionable knowledge
 - Defining track and lesson metadata (tracks.ts)
 - Ensuring content accuracy against Factory documentation
-- Maintaining enterprise-appropriate tone and consistent terminology
+- Maintaining a concise, direct tone — no filler, no marketing
 
 ## Work Procedure
 
@@ -27,83 +27,143 @@ Use for features that involve:
 
 ### 2. Research the Topic
 - For each lesson, fetch the relevant Factory documentation page(s) using FetchUrl
-- Extract key concepts, workflows, examples, and best practices
-- Note any enterprise-specific guidance (team workflows, org-level config, compliance)
+- Extract key workflows, commands, and practical steps
+- Focus on what the developer needs to DO, not background theory
 - Document key facts in notes before writing
 
 ### 3. Write the Lesson Content
 - Create the MDX file in `src/content/{track-slug}/{lesson-slug}.mdx`
-- Follow this structure for every lesson:
-  1. **Introduction** (2-3 paragraphs): What is this feature? Why does it matter? Enterprise context.
-  2. **Core Concepts** (main body): Detailed explanation with code examples, configuration snippets
-  3. **Interactive Elements**: Embed throughout the content:
-     - `<Quiz>` — At least 1 per lesson, placed after a major concept section
-     - `<ExpandableExample>` — At least 1 per lesson showing realistic Droid session/interaction
-     - `<CalloutBox type="tip|warning|info|try">` — 3+ per lesson at natural teaching moments
-  4. **Enterprise Considerations** (1-2 paragraphs): Team rollout, org-wide patterns, security
-  5. **Summary / Key Takeaways**: Bullet list of main points
+- Follow this EXACT structure for every lesson:
 
-- Target 2000-3000 words per lesson (excluding MDX component markup)
-- Use professional, enterprise-appropriate language throughout
-- Include at least 2 code blocks with language identifiers (```bash, ```typescript, ```yaml, etc.)
-- Include at least 1 GFM table where it naturally fits (feature comparisons, command references, etc.)
+  1. **H1 Title**
+  2. **`<VideoPlaceholder />`** — immediately after the title, always
+  3. **Brief intro** (1-2 sentences): What this lesson covers. No filler ("In this lesson we'll explore..."). Just state the point.
+  4. **Core practical content** (150-350 words): Step-by-step how-to. Code blocks, commands, concrete actions. Organized into 2-3 short concept sections with H2 headings.
+  5. **2-4 Quizzes**: Embed a `<Quiz>` after each concept section it tests. Spread throughout the lesson.
+  6. **Summary**: 3-5 bullet points max. Action-oriented takeaways.
 
-### 4. Content Quality Checks
-- **Word count**: Verify 2000-3000 words (use `wc -w` on the raw text content)
-- **Terminology**: Use "Droid" consistently (not "bot" or "agent" without definition), "Factory" (not "the platform")
-- **No placeholders**: Zero instances of "TODO", "TBD", "coming soon", "lorem ipsum"
-- **Enterprise tone**: No casual language ("Hey!", "super cool", "awesome"). Professional and instructive.
-- **Accuracy**: Cross-reference technical claims with Factory docs. No fabricated features.
-- **Interactive elements**: Verify at least 1 Quiz + 1 ExpandableExample + 3 CalloutBoxes per lesson
+- Target **200-500 words** per lesson (ideally ~300 maximum, excluding MDX component markup)
+- Every sentence must teach something actionable. Cut anything that doesn't.
+
+#### Content Philosophy
+- This content supplements a developer using Droid for the first time
+- Practical, action-oriented, hands-on
+- NO marketing language ("Factory's powerful AI...", "revolutionary workflow...")
+- NO filler intros ("In this lesson, we'll explore...", "Let's dive into...")
+- NO lengthy enterprise context padding
+- If a sentence doesn't help the reader DO something, delete it
+
+#### Example MDX Structure
+```mdx
+# Installing Droid
+
+<VideoPlaceholder />
+
+Install Droid from your terminal with a single command.
+
+## Install via curl
+
+Run this in your terminal:
+
+```bash
+curl -fsSL https://factory.ai/install | sh
+```
+
+Or install via npm:
+
+```bash
+npm install -g @anthropic/droid
+```
+
+<Quiz
+  question="Which command installs Droid via curl?"
+  options={[
+    "npm install droid",
+    "curl -fsSL https://factory.ai/install | sh",
+    "brew install droid",
+    "pip install droid"
+  ]}
+  correctIndex={1}
+  explanation="The official install command uses curl to download and run the installer from factory.ai."
+/>
+
+## Verify the Installation
+
+After installing, verify it works:
+
+```bash
+droid --version
+```
+
+You should see a version number like `1.x.x`.
+
+<Quiz
+  question="How do you verify Droid is installed correctly?"
+  options={[
+    "Open the Factory website",
+    "Run droid --version in your terminal",
+    "Check your Applications folder",
+    "Run npm list -g"
+  ]}
+  correctIndex={1}
+  explanation="Running droid --version confirms the CLI is installed and shows the current version."
+/>
+
+## Summary
+
+- Install Droid via curl or npm
+- Verify with `droid --version`
+- You're ready to start your first session
+```
+
+### 4. Interactive Elements
+
+**REQUIRED (every lesson):**
+- **`<VideoPlaceholder />`** — exactly 1, immediately after the H1 title
+- **`<Quiz>`** — 2-4 per lesson, embedded after each concept section
+
+**OPTIONAL (use sparingly, only when genuinely useful):**
+- `<CalloutBox type="tip|warning|info|try">` — for critical warnings or essential tips only
+- `<ExpandableExample>` — only for content that would disrupt flow but is valuable as a reference
+- `<CodeBlock>` — only when inline fenced code blocks aren't sufficient
+
+Do NOT pad lessons with unnecessary components. If a CalloutBox doesn't add real value, leave it out.
 
 ### 5. Quiz Design Guidelines
-- Questions should test conceptual understanding, not rote memorization
+- Test **practical knowledge**: "What command does X?" not "What is the philosophy behind X?"
+- Place each quiz immediately after the section it tests
 - 3-4 answer options per question
 - Exactly 1 correct answer
-- Wrong answers should be plausible (common misconceptions)
-- Question text should reference the lesson's content
+- Wrong answers should be plausible (common misconceptions or adjacent commands)
+- Keep question text short and direct
 - Example quiz format in MDX:
 ```mdx
 <Quiz
-  question="What is the primary purpose of AGENTS.md?"
+  question="What shortcut switches Droid between modes?"
   options={[
-    "To store API keys and secrets for Droid",
-    "To provide project context and conventions so Droid works correctly",
-    "To configure which AI model Droid uses",
-    "To track Droid usage analytics"
+    "Ctrl+M",
+    "Ctrl+Shift+P",
+    "Tab",
+    "Esc"
   ]}
-  correctIndex={1}
-  explanation="AGENTS.md serves as a briefing document that tells Droid about your project's build commands, architecture, conventions, and gotchas."
+  correctIndex={0}
+  explanation="Ctrl+M toggles between Droid's interactive and autonomous modes."
 />
 ```
 
-### 6. ExpandableExample Design Guidelines
-- Show realistic Droid sessions with actual prompts and responses
-- Include "bad vs. good" contrast examples where appropriate
-- Show real configuration files, terminal output, and code diffs
-- Example format:
-```mdx
-<ExpandableExample title="See how Droid responds to a well-structured prompt">
-**Prompt:**
-```
-I need to add email validation to the user registration form in src/components/RegisterForm.tsx.
-Requirements:
-- Validate email format on blur
-- Show inline error message below the field
-- Use the existing FormError component from src/components/ui/
-- Add a test case in RegisterForm.test.tsx
-```
-
-**Droid's Response:**
-Droid analyzed the existing RegisterForm component, identified the FormError import pattern,
-wrote a failing test for email validation, then implemented the validation with proper error display.
-The implementation followed the project's existing validation patterns from LoginForm.tsx.
-</ExpandableExample>
-```
+### 6. Content Quality Checks
+- **Word count**: Verify 200-500 words (use `wc -w` on the raw file, subtract ~10% for markup). Target ~300.
+- **Quizzes**: Verify 2-4 `<Quiz>` components are present, spread throughout the lesson
+- **VideoPlaceholder**: Verify exactly 1 `<VideoPlaceholder />` immediately after the H1 title
+- **No placeholders**: Zero instances of "TODO", "TBD", "coming soon", "lorem ipsum"
+- **No filler**: Zero marketing phrases, zero padding intros, zero enterprise context blocks
+- **Terminology**: Use "Droid" consistently (not "bot" or "agent"), "Factory" (not "the platform")
+- **Accuracy**: Cross-reference technical claims with Factory docs. No fabricated features.
+- **Actionability**: Every paragraph teaches the reader to DO something
 
 ### 7. Update Track Metadata
 - Ensure `src/content/tracks.ts` has correct metadata for each new lesson:
-  - slug, title, description, duration (estimated reading time)
+  - slug, title, description, duration (estimated reading time — most lessons 2-4 min)
   - Track association and order within track
 - If this is the first content for a track, create the track entry too
 
@@ -114,9 +174,8 @@ The implementation followed the project's existing validation patterns from Logi
   - Lesson page loads with correct content
   - All interactive elements render and function
   - Code blocks have syntax highlighting
-  - Tables render properly
   - No console errors
-- Word count check: `wc -w` on the MDX file (rough count, subtract ~10% for markup)
+- Word count check: `wc -w` on the MDX file (target 200-500, subtract ~10% for markup)
 
 ### 9. Update Shared State
 - Add any content patterns or conventions discovered to `.factory/library/content-guidelines.md`
@@ -125,23 +184,19 @@ The implementation followed the project's existing validation patterns from Logi
 
 ```json
 {
-  "salientSummary": "Wrote Track 2 Lesson 1 'AGENTS.md: Your Project Briefing' (2,450 words). Includes 1 Quiz (purpose of AGENTS.md), 2 ExpandableExamples (bad vs good AGENTS.md, real Droid session with AGENTS.md), 4 CalloutBoxes (tip, warning, info, try), 3 code blocks, 1 GFM table. Built successfully and verified in browser.",
-  "whatWasImplemented": "src/content/track-2/agents-md.mdx — Full lesson content covering AGENTS.md purpose, structure, discovery hierarchy, common sections, best practices, and enterprise team rollout. Updated src/content/tracks.ts with lesson metadata. Enterprise tone throughout with references to team workflows and org-level patterns.",
+  "salientSummary": "Wrote Track 1 Lesson 2 'Installing Droid' (280 words). Includes 2 Quizzes (install command, version check), 1 VideoPlaceholder. Built successfully and verified in browser.",
+  "whatWasImplemented": "src/content/track-1/installing-droid.mdx — Concise lesson covering curl and npm install methods, verification step. Updated src/content/tracks.ts with lesson metadata.",
   "whatWasLeftUndone": "",
   "verification": {
     "commandsRun": [
-      { "command": "wc -w src/content/track-2/agents-md.mdx", "exitCode": 0, "observation": "2,890 words (raw including markup, ~2,450 content)" },
+      { "command": "wc -w src/content/track-1/installing-droid.mdx", "exitCode": 0, "observation": "310 words (raw including markup, ~280 content)" },
       { "command": "npx next build", "exitCode": 0, "observation": "Build succeeded, MDX compiled correctly" },
       { "command": "npx tsc --noEmit", "exitCode": 0, "observation": "Zero type errors" },
-      { "command": "grep -ci 'todo\\|placeholder\\|coming soon\\|lorem' src/content/track-2/agents-md.mdx", "exitCode": 1, "observation": "Zero placeholder text found" }
+      { "command": "grep -ci 'todo\\|placeholder text\\|coming soon\\|lorem' src/content/track-1/installing-droid.mdx", "exitCode": 1, "observation": "Zero placeholder text found" }
     ],
     "interactiveChecks": [
-      { "action": "Opened lesson in agent-browser", "observed": "Full content renders with proper formatting. Headings, paragraphs, lists all styled correctly." },
-      { "action": "Scrolled to Quiz component", "observed": "Quiz renders with 4 options. Selected correct answer, clicked Check — green success feedback." },
-      { "action": "Clicked ExpandableExample", "observed": "Expanded smoothly showing realistic Droid session with prompt and response. Code blocks inside have syntax highlighting." },
-      { "action": "Inspected CalloutBoxes", "observed": "4 callouts render with distinct styling: green tip, amber warning, blue info, orange try." },
-      { "action": "Checked code blocks", "observed": "3 code blocks with syntax highlighting (yaml, bash, markdown). Language labels visible." },
-      { "action": "Checked GFM table", "observed": "AGENTS.md sections comparison table renders as HTML table with headers and rows." }
+      { "action": "Opened lesson in agent-browser", "observed": "Content renders with correct formatting. VideoPlaceholder at top." },
+      { "action": "Tested Quiz components", "observed": "2 quizzes render with options. Correct/incorrect feedback works." }
     ]
   },
   "tests": {
@@ -153,7 +208,7 @@ The implementation followed the project's existing validation patterns from Logi
 
 ## When to Return to Orchestrator
 
-- Interactive components (Quiz, ExpandableExample, CalloutBox) are not yet built — need platform-worker first
+- Interactive components (Quiz, VideoPlaceholder) are not yet built — need platform-worker first
 - MDX pipeline is not configured (build fails on MDX import)
 - Track/lesson routing is not set up
 - Factory documentation is unavailable for fact-checking

@@ -1,0 +1,90 @@
+<VideoPlaceholder />
+
+Droid reads your project to understand what it's working with, but it can only hold a limited amount of context at once. Managing what Droid sees — and when — directly impacts the quality of its output.
+
+## How Droid Reads Context
+
+When you start a session, Droid automatically scans key project files: `AGENTS.md`, `package.json`, directory structure, and relevant source files. As you prompt, it reads additional files on demand based on what you ask it to do.
+
+Droid doesn't read your entire codebase at once. It selectively loads files as needed, which means the references you provide in prompts matter.
+
+<Quiz
+  question="How does Droid handle project context at the start of a session?"
+  options={[
+    "It reads every file in the repository into memory",
+    "It scans key project files and loads additional files on demand as needed",
+    "It only reads files you explicitly paste into the prompt",
+    "It requires you to run a setup command first"
+  ]}
+  correctIndex={1}
+  explanation="Droid scans key files like AGENTS.md and package.json at startup, then selectively reads additional files based on your prompts and the task at hand."
+/>
+
+## Using @ Mentions for Precision
+
+Reference specific files with `@` to ensure Droid has the right context:
+
+```
+Refactor the validation logic in @src/lib/validators.ts to match
+the patterns used in @src/lib/auth.ts
+```
+
+You can also reference directories to give Droid broader context:
+
+```
+Review all components in @src/components/forms/ for consistent
+error handling patterns
+```
+
+This is more effective than saying "look at the form components" — Droid knows exactly where to look.
+
+## Keep Sessions Focused
+
+Long sessions accumulate context from earlier prompts. If you shift to a completely different part of the codebase, the old context can dilute Droid's focus. For unrelated tasks, start a fresh session.
+
+<CalloutBox type="tip">
+If Droid seems confused or references outdated information mid-session, start a new session. Fresh context often produces better results than continuing a long, multi-topic conversation.
+</CalloutBox>
+
+<Quiz
+  question="When should you start a fresh Droid session?"
+  options={[
+    "After every single prompt",
+    "When switching to an unrelated task where old context may dilute focus",
+    "Only when Droid crashes",
+    "Every 30 minutes regardless of task"
+  ]}
+  correctIndex={1}
+  explanation="Fresh sessions are best when switching to unrelated work. Accumulated context from earlier prompts can reduce accuracy on different tasks."
+/>
+
+## Providing External Context
+
+When Droid needs information it can't read from your project — error messages, API documentation, or design specs — paste it directly into the prompt. Droid can't access external URLs on its own, so include the relevant text inline:
+
+```
+The API returns this error when the token expires:
+{"error": "token_expired", "code": 401}
+
+Update @src/lib/api.ts to handle this response by refreshing the token
+and retrying the request.
+```
+
+<Quiz
+  question="How should you share external information (like API docs or error messages) with Droid?"
+  options={[
+    "Send Droid the URL and let it fetch the page",
+    "Paste the relevant content directly into your prompt",
+    "Upload it as a file attachment",
+    "Reference it by name and hope Droid has seen it before"
+  ]}
+  correctIndex={1}
+  explanation="Droid can't access external URLs on its own. Paste the relevant text directly into your prompt so Droid has the exact information it needs."
+/>
+
+## Summary
+
+- Droid loads context selectively — it doesn't read your entire codebase at once
+- Use `@filename` and `@directory/` to point Droid at specific files or folders
+- Start fresh sessions when switching to unrelated tasks
+- Paste external information directly into prompts — Droid can't fetch URLs

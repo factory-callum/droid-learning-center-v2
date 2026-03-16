@@ -1,0 +1,87 @@
+<VideoPlaceholder />
+
+Droid doesn't need a terminal UI to do useful work. With `droid exec`, you run Droid in headless mode — no interactive TUI, just a prompt in and a result out. This makes Droid a building block for CI/CD pipelines, scripts, and automated workflows.
+
+## The droid exec Command
+
+Pass a prompt directly to Droid from the command line:
+
+```bash
+droid exec "Review the last commit for security issues and output a summary"
+```
+
+Droid processes the prompt, performs the work, and exits when finished. There is no interactive session — everything runs non-interactively, making it safe to call from scripts and CI jobs.
+
+<Quiz
+  question="What does droid exec do differently from running droid normally?"
+  options={[
+    "It uses a different AI model",
+    "It runs without the interactive TUI — prompt in, result out",
+    "It only works on Python projects",
+    "It requires an API key passed as a flag"
+  ]}
+  correctIndex={1}
+  explanation="droid exec runs Droid in headless mode without the interactive terminal UI. You pass a prompt directly and Droid processes it non-interactively."
+/>
+
+## CI/CD Integration
+
+Headless Droid fits naturally into CI pipelines. Common patterns include automated code review on pull requests, test generation for changed files, and documentation updates:
+
+```yaml
+# GitHub Actions example
+- name: Droid Code Review
+  run: droid exec "Review the changes in this PR for bugs, security issues, and style violations. Output findings as a markdown checklist."
+```
+
+Because `droid exec` returns an exit code, you can use it as a CI gate — a non-zero exit code fails the pipeline step.
+
+<Quiz
+  question="How can you use droid exec as a CI quality gate?"
+  options={[
+    "Configure a webhook to Droid's API",
+    "Check the exit code — non-zero means the step failed",
+    "Parse the HTML output for error keywords",
+    "You cannot use Droid in CI pipelines"
+  ]}
+  correctIndex={1}
+  explanation="droid exec returns an exit code, so a non-zero result can fail a CI pipeline step — just like any other command-line tool."
+/>
+
+## Automation Patterns
+
+Beyond CI, headless Droid supports several automation patterns:
+
+- **Cron jobs** — Schedule regular codebase audits, dependency checks, or changelog generation
+- **Git hooks** — Run Droid as a pre-commit or pre-push hook to validate changes
+- **Shell scripts** — Chain Droid commands together for multi-step automation
+- **Custom tooling** — Call `droid exec` from Node.js scripts, Makefiles, or any process that can spawn a shell command
+
+```bash
+# Pre-commit hook example
+#!/bin/sh
+droid exec "Check the staged files for console.log statements and TODO comments. Exit with code 1 if any are found."
+```
+
+<CalloutBox type="tip">
+Combine headless Droid with custom droids for even more powerful automation. Use `droid exec --droid reviewer` to run a specific droid configuration in CI.
+</CalloutBox>
+
+<Quiz
+  question="Which of these is NOT a valid use case for droid exec?"
+  options={[
+    "Running code review in a GitHub Actions workflow",
+    "Using it as a pre-commit git hook",
+    "Interactive pair programming in the terminal",
+    "Scheduling codebase audits via cron jobs"
+  ]}
+  correctIndex={2}
+  explanation="droid exec is non-interactive — it processes a prompt and exits. Interactive pair programming requires the standard droid TUI, not headless mode."
+/>
+
+## Summary
+
+- `droid exec` runs Droid in headless, non-interactive mode
+- Pass a prompt as a string argument — Droid processes it and exits
+- Use it in CI/CD pipelines, git hooks, cron jobs, and shell scripts
+- Combine with `--droid` to use custom droid configurations in automation

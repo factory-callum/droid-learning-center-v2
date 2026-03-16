@@ -1,0 +1,91 @@
+<VideoPlaceholder />
+
+The quality of Droid's output depends directly on the quality of your prompt. Vague requests produce vague results. Specific, well-structured prompts get you accurate changes on the first try.
+
+## Be Specific About What You Want
+
+Every prompt should answer three questions: what to change, where to change it, and what success looks like. Compare these two approaches:
+
+```
+Bad:  "Fix the auth bug"
+Good: "The login function in src/lib/auth.ts returns undefined when the email contains a + character. Fix the email parsing to handle special characters."
+```
+
+The second prompt gives Droid the file path, the exact problem, and the expected behavior. Droid doesn't have to guess.
+
+<Quiz
+  question="Which prompt will produce the most accurate result from Droid?"
+  options={[
+    "'Make the code better'",
+    "'Fix the bug in the login page'",
+    "'In src/lib/auth.ts, fix the parseEmail function to handle emails with + characters — it currently returns undefined for those inputs'",
+    "'There's an auth issue somewhere'"
+  ]}
+  correctIndex={2}
+  explanation="Specific prompts with file paths, function names, and expected behavior give Droid the context to produce accurate results without guessing."
+/>
+
+## Include File Paths and References
+
+Use `@filename` to reference specific files directly in your prompt. Droid pulls those files into context automatically:
+
+```
+Add input validation to @src/components/LoginForm.tsx — reject emails
+that don't match a standard email regex, and show an inline error message.
+```
+
+The `@` prefix tells Droid exactly which file to focus on, reducing the time it spends searching your codebase.
+
+<Quiz
+  question="What does the @ prefix do in a Droid prompt?"
+  options={[
+    "Tags another team member for review",
+    "References a specific file so Droid loads it into context",
+    "Creates a new file at that path",
+    "Runs a shell command"
+  ]}
+  correctIndex={1}
+  explanation="Using @filename in your prompt tells Droid to pull that file into context, so it has the exact code it needs to make accurate changes."
+/>
+
+## Define Success Criteria
+
+Tell Droid what "done" looks like. If you have edge cases, constraints, or a testing expectation, state them up front. The more precise your requirements, the fewer iterations you need:
+
+```
+Add a retry mechanism to the API client in @src/lib/api.ts.
+Requirements:
+- Retry up to 3 times on 5xx errors
+- Use exponential backoff starting at 200ms
+- Don't retry on 4xx errors
+- Add a unit test covering the retry logic
+```
+
+Structured prompts with numbered requirements prevent back-and-forth clarification rounds. Droid treats each item as a checklist and verifies them as it works.
+
+## Avoid Common Anti-Patterns
+
+A few prompting habits consistently lead to poor results:
+
+- **Too vague** — "Improve the code" gives Droid no direction. Be specific about what to improve and why.
+- **No file paths** — "Fix the header component" forces Droid to search your entire project. Include the path: `@src/components/Header.tsx`.
+- **Multiple unrelated tasks** — "Fix the login bug, add dark mode, and update the README" is three separate tasks. Prompt for one at a time so Droid can focus.
+
+<Quiz
+  question="Why should you include success criteria in your prompt?"
+  options={[
+    "Droid requires them to start working",
+    "They prevent back-and-forth by telling Droid exactly what 'done' looks like",
+    "They are stored as documentation in the codebase",
+    "They trigger Droid's testing mode"
+  ]}
+  correctIndex={1}
+  explanation="Clear success criteria reduce ambiguity, so Droid delivers the right result without needing follow-up clarification."
+/>
+
+## Summary
+
+- Be specific: name the file, function, and expected behavior
+- Use `@filename` to reference files directly in your prompt
+- Define success criteria and edge cases up front
+- Structured prompts with numbered requirements produce the best results

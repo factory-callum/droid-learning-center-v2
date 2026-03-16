@@ -1,0 +1,27 @@
+{
+  "milestone": "new-content",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 6,
+    "passed": 5,
+    "failed": 1,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-LESSON-011",
+    "VAL-LESSON-012",
+    "VAL-LESSON-013",
+    "VAL-LESSON-015",
+    "VAL-LESSON-016"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-LESSON-014",
+      "reason": "Track name does not match assertion text (expected \"Customization & Automation\", observed \"Customization\")."
+    }
+  ],
+  "blockedAssertions": [],
+  "appliedUpdates": [],
+  "previousRound": null
+}

@@ -171,7 +171,7 @@ describe("LoginForm", () => {
 
   it("reads returnUrl param and redirects to it after login", async () => {
     mockSearchParams = new URLSearchParams(
-      "returnUrl=/tracks/workflow-optimization/specification-mode",
+      "returnUrl=/tracks/daily-workflow/effective-prompting",
     );
     const user = userEvent.setup();
     render(<LoginForm />);
@@ -183,7 +183,7 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: /log in/i }));
 
     expect(mockPush).toHaveBeenCalledWith(
-      "/tracks/workflow-optimization/specification-mode",
+      "/tracks/daily-workflow/effective-prompting",
     );
   });
 

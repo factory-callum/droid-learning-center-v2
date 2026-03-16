@@ -1,0 +1,82 @@
+<VideoPlaceholder />
+
+By default, Droid asks for confirmation before running most actions. Auto-Run changes this — it lets Droid execute with increasing autonomy so you spend less time approving routine operations.
+
+## Three Autonomy Levels
+
+Auto-Run has three levels, each expanding what Droid can do without asking:
+
+| Level | What Droid Can Do Without Asking |
+|-------|----------------------------------|
+| **Low** | File edits and file reads |
+| **Medium** | Low + reversible operations (git commands, npm install) |
+| **High** | Medium + all non-blocked operations (shell commands, build scripts) |
+
+Switch levels with **Shift+Tab**, which cycles through: Normal → Spec Mode → Auto-Run Low → Auto-Run Medium → Auto-Run High.
+
+<Quiz
+  question="What can Droid do without confirmation at Auto-Run Medium?"
+  options={[
+    "Only file reads",
+    "File edits, file reads, and reversible operations like git commands",
+    "Everything including destructive shell commands",
+    "Only file edits"
+  ]}
+  correctIndex={1}
+  explanation="Auto-Run Medium allows file edits, reads, and reversible operations (git commands, npm install) without confirmation. Irreversible actions still require approval."
+/>
+
+## Safety Interlocks
+
+Regardless of the Auto-Run level, Droid always asks for confirmation before executing dangerous patterns. These safety interlocks cannot be bypassed:
+
+- Commands with `sudo` or elevated privileges
+- Destructive operations like `rm -rf` on broad paths
+- Operations that push to remote repositories (`git push`)
+- Commands that expose network ports or modify firewall rules
+- Package publishing (`npm publish`, `pip upload`)
+
+These patterns trigger a confirmation prompt even at Auto-Run High. Droid explains what it wants to run and waits for your explicit approval.
+
+<Quiz
+  question="At Auto-Run High, which command will still require your confirmation?"
+  options={[
+    "`npm install express`",
+    "`git commit -m 'fix: resolve auth bug'`",
+    "`git push origin main`",
+    "`cat src/index.ts`"
+  ]}
+  correctIndex={2}
+  explanation="git push modifies a remote repository and is classified as a dangerous pattern. It always requires explicit confirmation regardless of Auto-Run level."
+/>
+
+## Choosing the Right Level
+
+Match the autonomy level to the task and your comfort level:
+
+- **Low** — Good starting point. Droid edits files freely but asks before running any shell commands. Use this when you're working on unfamiliar code and want visibility into every operation.
+- **Medium** — Best for routine development sessions. Droid handles edits and safe shell commands on its own. You only get interrupted for potentially risky operations.
+- **High** — For trusted workflows where you want maximum speed. Droid runs nearly everything autonomously, only stopping for dangerous patterns. Use this when you're confident in the task scope.
+
+<CalloutBox type="warning">
+Start with Auto-Run Low on a new project until you understand how Droid interacts with your build system and toolchain. You can always increase autonomy once you're comfortable.
+</CalloutBox>
+
+<Quiz
+  question="Which Auto-Run level is recommended when working on an unfamiliar codebase?"
+  options={[
+    "High — for maximum speed",
+    "Medium — it balances speed and safety",
+    "Low — you maintain visibility into every operation",
+    "Auto-Run should be disabled on unfamiliar projects"
+  ]}
+  correctIndex={2}
+  explanation="Auto-Run Low gives you visibility into every shell command Droid wants to run, which is valuable when you're not yet familiar with how the project's toolchain behaves."
+/>
+
+## Summary
+
+- Auto-Run has three levels: Low (edits + reads), Medium (+ reversible ops), High (+ all non-blocked ops)
+- Cycle levels with **Shift+Tab**
+- Dangerous patterns (sudo, git push, rm -rf) always require confirmation
+- Start with Low on new projects, increase as you build confidence
