@@ -6,6 +6,7 @@ import {
   useCallback,
   useState,
   useEffect,
+  useRef,
   type ReactNode,
 } from "react";
 
@@ -47,30 +48,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // AbortController ref for the initial /me check.
+  // login/loginSSO abort this controller so a stale /me response
+  // cannot overwrite the freshly-authenticated user.
+  const meAbortRef = useRef<AbortController | null>(null);
+
   // On mount, check the current session via GET /api/auth/me
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    meAbortRef.current = controller;
 
     async function checkSession() {
       try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
+        const res = await fetch("/api/auth/me", {
+          credentials: "include",
+          signal: controller.signal,
+        });
         if (res.ok) {
           const data = await res.json();
-          if (!cancelled) {
+          if (!controller.signal.aborted) {
             setUser(data.user);
           }
         } else {
-          if (!cancelled) {
+          if (!controller.signal.aborted) {
             setUser(null);
           }
         }
       } catch {
-        // Network error — treat as unauthenticated
-        if (!cancelled) {
+        // Network error or abort — treat as unauthenticated (unless aborted)
+        if (!controller.signal.aborted) {
           setUser(null);
         }
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -79,11 +89,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
   const login = useCallback(async (email: string) => {
+    // Cancel any in-flight /me check to prevent it from overwriting login result
+    meAbortRef.current?.abort();
+
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -93,10 +106,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.ok) {
       const data = await res.json();
       setUser(data.user);
+      setLoading(false);
     }
   }, []);
 
   const loginSSO = useCallback(async () => {
+    // Cancel any in-flight /me check to prevent it from overwriting login result
+    meAbortRef.current?.abort();
+
     const res = await fetch("/api/auth/sso", {
       method: "POST",
       credentials: "include",
@@ -104,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.ok) {
       const data = await res.json();
       setUser(data.user);
+      setLoading(false);
     }
   }, []);
 

@@ -5,7 +5,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as schema from "./schema";
 
-const { users, tracks, lessons, lessonQuizzes } = schema;
+const { users, tracks, lessons, lessonQuizzes, sessions, progress } = schema;
 
 // ---------------------------------------------------------------------------
 // Types for content blocks
@@ -479,6 +479,8 @@ export async function runSeed(testDb?: DrizzleDb) {
   // Clear existing data in reverse FK order for idempotency
   // Temporarily disable foreign keys for truncation
   db.run(sql`PRAGMA foreign_keys = OFF`);
+  db.delete(progress).run();
+  db.delete(sessions).run();
   db.delete(lessonQuizzes).run();
   db.delete(lessons).run();
   db.delete(tracks).run();

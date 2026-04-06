@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { sql } from "drizzle-orm";
 import * as schema from "../schema";
 
-const { users, tracks, lessons, lessonQuizzes } = schema;
+const { users, tracks, lessons, lessonQuizzes, sessions, progress } = schema;
 
 /**
  * Creates an in-memory SQLite database with the same schema as production.
@@ -384,6 +384,50 @@ describe("runSeed", () => {
       .where(sql`${users.isAdmin} = 1`)
       .all();
     expect(adminUsers).toHaveLength(1);
+  });
+
+  it("clears sessions and progress tables on re-seed (no orphaned rows)", async () => {
+    // Run seed once to populate data
+    await runSeed(db);
+
+    // Simulate app usage: create a non-admin user, session, and progress entry
+    const allUsers = db.select().from(users).all();
+    const adminUser = allUsers.find((u) => u.isAdmin)!;
+    const allLessons = db.select().from(lessons).all();
+    const firstLesson = allLessons[0];
+
+    // Insert a session for the admin user
+    db.insert(sessions)
+      .values({
+        id: "test-session-token",
+        userId: adminUser.id,
+        expiresAt: new Date(Date.now() + 86400000).toISOString(),
+      })
+      .run();
+
+    // Insert a progress entry
+    db.insert(progress)
+      .values({
+        userId: adminUser.id,
+        lessonId: firstLesson.id,
+      })
+      .run();
+
+    // Verify data exists
+    expect(db.select().from(sessions).all()).toHaveLength(1);
+    expect(db.select().from(progress).all()).toHaveLength(1);
+
+    // Re-run seed — should clear sessions and progress too
+    await runSeed(db);
+
+    // Verify sessions and progress are cleared
+    expect(db.select().from(sessions).all()).toHaveLength(0);
+    expect(db.select().from(progress).all()).toHaveLength(0);
+
+    // And the seed data is still correct
+    expect(db.select().from(tracks).all()).toHaveLength(5);
+    expect(db.select().from(lessons).all()).toHaveLength(27);
+    expect(db.select().from(users).all()).toHaveLength(1);
   });
 
   it("sets correct lesson slugs matching source data", async () => {

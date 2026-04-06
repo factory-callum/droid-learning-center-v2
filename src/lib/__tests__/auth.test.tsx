@@ -274,6 +274,139 @@ describe("auth context", () => {
 
     consoleSpy.mockRestore();
   });
+
+  // =========================================================================
+  // Race condition: login called before /me resolves
+  // =========================================================================
+
+  it("login called before /me resolves does not get overwritten by stale /me response", async () => {
+    // Set up a slow /me that resolves to 401 AFTER a successful login.
+    // Without the fix, the late /me 401 would overwrite the login user -> null.
+    const meResolvers: Array<(value: Response) => void> = [];
+
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url;
+      const method = init?.method?.toUpperCase() ?? "GET";
+
+      if (urlStr.endsWith("/api/auth/me") && method === "GET") {
+        // Return a promise that we control - it won't resolve until we tell it to
+        return new Promise<Response>((resolve, reject) => {
+          // Check if signal is already aborted
+          if (init?.signal?.aborted) {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+            return;
+          }
+          meResolvers.push(resolve);
+          // Listen for abort
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+          });
+        });
+      }
+
+      if (urlStr.endsWith("/api/auth/login") && method === "POST") {
+        const body = JSON.parse(init?.body as string);
+        const name = body.email.split("@")[0];
+        return new Response(
+          JSON.stringify({ user: { name, email: body.email } }),
+          { status: 200 },
+        );
+      }
+
+      return new Response("Not found", { status: 404 });
+    }) as unknown as typeof global.fetch;
+
+    global.fetch = fetchMock;
+    const user = userEvent.setup();
+    renderAuth();
+
+    // At this point /me is in flight but hasn't resolved
+    expect(screen.getByTestId("loading")).toHaveTextContent("true");
+
+    // User logs in immediately (before /me resolves)
+    await user.click(screen.getByText("login-email"));
+
+    // Login should succeed - user should be alice
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    });
+    expect(screen.getByTestId("user")).toHaveTextContent("alice@example.com");
+
+    // Now even if /me would have resolved (it was aborted), the user stays alice.
+    // The stale /me request was either aborted or its result ignored.
+    // If any meResolvers are still pending (wasn't aborted), resolve them now to 401.
+    for (const resolve of meResolvers) {
+      resolve(
+        new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 }),
+      );
+    }
+
+    // Wait a tick to ensure any stale state updates would have been processed
+    await new Promise((r) => setTimeout(r, 50));
+
+    // User should STILL be alice, not overwritten by the stale /me 401
+    expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    expect(screen.getByTestId("user")).toHaveTextContent("alice@example.com");
+  });
+
+  it("loginSSO called before /me resolves does not get overwritten by stale /me response", async () => {
+    const meResolvers: Array<(value: Response) => void> = [];
+
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url;
+      const method = init?.method?.toUpperCase() ?? "GET";
+
+      if (urlStr.endsWith("/api/auth/me") && method === "GET") {
+        return new Promise<Response>((resolve, reject) => {
+          if (init?.signal?.aborted) {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+            return;
+          }
+          meResolvers.push(resolve);
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+          });
+        });
+      }
+
+      if (urlStr.endsWith("/api/auth/sso") && method === "POST") {
+        return new Response(
+          JSON.stringify({ user: { name: "demo", email: "demo@factory.ai" } }),
+          { status: 200 },
+        );
+      }
+
+      return new Response("Not found", { status: 404 });
+    }) as unknown as typeof global.fetch;
+
+    global.fetch = fetchMock;
+    const user = userEvent.setup();
+    renderAuth();
+
+    // /me is in flight
+    expect(screen.getByTestId("loading")).toHaveTextContent("true");
+
+    // User clicks SSO login before /me resolves
+    await user.click(screen.getByText("login-sso"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    });
+    expect(screen.getByTestId("user")).toHaveTextContent("demo@factory.ai");
+
+    // Resolve stale /me to 401
+    for (const resolve of meResolvers) {
+      resolve(
+        new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 }),
+      );
+    }
+
+    await new Promise((r) => setTimeout(r, 50));
+
+    // User should STILL be demo, not overwritten
+    expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    expect(screen.getByTestId("user")).toHaveTextContent("demo@factory.ai");
+  });
 });
 
 // =========================================================================
