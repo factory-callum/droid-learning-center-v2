@@ -1,14 +1,18 @@
 commands:
-  install: export PATH="/opt/homebrew/bin:$PATH" && npm install
-  build: export PATH="/opt/homebrew/bin:$PATH" && npx next build
-  typecheck: export PATH="/opt/homebrew/bin:$PATH" && npx tsc --noEmit
-  test: export PATH="/opt/homebrew/bin:$PATH" && npx vitest run --reporter=verbose
-  lint: export PATH="/opt/homebrew/bin:$PATH" && npx eslint .
+  install: npm install
+  typecheck: npx tsc --noEmit
+  build: npx next build
+  test: npx vitest run --reporter=verbose
+  lint: npx next lint
+  db:generate: npx drizzle-kit generate
+  db:migrate: npx drizzle-kit migrate
+  db:push: npx drizzle-kit push
+  db:seed: npx tsx src/db/seed.ts
 
 services:
   web:
-    start: export PATH="/opt/homebrew/bin:$PATH" && PORT=3100 npx next dev --port 3100
-    stop: lsof -ti :3100 | xargs kill -9
+    start: npx next dev --port 3100
+    stop: lsof -ti :3100 | xargs kill -9 2>/dev/null || true
     healthcheck: curl -sf http://localhost:3100
     port: 3100
     depends_on: []

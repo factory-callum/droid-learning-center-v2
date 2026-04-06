@@ -2,16 +2,39 @@
 
 Environment variables, external dependencies, and setup notes.
 
-**What belongs here:** Required env vars, external dependencies, dependency quirks, platform-specific notes.
+**What belongs here:** Required env vars, external API keys/services, dependency quirks, platform-specific notes.
 **What does NOT belong here:** Service ports/commands (use `.factory/services.yaml`).
 
 ---
 
-- **Node.js**: v25.7.0 at `/opt/homebrew/bin/node` — MUST prefix PATH with `/opt/homebrew/bin` in all commands
-- **npm**: 11.10.1
-- **OS**: macOS (darwin 25.0.0), 14 CPUs, 24GB RAM
-- **No ripgrep, gh, wget, ffmpeg installed** — use alternatives where needed
-- **Python**: 3.9.6 (not used in this project)
-- **Node 25 + Vitest/jsdom quirk**: `globalThis.localStorage` may throw on direct assignment; tests should provide a safe shim in `vitest.setup.ts` using `Object.defineProperty(globalThis, "localStorage", { ... })` fallback.
-- **Next.js 16 + Turbopack MDX quirk**: MDX plugin config in `next.config.ts` must use serializable values (e.g., plugin package names as strings); function-valued plugin options can fail Rust-side serialization.
-- **ESLint 9 + eslint-config-next 16 quirk**: Next's package exports flat config arrays directly; import/spread those configs in `eslint.config.mjs` instead of using `FlatCompat` patterns that can trigger circular-config errors.
+## Dependencies
+
+### Core (existing)
+- Next.js 16, React 19, Tailwind CSS 4
+- MDX processing: @mdx-js/loader, @mdx-js/react, remark-gfm, rehype-pretty-code, rehype-slug, shiki
+- Testing: Vitest 4, React Testing Library, jsdom
+
+### New (to be added)
+- `drizzle-orm` + `better-sqlite3` — ORM and SQLite driver
+- `drizzle-kit` — migration tooling (devDependency)
+- `@types/better-sqlite3` — type definitions (devDependency)
+- `mammoth` — .docx to markdown/HTML conversion
+- `tsx` — TypeScript execution for seed scripts (devDependency)
+
+## Next.js Configuration
+
+- `next.config.ts` must include `serverExternalPackages: ['better-sqlite3']` to prevent bundling of native module
+- Dev server runs on port 3100
+
+## Database
+
+- SQLite file at `data/learning-center.db`
+- `data/` directory is gitignored
+- Connection uses singleton pattern via `globalThis` for HMR safety
+- WAL mode enabled for concurrent read performance
+
+## Known Quirks
+
+- `vitest.setup.ts` includes a custom localStorage mock for Node 25 compatibility
+- The project uses `passWithNoTests: true` in vitest config
+- CSS is disabled in tests (`css: false`)
