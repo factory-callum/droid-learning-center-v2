@@ -402,10 +402,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": false,
+          "first-session": false,
           "project-setup": false,
-          "workflow-optimization": false,
-          "advanced-configuration": false,
+          "daily-workflow": false,
+          customization: false,
           "scaling-up": false,
         },
         droidWhisperer: false,
@@ -486,10 +486,10 @@ describe("ProfilePage", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
-          "getting-started": false,
+          "first-session": false,
           "project-setup": false,
-          "workflow-optimization": false,
-          "advanced-configuration": false,
+          "daily-workflow": false,
+          customization: false,
           "scaling-up": false,
         },
         droidWhisperer: false,
