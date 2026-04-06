@@ -1,0 +1,104 @@
+{
+  "milestone": "database-auth",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npx eslint src/",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 5,
+    "passed": 2,
+    "failed": 3,
+    "failedFeatures": [
+      "db-schema-setup",
+      "content-seed-migration",
+      "frontend-auth-migration"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "db-schema-setup",
+      "severity": "blocking",
+      "description": "Feature commit c66aa17 missed a required acceptance criterion: adding `data/` to `.gitignore`."
+    },
+    {
+      "featureId": "content-seed-migration",
+      "severity": "blocking",
+      "description": "Seed reruns can violate foreign-key integrity because `sessions`/`progress` are not cleared while foreign keys are disabled during truncation."
+    },
+    {
+      "featureId": "frontend-auth-migration",
+      "severity": "blocking",
+      "description": "AuthProvider has a race where a stale initial `/api/auth/me` response can overwrite successful login/SSO state back to unauthenticated."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "services.yaml",
+      "description": "Added `commands.stop-web-fuser` (`fuser -k 3100/tcp 2>/dev/null || true`) as a portable stop fallback because `lsof` is unavailable in this environment.",
+      "sourceFeature": "auth-api-routes"
+    },
+    {
+      "target": "library",
+      "description": "Updated `.factory/library/environment.md` known quirks to record that lint should use `npx eslint src/` and that `lsof` is unavailable.",
+      "sourceFeature": "db-schema-setup"
+    }
+  ],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "skills/backend-worker",
+      "suggestion": "Replace the backend-worker lint validator step from `npx next lint` to `npx eslint src/` for this repo.",
+      "evidence": "Multiple reviews observed `next lint` drift vs mission guidance and services manifest; workers already use `eslint src/` successfully.",
+      "isSystemic": true
+    },
+    {
+      "target": "skills/frontend-worker",
+      "suggestion": "Replace the frontend-worker lint validator step from `npx next lint` to `npx eslint src/` for this repo.",
+      "evidence": "Frontend-auth review reported the same lint-command drift and transcript evidence shows `eslint src/` is the working validator.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add explicit reviewer/worker guidance to verify acceptance criteria against the committed diff (not only working tree state).",
+      "evidence": "db-schema-setup review found a required `.gitignore` acceptance criterion omitted from the feature commit despite transcript claims.",
+      "isSystemic": false
+    },
+    {
+      "target": "validation-contract.md",
+      "suggestion": "Refresh stale content-fidelity examples (e.g., `code-review` lesson expectations) to match current baseline source.",
+      "evidence": "content-seed-migration review identified mismatch between contract text and current MDX content.",
+      "isSystemic": false
+    },
+    {
+      "target": "skills/frontend-worker",
+      "suggestion": "Clarify whether `agent-browser` must be invoked via Skill tool or if direct CLI usage is acceptable.",
+      "evidence": "Current frontend transcripts use direct `agent-browser` CLI while skill text marks `agent-browser` as a required skill.",
+      "isSystemic": true
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "backend-worker lint mismatch was reported independently by multiple feature reviews",
+      "reason": "duplicate"
+    },
+    {
+      "observation": "Feature metadata/skill assignment mismatch for `fix-preexisting-type-errors`",
+      "reason": "ambiguous"
+    }
+  ],
+  "previousRound": null
+}
