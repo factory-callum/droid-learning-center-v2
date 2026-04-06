@@ -1,0 +1,169 @@
+{
+  "groupId": "auth-core",
+  "testedAt": "2026-04-06T16:54:31.961113+00:00",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "session": "auth-core",
+    "emailLoginsUsed": [
+      "authcore001-20260406@example.com",
+      "authcore005-20260406@example.com"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-AUTH-001",
+      "title": "Email login succeeds and redirects to home",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /login and submit valid email login",
+          "expected": "Redirect to / with authenticated header state",
+          "observed": "Redirected to http://localhost:3100/ and header showed authenticated state with Profile + Logout, Login nav item hidden"
+        },
+        {
+          "action": "Check auth request evidence",
+          "expected": "Login request observed",
+          "observed": "agent-browser network captured POST http://localhost:3100/api/auth/login"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "database-auth/auth-core/VAL-AUTH-001-header-showing-user.png"
+        ],
+        "consoleErrors": "none observed",
+        "network": "POST /api/auth/login observed in agent-browser request log"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-002",
+      "title": "Login form validates email input",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Submit empty email on /login",
+          "expected": "Inline error: Please enter your email address.",
+          "observed": "Inline required-email validation error rendered and user stayed on /login"
+        },
+        {
+          "action": "Submit invalid email (notanemail)",
+          "expected": "Inline error: Please enter a valid email address.",
+          "observed": "Inline invalid-email validation error rendered"
+        },
+        {
+          "action": "Type one extra character after invalid-email error",
+          "expected": "Validation error clears immediately",
+          "observed": "Error message cleared immediately after typing"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "database-auth/auth-core/VAL-AUTH-002-error-empty.png",
+          "database-auth/auth-core/VAL-AUTH-002-error-invalid.png",
+          "database-auth/auth-core/VAL-AUTH-002-error-cleared.png"
+        ],
+        "consoleErrors": "none observed",
+        "network": "N/A (client-side validation flow)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-003",
+      "title": "SSO login succeeds",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click Continue with SSO on /login after prior validation-error checks",
+          "expected": "User logs in as demo and is redirected to / with no leftover validation error state",
+          "observed": "Redirected to / with authenticated header showing demo user state; no login validation errors persisted"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "database-auth/auth-core/VAL-AUTH-003-header-showing-demo.png"
+        ],
+        "consoleErrors": "none observed",
+        "network": "POST /api/auth/sso observed in agent-browser request log"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-004",
+      "title": "Logout clears session and updates UI",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click Logout from desktop header while authenticated",
+          "expected": "Header returns to unauthenticated state and session removed",
+          "observed": "Header returned to Login state; Logout/Profile controls disappeared; session cookie no longer present"
+        },
+        {
+          "action": "Refresh page after logout",
+          "expected": "Still unauthenticated",
+          "observed": "Remained unauthenticated after refresh"
+        },
+        {
+          "action": "Log in again, switch to mobile viewport, open menu, click Logout",
+          "expected": "Mobile menu logout also clears auth state",
+          "observed": "Mobile menu Logout worked; UI returned to unauthenticated state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "database-auth/auth-core/VAL-AUTH-004-header-after-logout.png",
+          "database-auth/auth-core/VAL-AUTH-004-after-refresh-unauthenticated.png",
+          "database-auth/auth-core/VAL-AUTH-004-mobile-menu-logout.png"
+        ],
+        "consoleErrors": "none observed",
+        "network": "POST /api/auth/logout observed in agent-browser request log"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-AUTH-005",
+      "title": "Session persists across refresh and navigation",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Log in via email and refresh",
+          "expected": "User remains authenticated after refresh",
+          "observed": "Authenticated state persisted after reload"
+        },
+        {
+          "action": "Navigate across /, /tracks, /profile",
+          "expected": "Auth state remains active across pages",
+          "observed": "Auth state remained active throughout navigation; Profile + Logout controls remained visible"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "database-auth/auth-core/VAL-AUTH-005-authenticated-after-refresh.png",
+          "database-auth/auth-core/VAL-AUTH-005-authenticated-across-pages.png"
+        ],
+        "consoleErrors": "none observed",
+        "network": "GET /api/auth/me observed with responseStatus 200 via browser performance entries; POST /api/auth/login observed in request log"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser request logging showed duplicate auth fetch entries and did not include status codes in standard request output.",
+      "resolved": true,
+      "resolution": "Used request-log presence for endpoint proof and used browser performance entries to confirm responseStatus where available (/api/auth/me -> 200).",
+      "affectedAssertions": [
+        "VAL-AUTH-001",
+        "VAL-AUTH-003",
+        "VAL-AUTH-004",
+        "VAL-AUTH-005"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions (VAL-AUTH-001..005): 5 passed, 0 failed, 0 blocked."
+}

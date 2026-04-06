@@ -31,3 +31,12 @@ Testing surface, required testing skills/tools, resource cost classification per
 - **Budget (70% of headroom)**: ~8.5GB
 - **Max concurrent validators**: 5 (5 × 300MB = 1.5GB, well within budget)
 - **Rationale**: App is lightweight, Chromium instances are small. 5 is the cap.
+
+## Flow Validator Guidance: agent-browser
+
+- Use only assigned assertion IDs and keep test actions scoped to those assertions.
+- Use the shared app URL `http://localhost:3100` and do not start/stop services from flow validators.
+- Keep each validator in its own browser session/workspace to avoid auth-state collisions.
+- Prefer unique non-admin emails per validator when creating accounts via email login.
+- Do not mutate global app configuration or database schema from flow validators.
+- Save screenshots/evidence only under the assigned mission evidence directory.
