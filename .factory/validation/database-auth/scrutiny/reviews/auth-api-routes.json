@@ -1,0 +1,26 @@
+{
+  "featureId": "auth-api-routes",
+  "reviewedAt": "2026-04-06T16:31:13Z",
+  "commitId": "49f67ad",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation matches the feature requirements: all four auth routes are present, sessions use crypto.randomUUID tokens with 7-day expiry, getSession/requireAuth/requireAdmin are implemented correctly, and tests cover expected success/error paths including expired sessions and admin authorization.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "services",
+      "observation": "The configured web stop command relies on lsof, but lsof is not available in this environment; the worker had to fall back to killing the PID directly.",
+      "evidence": ".factory/services.yaml defines stop as `lsof -ti :3100 | xargs kill -9 ...`; transcript skeleton for session 57ca667b-7b37-43ae-945d-baf8db452c8c shows `bash: line 1: lsof: command not found` when executing that stop command."
+    },
+    {
+      "area": "skills",
+      "observation": "backend-worker skill still instructs `npx next lint`, but mission AGENTS guidance states this command is known-broken and should be replaced with `npx eslint src/`.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md (Work Procedure step 5) vs mission AGENTS.md 'Known Pre-Existing Issues' section; worker used `npx eslint src/` instead."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "PASS: auth-api-routes is implemented as specified in commit 49f67ad with no blocking code defects found. Shared-state follow-up items were noted for services.yaml portability and backend-worker skill lint-command drift."
+}

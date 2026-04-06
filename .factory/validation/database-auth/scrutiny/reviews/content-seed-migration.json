@@ -1,0 +1,33 @@
+{
+  "featureId": "content-seed-migration",
+  "reviewedAt": "2026-04-06T16:33:07Z",
+  "commitId": "ea0db8c",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature delivers the seed script, parser, tests, and db:seed command, but it is not safely idempotent in a non-empty database because reruns can leave orphaned rows in related tables.",
+    "issues": [
+      {
+        "file": "src/db/seed.ts",
+        "line": 481,
+        "severity": "blocking",
+        "description": "The seed disables foreign keys and truncates only lesson_quizzes/lessons/tracks/users, but it does not truncate sessions/progress. Re-running after app usage leaves orphaned sessions/progress rows and foreign key violations (observed via `PRAGMA foreign_key_check`: 6 violations, with orphan sessions/progress), which breaks the requirement that the seed be safe to run multiple times."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "backend-worker skill validator instructions are out of sync with mission guidance/environment.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md:48 requires `npx next lint`, while mission AGENTS says next lint is broken and to use `npx eslint src/` (AGENTS.md:56); services also define `lint: npx eslint src/` (.factory/services.yaml:6)."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Validation contract content-fidelity example appears stale relative to the current MDX source.",
+      "evidence": "validation-contract.md:148 says `code-review` contains an expandable example, but `src/content/project-setup/code-review.mdx` currently has no `<ExpandableExample>` usage."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed handoff, transcript skeleton, and commit ea0db8c. Core migration behavior is implemented, but a blocking idempotence/integrity issue remains: seed reruns can orphan sessions/progress data due to foreign key disabling and incomplete truncation."
+}

@@ -1,0 +1,39 @@
+{
+  "featureId": "db-schema-setup",
+  "reviewedAt": "2026-04-06T16:31:14Z",
+  "commitId": "c66aa17",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Most database setup work is correctly implemented (Drizzle schema, singleton DB connection with WAL, config updates, dependencies, and table creation checks), but one required acceptance criterion is missing in the reviewed commit.",
+    "issues": [
+      {
+        "file": ".gitignore",
+        "line": 29,
+        "severity": "blocking",
+        "description": "Feature requirement explicitly includes adding `data/` to `.gitignore`, but commit `c66aa17` does not modify `.gitignore`, and the file content at that commit has no `data/` ignore entry. This misses expected behavior: \"data/ directory exists and is in .gitignore\"."
+      },
+      {
+        "file": ".factory/services.yaml",
+        "line": 6,
+        "severity": "non_blocking",
+        "description": "Commit `c66aa17` sets `lint: npx next lint`, which is known to fail in this mission environment (Next.js 16 quirk). This introduces temporary shared-state inconsistency until corrected later."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The `backend-worker` skill procedure still mandates `npx next lint`, but mission reality uses `npx eslint src/` due a known Next.js 16 lint issue.",
+      "evidence": "`.factory/skills/backend-worker/SKILL.md` step 5 requires `npx next lint`; transcript/handoff for session `095f907e-a217-4d1e-9e68-ad5790989b7c` records repeated `next lint` failures and fallback to `npx eslint src/`."
+    },
+    {
+      "area": "conventions",
+      "observation": "Shared guidance does not explicitly force workers to validate requirements against the committed diff (not just local dirty state), which contributed to a missed required `.gitignore` change.",
+      "evidence": "Transcript states \".gitignore already has `data/`\", but `git show c66aa17:.gitignore` contains no `data/` line and commit diff has no `.gitignore` hunk."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review result: fail. The schema/DB implementation is largely correct, but the feature commit misses the explicit requirement to add `data/` to `.gitignore`."
+}

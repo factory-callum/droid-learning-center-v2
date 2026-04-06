@@ -4,6 +4,7 @@ commands:
   build: npx next build
   test: npx vitest run --reporter=verbose
   lint: npx eslint src/
+  stop-web-fuser: fuser -k 3100/tcp 2>/dev/null || true
   db:generate: npx drizzle-kit generate
   db:migrate: npx drizzle-kit migrate
   db:push: npx drizzle-kit push

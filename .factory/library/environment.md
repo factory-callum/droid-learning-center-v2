@@ -38,3 +38,5 @@ Environment variables, external dependencies, and setup notes.
 - `vitest.setup.ts` includes a custom localStorage mock for Node 25 compatibility
 - The project uses `passWithNoTests: true` in vitest config
 - CSS is disabled in tests (`css: false`)
+- `npx next lint` is not reliable in this Next.js 16 mission environment; use `npx eslint src/` for lint validation
+- `lsof` is not installed in this environment; prefer `fuser -k 3100/tcp` when a port-based stop command is needed
