@@ -1,22 +1,27 @@
 #!/bin/bash
 set -e
 
-export PATH="/opt/homebrew/bin:$PATH"
+cd /home/ec2-user/workspace/droid-learning-center-v2
 
-PROJECT_DIR="/Users/callummiles/Documents/code/droid-learning-center-v2"
+# Install dependencies
+npm install
 
-# Initialize git repo if not already
-if [ ! -d "$PROJECT_DIR/.git" ]; then
-  cd "$PROJECT_DIR"
-  git init
-  git add -A
-  git commit -m "Initial project setup"
+# Create data directory for SQLite database
+mkdir -p data
+
+# Add data directory to gitignore if not already there
+if ! grep -q "^data/" .gitignore 2>/dev/null; then
+  echo "data/" >> .gitignore
 fi
 
-# Install dependencies if node_modules missing
-if [ ! -d "$PROJECT_DIR/node_modules" ]; then
-  cd "$PROJECT_DIR"
-  npm install
+# Run database migrations if drizzle is set up
+if [ -f "drizzle.config.ts" ]; then
+  npx drizzle-kit push 2>/dev/null || echo "Note: DB push skipped (schema may not exist yet)"
 fi
 
-echo "Environment ready."
+# Run seed if seed script exists
+if [ -f "src/db/seed.ts" ]; then
+  npx tsx src/db/seed.ts 2>/dev/null || echo "Note: Seed skipped (may not exist yet)"
+fi
+
+echo "Init complete."

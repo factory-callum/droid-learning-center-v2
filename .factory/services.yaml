@@ -3,7 +3,7 @@ commands:
   typecheck: npx tsc --noEmit
   build: npx next build
   test: npx vitest run --reporter=verbose
-  lint: npx next lint
+  lint: npx eslint src/
   db:generate: npx drizzle-kit generate
   db:migrate: npx drizzle-kit migrate
   db:push: npx drizzle-kit push
