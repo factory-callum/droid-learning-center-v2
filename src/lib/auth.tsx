@@ -4,100 +4,121 @@ import {
   createContext,
   useContext,
   useCallback,
-  useSyncExternalStore,
+  useState,
+  useEffect,
   type ReactNode,
 } from "react";
 
 interface User {
   name: string;
   email: string;
+  isAdmin?: boolean;
 }
 
 interface AuthContextValue {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string) => void;
-  loginSSO: () => void;
-  logout: () => void;
-}
-
-const AUTH_STORAGE_KEY = "dlc-auth";
-
-let listeners: Array<() => void> = [];
-
-/**
- * Cached snapshot of the current auth user. Only re-parsed from
- * localStorage inside emitChange(), so getSnapshot() always returns
- * a referentially stable value — required by useSyncExternalStore.
- */
-let cachedSnapshot: User | null = null;
-let snapshotInitialized = false;
-
-function readFromStorage(): User | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored) as User;
-    }
-  } catch {
-    // Invalid JSON in localStorage
-  }
-  return null;
-}
-
-function emitChange(): void {
-  cachedSnapshot = readFromStorage();
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function subscribe(callback: () => void): () => void {
-  listeners = [...listeners, callback];
-  return () => {
-    listeners = listeners.filter((l) => l !== callback);
-  };
-}
-
-function getSnapshot(): User | null {
-  if (!snapshotInitialized) {
-    cachedSnapshot = readFromStorage();
-    snapshotInitialized = true;
-  }
-  return cachedSnapshot;
-}
-
-function getServerSnapshot(): User | null {
-  return null;
+  loading: boolean;
+  login: (email: string) => Promise<void>;
+  loginSSO: () => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/**
+ * Sanitize a returnUrl to prevent open redirect attacks.
+ * Only allows relative paths starting with /.
+ */
+export function sanitizeReturnUrl(
+  returnUrl: string | null | undefined,
+): string {
+  if (!returnUrl) {
+    return "/";
+  }
+  // Must start with / and not start with // (protocol-relative URL)
+  if (returnUrl.startsWith("/") && !returnUrl.startsWith("//")) {
+    return returnUrl;
+  }
+  return "/";
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const user = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const login = useCallback((email: string) => {
-    const name = email.split("@")[0] ?? email;
-    const newUser: User = { name, email };
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(newUser));
-    emitChange();
+  // On mount, check the current session via GET /api/auth/me
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkSession() {
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled) {
+            setUser(data.user);
+          }
+        } else {
+          if (!cancelled) {
+            setUser(null);
+          }
+        }
+      } catch {
+        // Network error — treat as unauthenticated
+        if (!cancelled) {
+          setUser(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    checkSession();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const loginSSO = useCallback(() => {
-    const ssoUser: User = { name: "demo", email: "demo@factory.ai" };
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(ssoUser));
-    emitChange();
+  const login = useCallback(async (email: string) => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+      credentials: "include",
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setUser(data.user);
+    }
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    emitChange();
+  const loginSSO = useCallback(async () => {
+    const res = await fetch("/api/auth/sso", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setUser(data.user);
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    });
+    setUser(null);
   }, []);
 
   const value: AuthContextValue = {
     user,
     isAuthenticated: user !== null,
+    loading,
     login,
     loginSSO,
     logout,
@@ -112,14 +133,4 @@ export function useAuth(): AuthContextValue {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
-}
-
-/**
- * Reset the cached auth snapshot. Only needed in tests to avoid stale
- * state across test cases.
- */
-export function resetAuthCache(): void {
-  cachedSnapshot = null;
-  snapshotInitialized = false;
-  listeners = [];
 }

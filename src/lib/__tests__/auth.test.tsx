@@ -1,19 +1,63 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { AuthProvider, useAuth, resetAuthCache } from "@/lib/auth";
+import { AuthProvider, useAuth, sanitizeReturnUrl } from "@/lib/auth";
 
-const AUTH_KEY = "dlc-auth";
+/**
+ * Helper: set up global.fetch mock for /api/auth/me that returns the given user,
+ * or 401 if user is null.
+ */
+function mockFetch(
+  meUser: { name: string; email: string; isAdmin?: boolean } | null = null,
+) {
+  const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+    const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url;
+    const method = init?.method?.toUpperCase() ?? "GET";
+
+    if (urlStr.endsWith("/api/auth/me") && method === "GET") {
+      if (meUser) {
+        return new Response(JSON.stringify({ user: meUser }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    }
+
+    if (urlStr.endsWith("/api/auth/login") && method === "POST") {
+      const body = JSON.parse(init?.body as string);
+      const name = body.email.split("@")[0];
+      return new Response(
+        JSON.stringify({ user: { name, email: body.email } }),
+        { status: 200 },
+      );
+    }
+
+    if (urlStr.endsWith("/api/auth/sso") && method === "POST") {
+      return new Response(
+        JSON.stringify({ user: { name: "demo", email: "demo@factory.ai" } }),
+        { status: 200 },
+      );
+    }
+
+    if (urlStr.endsWith("/api/auth/logout") && method === "POST") {
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }
+
+    return new Response("Not found", { status: 404 });
+  }) as unknown as typeof global.fetch;
+
+  global.fetch = fetchMock;
+  return fetchMock;
+}
 
 /** Helper component that exposes auth state to the test DOM */
 function AuthDisplay() {
-  const { user, isAuthenticated, login, loginSSO, logout } = useAuth();
+  const { user, isAuthenticated, loading, login, loginSSO, logout } = useAuth();
   return (
     <div>
       <span data-testid="authed">{String(isAuthenticated)}</span>
+      <span data-testid="loading">{String(loading)}</span>
       <span data-testid="user">{user ? user.email : "none"}</span>
       <span data-testid="name">{user ? user.name : "none"}</span>
       <button onClick={() => login("alice@example.com")}>login-email</button>
@@ -33,16 +77,28 @@ function renderAuth() {
 
 describe("auth context", () => {
   beforeEach(() => {
-    localStorage.clear();
-    resetAuthCache();
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   // =========================================================================
   // Initial state
   // =========================================================================
 
-  it("starts unauthenticated when localStorage is empty", () => {
+  it("starts in loading state and resolves to unauthenticated when /me returns 401", async () => {
+    mockFetch(null);
     renderAuth();
+
+    // Initially loading
+    expect(screen.getByTestId("loading")).toHaveTextContent("true");
+
+    // After fetch resolves
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
     expect(screen.getByTestId("authed")).toHaveTextContent("false");
     expect(screen.getByTestId("user")).toHaveTextContent("none");
   });
@@ -52,23 +108,42 @@ describe("auth context", () => {
   // =========================================================================
 
   it("login(email) sets user and isAuthenticated", async () => {
+    mockFetch(null);
     const user = userEvent.setup();
     renderAuth();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
+
     await user.click(screen.getByText("login-email"));
 
-    expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    });
     expect(screen.getByTestId("user")).toHaveTextContent("alice@example.com");
     expect(screen.getByTestId("name")).toHaveTextContent("alice");
   });
 
-  it("login(email) persists to localStorage", async () => {
+  it("login(email) calls POST /api/auth/login", async () => {
+    const fetchMock = mockFetch(null);
     const user = userEvent.setup();
     renderAuth();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
+
     await user.click(screen.getByText("login-email"));
 
-    const stored = JSON.parse(localStorage.getItem(AUTH_KEY)!);
-    expect(stored.email).toBe("alice@example.com");
-    expect(stored.name).toBe("alice");
+    const loginCall = (fetchMock as ReturnType<typeof vi.fn>).mock.calls.find(
+      (args: unknown[]) =>
+        String(args[0]).includes("/api/auth/login") &&
+        (args[1] as RequestInit | undefined)?.method === "POST",
+    );
+    expect(loginCall).toBeTruthy();
+    const body = JSON.parse(loginCall![1].body as string);
+    expect(body.email).toBe("alice@example.com");
   });
 
   // =========================================================================
@@ -76,22 +151,40 @@ describe("auth context", () => {
   // =========================================================================
 
   it("loginSSO() sets user to demo@factory.ai", async () => {
+    mockFetch(null);
     const user = userEvent.setup();
     renderAuth();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
+
     await user.click(screen.getByText("login-sso"));
 
-    expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    });
     expect(screen.getByTestId("user")).toHaveTextContent("demo@factory.ai");
     expect(screen.getByTestId("name")).toHaveTextContent("demo");
   });
 
-  it("loginSSO() persists to localStorage", async () => {
+  it("loginSSO() calls POST /api/auth/sso", async () => {
+    const fetchMock = mockFetch(null);
     const user = userEvent.setup();
     renderAuth();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
+
     await user.click(screen.getByText("login-sso"));
 
-    const stored = JSON.parse(localStorage.getItem(AUTH_KEY)!);
-    expect(stored.email).toBe("demo@factory.ai");
+    const ssoCall = (fetchMock as ReturnType<typeof vi.fn>).mock.calls.find(
+      (args: unknown[]) =>
+        String(args[0]).includes("/api/auth/sso") &&
+        (args[1] as RequestInit | undefined)?.method === "POST",
+    );
+    expect(ssoCall).toBeTruthy();
   });
 
   // =========================================================================
@@ -99,77 +192,72 @@ describe("auth context", () => {
   // =========================================================================
 
   it("logout() clears user and sets isAuthenticated false", async () => {
+    mockFetch({ name: "alice", email: "alice@example.com" });
     const user = userEvent.setup();
     renderAuth();
-    await user.click(screen.getByText("login-email"));
-    expect(screen.getByTestId("authed")).toHaveTextContent("true");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    });
 
     await user.click(screen.getByText("logout"));
-    expect(screen.getByTestId("authed")).toHaveTextContent("false");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("false");
+    });
     expect(screen.getByTestId("user")).toHaveTextContent("none");
   });
 
-  it("logout() clears localStorage", async () => {
+  it("logout() calls POST /api/auth/logout", async () => {
+    const fetchMock = mockFetch({ name: "alice", email: "alice@example.com" });
     const user = userEvent.setup();
     renderAuth();
-    await user.click(screen.getByText("login-email"));
-    expect(localStorage.getItem(AUTH_KEY)).not.toBeNull();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("authed")).toHaveTextContent("true");
+    });
 
     await user.click(screen.getByText("logout"));
-    expect(localStorage.getItem(AUTH_KEY)).toBeNull();
+
+    const logoutCall = (fetchMock as ReturnType<typeof vi.fn>).mock.calls.find(
+      (args: unknown[]) =>
+        String(args[0]).includes("/api/auth/logout") &&
+        (args[1] as RequestInit | undefined)?.method === "POST",
+    );
+    expect(logoutCall).toBeTruthy();
   });
 
   // =========================================================================
-  // Persistence
+  // Persistence (session check on mount)
   // =========================================================================
 
-  it("restores auth from localStorage on mount", () => {
-    localStorage.setItem(
-      AUTH_KEY,
-      JSON.stringify({ name: "bob", email: "bob@corp.com" }),
-    );
-    resetAuthCache();
-
+  it("restores auth from session on mount when /me returns user", async () => {
+    mockFetch({ name: "bob", email: "bob@corp.com" });
     renderAuth();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
+
     expect(screen.getByTestId("authed")).toHaveTextContent("true");
     expect(screen.getByTestId("user")).toHaveTextContent("bob@corp.com");
     expect(screen.getByTestId("name")).toHaveTextContent("bob");
   });
 
   // =========================================================================
-  // Snapshot stability
+  // Network error handling
   // =========================================================================
 
-  it("getSnapshot returns referentially stable value across renders", () => {
-    localStorage.setItem(
-      AUTH_KEY,
-      JSON.stringify({ name: "test", email: "test@x.com" }),
-    );
-    resetAuthCache();
+  it("treats network error as unauthenticated", async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error("Network error")) as unknown as typeof global.fetch;
+    renderAuth();
 
-    const references: Array<{ name: string; email: string } | null> = [];
+    await waitFor(() => {
+      expect(screen.getByTestId("loading")).toHaveTextContent("false");
+    });
 
-    function Capture() {
-      const { user } = useAuth();
-      references.push(user);
-      return null;
-    }
-
-    const { rerender } = render(
-      <AuthProvider>
-        <Capture />
-      </AuthProvider>,
-    );
-
-    rerender(
-      <AuthProvider>
-        <Capture />
-      </AuthProvider>,
-    );
-
-    // Both renders should return the exact same object reference
-    expect(references.length).toBeGreaterThanOrEqual(2);
-    expect(references[0]).toBe(references[1]);
+    expect(screen.getByTestId("authed")).toHaveTextContent("false");
+    expect(screen.getByTestId("user")).toHaveTextContent("none");
   });
 
   // =========================================================================
@@ -178,14 +266,54 @@ describe("auth context", () => {
 
   it("throws when useAuth is called outside AuthProvider", () => {
     // Suppress React error boundary console output
-    const consoleSpy = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => render(<AuthDisplay />)).toThrow(
       "useAuth must be used within an AuthProvider",
     );
 
     consoleSpy.mockRestore();
+  });
+});
+
+// =========================================================================
+// sanitizeReturnUrl
+// =========================================================================
+
+describe("sanitizeReturnUrl", () => {
+  it("returns / for null", () => {
+    expect(sanitizeReturnUrl(null)).toBe("/");
+  });
+
+  it("returns / for undefined", () => {
+    expect(sanitizeReturnUrl(undefined)).toBe("/");
+  });
+
+  it("returns / for empty string", () => {
+    expect(sanitizeReturnUrl("")).toBe("/");
+  });
+
+  it("allows relative paths starting with /", () => {
+    expect(sanitizeReturnUrl("/tracks/first-session")).toBe(
+      "/tracks/first-session",
+    );
+  });
+
+  it("rejects absolute URLs", () => {
+    expect(sanitizeReturnUrl("https://evil.com")).toBe("/");
+  });
+
+  it("rejects protocol-relative URLs", () => {
+    expect(sanitizeReturnUrl("//evil.com")).toBe("/");
+  });
+
+  it("rejects URLs with other schemes", () => {
+    expect(sanitizeReturnUrl("javascript:alert(1)")).toBe("/");
+  });
+
+  it("allows paths with query strings", () => {
+    expect(sanitizeReturnUrl("/profile?tab=badges")).toBe(
+      "/profile?tab=badges",
+    );
   });
 });

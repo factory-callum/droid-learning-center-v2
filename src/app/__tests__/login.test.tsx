@@ -43,9 +43,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-const mockLogin = vi.fn();
-const mockLoginSSO = vi.fn();
+const mockLogin = vi.fn(async () => {});
+const mockLoginSSO = vi.fn(async () => {});
 let mockIsAuthenticated = false;
+let mockLoading = false;
 
 vi.mock("@/lib/auth", () => ({
   useAuth: () => ({
@@ -53,10 +54,16 @@ vi.mock("@/lib/auth", () => ({
       ? { name: "test", email: "test@example.com" }
       : null,
     isAuthenticated: mockIsAuthenticated,
+    loading: mockLoading,
     login: mockLogin,
     loginSSO: mockLoginSSO,
-    logout: vi.fn(),
+    logout: vi.fn(async () => {}),
   }),
+  sanitizeReturnUrl: (url: string | null | undefined) => {
+    if (!url) return "/";
+    if (url.startsWith("/") && !url.startsWith("//")) return url;
+    return "/";
+  },
 }));
 
 import { LoginForm } from "@/app/login/LoginForm";
@@ -68,6 +75,7 @@ describe("LoginForm", () => {
     mockLogin.mockClear();
     mockLoginSSO.mockClear();
     mockIsAuthenticated = false;
+    mockLoading = false;
     mockSearchParams = new URLSearchParams();
   });
 
@@ -213,6 +221,38 @@ describe("LoginForm", () => {
   });
 
   // =========================================================================
+  // returnUrl sanitization
+  // =========================================================================
+
+  it("sanitizes malicious returnUrl (absolute URL) to /", async () => {
+    mockSearchParams = new URLSearchParams("returnUrl=https://evil.com");
+    const user = userEvent.setup();
+    render(<LoginForm />);
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "alice@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: /log in/i }));
+
+    expect(mockPush).toHaveBeenCalledWith("/");
+  });
+
+  it("sanitizes protocol-relative returnUrl to /", async () => {
+    mockSearchParams = new URLSearchParams("returnUrl=//evil.com");
+    const user = userEvent.setup();
+    render(<LoginForm />);
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "alice@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: /log in/i }));
+
+    expect(mockPush).toHaveBeenCalledWith("/");
+  });
+
+  // =========================================================================
   // Already authenticated
   // =========================================================================
 
@@ -229,5 +269,13 @@ describe("LoginForm", () => {
     render(<LoginForm />);
 
     expect(mockReplace).toHaveBeenCalledWith("/profile");
+  });
+
+  it("does NOT redirect while auth is loading", () => {
+    mockIsAuthenticated = false;
+    mockLoading = true;
+    render(<LoginForm />);
+
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 });

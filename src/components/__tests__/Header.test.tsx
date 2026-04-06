@@ -34,16 +34,18 @@ vi.mock("next/link", () => ({
 }));
 
 // Mock useAuth
-const mockLogin = vi.fn();
-const mockLoginSSO = vi.fn();
-const mockLogout = vi.fn();
+const mockLogin = vi.fn(async () => {});
+const mockLoginSSO = vi.fn(async () => {});
+const mockLogout = vi.fn(async () => {});
 
 let mockUser: { name: string; email: string } | null = null;
+let mockLoading = false;
 
 vi.mock("@/lib/auth", () => ({
   useAuth: () => ({
     user: mockUser,
     isAuthenticated: mockUser !== null,
+    loading: mockLoading,
     login: mockLogin,
     loginSSO: mockLoginSSO,
     logout: mockLogout,
@@ -56,6 +58,7 @@ import { Header } from "@/components/Header";
 describe("Header", () => {
   beforeEach(() => {
     mockUser = null;
+    mockLoading = false;
     mockPathname.mockReturnValue("/");
     mockLogout.mockClear();
   });

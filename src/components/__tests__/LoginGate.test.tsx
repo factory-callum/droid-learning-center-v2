@@ -24,14 +24,16 @@ vi.mock("next/navigation", () => ({
 }));
 
 let mockUser: { name: string; email: string } | null = null;
+let mockLoading = false;
 
 vi.mock("@/lib/auth", () => ({
   useAuth: () => ({
     user: mockUser,
     isAuthenticated: mockUser !== null,
-    login: vi.fn(),
-    loginSSO: vi.fn(),
-    logout: vi.fn(),
+    loading: mockLoading,
+    login: vi.fn(async () => {}),
+    loginSSO: vi.fn(async () => {}),
+    logout: vi.fn(async () => {}),
   }),
 }));
 
@@ -40,6 +42,7 @@ import { LoginGate } from "@/components/LoginGate";
 describe("LoginGate", () => {
   beforeEach(() => {
     mockUser = null;
+    mockLoading = false;
     mockReplace.mockClear();
     mockPathname.mockReturnValue(
       "/tracks/daily-workflow/effective-prompting",
@@ -97,6 +100,33 @@ describe("LoginGate", () => {
       "/login?returnUrl=" +
         encodeURIComponent("/tracks/some path/with spaces"),
     );
+  });
+
+  // =========================================================================
+  // Loading state — shows spinner, does NOT redirect
+  // =========================================================================
+
+  it("shows loading spinner while auth is loading", () => {
+    mockLoading = true;
+    render(
+      <LoginGate>
+        <p>Protected content</p>
+      </LoginGate>,
+    );
+
+    expect(screen.getByText(/redirecting to login/i)).toBeInTheDocument();
+    expect(screen.queryByText("Protected content")).not.toBeInTheDocument();
+  });
+
+  it("does NOT call router.replace while auth is loading", () => {
+    mockLoading = true;
+    render(
+      <LoginGate>
+        <p>Protected content</p>
+      </LoginGate>,
+    );
+
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
   // =========================================================================

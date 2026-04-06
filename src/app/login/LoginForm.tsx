@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useAuth } from "@/lib/auth";
+import { useAuth, sanitizeReturnUrl } from "@/lib/auth";
 
 /**
  * LoginForm — the login form client component.
@@ -12,16 +12,17 @@ import { useAuth } from "@/lib/auth";
  * (required by Next.js for useSearchParams during static generation).
  */
 export function LoginForm() {
-  const { login, loginSSO, isAuthenticated } = useAuth();
+  const { login, loginSSO, isAuthenticated, loading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const redirectTo = searchParams.get("returnUrl") ?? "/";
+  const rawReturnUrl = searchParams.get("returnUrl");
+  const redirectTo = sanitizeReturnUrl(rawReturnUrl);
 
   // If already authenticated, redirect immediately
-  if (isAuthenticated) {
+  if (!loading && isAuthenticated) {
     router.replace(redirectTo);
     return null;
   }
@@ -37,7 +38,7 @@ export function LoginForm() {
     return null;
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const validationError = validateEmail(email);
     if (validationError) {
@@ -45,13 +46,13 @@ export function LoginForm() {
       return;
     }
     setError(null);
-    login(email);
+    await login(email);
     router.push(redirectTo);
   }
 
-  function handleSSO() {
+  async function handleSSO() {
     setError(null);
-    loginSSO();
+    await loginSSO();
     router.push(redirectTo);
   }
 

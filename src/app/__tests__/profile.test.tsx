@@ -14,11 +14,13 @@ vi.mock("next/navigation", () => ({
 }));
 
 let mockUser: { name: string; email: string } | null = null;
+let mockLoading = false;
 
 vi.mock("@/lib/auth", () => ({
   useAuth: () => ({
     user: mockUser,
     isAuthenticated: mockUser !== null,
+    loading: mockLoading,
   }),
 }));
 
@@ -66,6 +68,7 @@ import ProfilePage from "@/app/profile/page";
 describe("ProfilePage", () => {
   beforeEach(() => {
     mockUser = null;
+    mockLoading = false;
     mockReplace.mockClear();
     // Clear celebration flag between tests
     localStorage.removeItem("dlc-celebration-shown");
@@ -111,6 +114,12 @@ describe("ProfilePage", () => {
 
     it("does not redirect when authenticated", () => {
       mockUser = { name: "alice", email: "alice@example.com" };
+      render(<ProfilePage />);
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it("does not redirect while auth is loading", () => {
+      mockLoading = true;
       render(<ProfilePage />);
       expect(mockReplace).not.toHaveBeenCalled();
     });
