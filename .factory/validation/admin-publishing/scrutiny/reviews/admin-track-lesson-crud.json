@@ -1,0 +1,40 @@
+{
+  "featureId": "admin-track-lesson-crud",
+  "reviewedAt": "2026-04-07T06:29:54Z",
+  "commitId": "dc9abb1",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature delivers substantial CRUD coverage for tracks and lessons, but two required lesson-management behaviors are incomplete: lesson creation does not honor user-specified order, and the admin lesson edit UI does not allow editing body content.",
+    "issues": [
+      {
+        "file": "src/app/admin/lessons/page.tsx",
+        "line": 554,
+        "severity": "blocking",
+        "description": "Editing lesson body content is not implemented in the admin UI. The content JSON field is only rendered for create mode (`!editingLesson`), and edit mode initializes `content` as an empty placeholder (`content: \"\", // Content editing handled separately`) without any separate editor path in this feature."
+      },
+      {
+        "file": "src/app/api/admin/lessons/route.ts",
+        "line": 8,
+        "severity": "blocking",
+        "description": "Lesson creation does not support user-provided ordering. `CreateLessonBody` has no `order` field and the handler always assigns `nextOrder` (`order: nextOrder`), so the create flow cannot satisfy the requirement to create lessons with an explicit order value."
+      },
+      {
+        "file": "src/app/api/admin/lessons/[id]/route.ts",
+        "line": 225,
+        "severity": "non_blocking",
+        "description": "PUT updates the lesson record before validating `body.quizzes` (validation starts after the DB update). If quiz validation fails, the endpoint returns 400 after partially applying metadata changes, causing non-atomic behavior."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The frontend-worker skill's validator step is out of sync with mission guidance: it instructs `npx next lint`, but mission/docs state that command is unreliable and `npx eslint src/` should be used.",
+      "evidence": ".factory/skills/frontend-worker/SKILL.md:47 (`npx next lint`), /home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209/AGENTS.md:58 and .factory/library/environment.md:41 (use `npx eslint src/`), handoff file line 26 confirms worker used `npx eslint src/`."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed transcript skeleton, handoff, and commit dc9abb1 diff for admin-track-lesson-crud. Marked FAIL due to missing lesson content editing in admin edit flow and missing create-time lesson order support; also noted a non-blocking atomicity issue in lesson PUT quiz validation ordering and a skill-doc lint-command mismatch."
+}

@@ -1,0 +1,38 @@
+{
+  "featureId": "publish-unpublish-workflow",
+  "reviewedAt": "2026-04-07T06:30:15Z",
+  "commitId": "778cfa68454753970f7f884e82a48f4499fdc5f7",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The feature implementation covers the requested publish/unpublish lifecycle: admin endpoints for lessons/tracks, admin UI controls, draft preview for admins, and public visibility changes driven by status-filtered content queries. I found no blocking correctness issues in the reviewed commit.",
+    "issues": [
+      {
+        "file": "src/lib/content-service.ts",
+        "line": 296,
+        "severity": "non_blocking",
+        "description": "New admin preview path parses quiz options with raw JSON.parse (without try/catch). If stored quiz JSON is malformed, draft preview can throw instead of degrading safely; this conflicts with AGENTS guidance to defensively parse DB JSON."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "knowledge",
+      "observation": "Architecture shared-state is missing the new track publish/unpublish admin endpoints introduced by this feature.",
+      "evidence": ".factory/library/architecture.md:47-50 lists lesson publish/unpublish endpoints but does not include /api/admin/tracks/[id]/publish or /api/admin/tracks/[id]/unpublish despite commit 778cfa6 adding both."
+    },
+    {
+      "area": "skills",
+      "observation": "The frontend-worker skill's lint command is out of sync with mission guidance.",
+      "evidence": ".factory/skills/frontend-worker/SKILL.md:47 requires `npx next lint`, while mission AGENTS says `next lint` is broken and to use `npx eslint src/` (/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209/AGENTS.md:58)."
+    },
+    {
+      "area": "skills",
+      "observation": "TDD procedure expectation is not aligned with observed worker behavior and handoff reporting.",
+      "evidence": "worker-transcripts.jsonl:36 shows the worker stating TDD but creating publish/unpublish route files before creating publish-unpublish test files, while handoff.skillFeedback marks followedProcedure=true."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review of commit 778cfa6 found the publish/unpublish workflow functionally complete for the requested admin and public visibility behavior, with one non-blocking robustness issue and three shared-state observations (architecture documentation drift and frontend-worker skill/procedure alignment gaps)."
+}

@@ -46,6 +46,8 @@ All API routes under `src/app/api/`:
 - `POST /api/admin/upload` — file upload and parsing
 - `GET/POST/PUT/DELETE /api/admin/tracks` — track CRUD
 - `GET/POST/PUT/DELETE /api/admin/lessons` — lesson CRUD
+- `POST /api/admin/tracks/[id]/publish` — publish track
+- `POST /api/admin/tracks/[id]/unpublish` — unpublish track
 - `POST /api/admin/lessons/[id]/publish` — publish lesson
 - `POST /api/admin/lessons/[id]/unpublish` — unpublish lesson
 
@@ -99,7 +101,7 @@ User clicks "Mark as Complete"
 ### Publishing Flow
 ```
 Admin publishes lesson
-  → PUT /api/admin/lessons/[id]/publish { status: 'published' }
+  → POST /api/admin/lessons/[id]/publish
   → Lesson becomes visible in public API responses
   → Track lesson count increases
   → All users' badge computations reflect new total

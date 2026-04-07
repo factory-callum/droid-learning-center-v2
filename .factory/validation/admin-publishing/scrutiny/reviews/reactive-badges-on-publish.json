@@ -1,0 +1,26 @@
+{
+  "featureId": "reactive-badges-on-publish",
+  "reviewedAt": "2026-04-07T06:29:29Z",
+  "commitId": "34bf868d115fb9a6458f0acbb1ca3dced8014111",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation satisfies the feature requirements: publishing new lessons reactively revokes affected badges via existing published-only badge computation, lesson/track unpublish now clean up progress entries, and regression coverage was expanded with targeted reactive badge tests (including multi-user and re-earn flows). No blocking correctness issues were found in the reviewed diff.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The backend-worker skill procedure is out of sync with mission reality: it requires `npx next lint` and manual curl/dev-server verification steps, but mission docs state `next lint` is unreliable and workers should use `npx eslint src/`.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md:48,51-56 requires `npx next lint` and manual curl/dev server; mission AGENTS.md:58 and .factory/library/environment.md:41 explicitly require `npx eslint src/`; handoff for this feature used `npx eslint src/` (handoffs/2026-04-07T06-24-56-257Z__reactive-badges-on-publish__e3d6a9dd-d78a-4193-9e8d-e4c742225e34.json:26)."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Architecture documentation has a stale method in the publishing flow narrative (`PUT`), while the route and endpoint list use `POST`, which can mislead future workers during API verification.",
+      "evidence": ".factory/library/architecture.md:49 documents `POST /api/admin/lessons/[id]/publish`, but the publishing flow section still says `PUT /api/admin/lessons/[id]/publish` at line 102."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed transcript skeleton, handoff, and commit 34bf868 for feature reactive-badges-on-publish. The code changes are correct for the stated backend behavior and are backed by comprehensive new tests; review result is PASS. Noted two shared-state doc/skill consistency gaps for follow-up."
+}

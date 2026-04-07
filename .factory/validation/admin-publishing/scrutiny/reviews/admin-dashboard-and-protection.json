@@ -1,0 +1,21 @@
+{
+  "featureId": "admin-dashboard-and-protection",
+  "reviewedAt": "2026-04-07T06:28:41Z",
+  "commitId": "665427892e8c02ff9f078f263589a8e19917a262",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation matches the feature requirements: /admin route gating is present, dashboard stats and track/lesson grouped listing are implemented, header shows Admin link only for admins, admin sub-navigation exists, and the new admin stats API is protected via requireAdmin with 401/403 behavior.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "frontend-worker skill procedure still instructs `npx next lint`, but mission shared state documents that Next lint is unreliable and lint should be run via `npx eslint src/`.",
+      "evidence": ".factory/skills/frontend-worker/SKILL.md (Work Procedure step 5) vs mission AGENTS.md 'Known Pre-Existing Issues' and .factory/services.yaml lint command."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed transcript skeleton, handoff, skill guidance, and commit diff for admin-dashboard-and-protection. The feature is correctly implemented and satisfies stated behavior; no blocking or non-blocking code defects were identified in this feature diff."
+}
