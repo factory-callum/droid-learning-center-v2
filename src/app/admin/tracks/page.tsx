@@ -43,6 +43,9 @@ export default function AdminTracksPage() {
   const [deletingTrack, setDeletingTrack] = useState<TrackInfo | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Publish/unpublish state
+  const [togglingId, setTogglingId] = useState<number | null>(null);
+
   const fetchTracks = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/tracks", { credentials: "include" });
@@ -143,6 +146,29 @@ export default function AdminTracksPage() {
       setFormError("Network error. Failed to save track.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleTogglePublish(track: TrackInfo) {
+    setTogglingId(track.id);
+    try {
+      const action = track.status === "published" ? "unpublish" : "publish";
+      const res = await fetch(`/api/admin/tracks/${track.id}/${action}`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || `Failed to ${action} track.`);
+        return;
+      }
+
+      await fetchTracks();
+    } catch {
+      setError("Network error. Failed to update track status.");
+    } finally {
+      setTogglingId(null);
     }
   }
 
@@ -250,6 +276,21 @@ export default function AdminTracksPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => handleTogglePublish(track)}
+                    disabled={togglingId === track.id}
+                    className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                      track.status === "published"
+                        ? "border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+                        : "border-green-500/30 text-green-400 hover:bg-green-500/10"
+                    }`}
+                  >
+                    {togglingId === track.id
+                      ? "Updating..."
+                      : track.status === "published"
+                        ? "Unpublish"
+                        : "Publish"}
+                  </button>
                   <button
                     onClick={() => openEditForm(track)}
                     className="rounded-sm border border-gray-600 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 transition-colors"

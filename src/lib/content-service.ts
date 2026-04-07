@@ -252,6 +252,111 @@ export function getLessonBySlug(
 }
 
 /**
+ * Returns a lesson by slug for admin preview. Includes draft content.
+ * Used by admin preview to view unpublished lessons.
+ *
+ * Returns null if the track or lesson is not found.
+ */
+export function getLessonBySlugAdmin(
+  trackSlug: string,
+  lessonSlug: string
+): ApiLessonFull | null {
+  // Find the track (any status)
+  const track = db
+    .select()
+    .from(tracks)
+    .where(eq(tracks.slug, trackSlug))
+    .get();
+
+  if (!track) return null;
+
+  // Find the lesson (any status)
+  const lesson = db
+    .select()
+    .from(lessons)
+    .where(
+      and(
+        eq(lessons.trackId, track.id),
+        eq(lessons.slug, lessonSlug)
+      )
+    )
+    .get();
+
+  if (!lesson) return null;
+
+  // Get quizzes
+  const quizzes = db
+    .select()
+    .from(lessonQuizzes)
+    .where(eq(lessonQuizzes.lessonId, lesson.id))
+    .orderBy(asc(lessonQuizzes.order))
+    .all()
+    .map((q) => ({
+      question: q.question,
+      options: JSON.parse(q.options) as string[],
+      correctIndex: q.correctIndex,
+      explanation: q.explanation,
+    }));
+
+  // Get all lessons in this track (any status for admin) for prev/next
+  const allTrackLessons = db
+    .select({
+      id: lessons.id,
+      slug: lessons.slug,
+      title: lessons.title,
+      order: lessons.order,
+    })
+    .from(lessons)
+    .where(eq(lessons.trackId, track.id))
+    .orderBy(asc(lessons.order))
+    .all();
+
+  const currentIndex = allTrackLessons.findIndex((l) => l.id === lesson.id);
+  const prevLesson =
+    currentIndex > 0
+      ? {
+          slug: allTrackLessons[currentIndex - 1].slug,
+          title: allTrackLessons[currentIndex - 1].title,
+        }
+      : null;
+  const nextLesson =
+    currentIndex < allTrackLessons.length - 1
+      ? {
+          slug: allTrackLessons[currentIndex + 1].slug,
+          title: allTrackLessons[currentIndex + 1].title,
+        }
+      : null;
+
+  // Parse content JSON
+  let content: ContentBlock[];
+  try {
+    content = JSON.parse(lesson.content) as ContentBlock[];
+  } catch {
+    content = [];
+  }
+
+  return {
+    id: lesson.id,
+    slug: lesson.slug,
+    title: lesson.title,
+    description: lesson.description,
+    duration: lesson.duration,
+    order: lesson.order,
+    status: lesson.status,
+    content,
+    quizzes,
+    track: {
+      id: track.id,
+      slug: track.slug,
+      title: track.title,
+      requiresAuth: track.requiresAuth,
+    },
+    prevLesson,
+    nextLesson,
+  };
+}
+
+/**
  * Returns all [trackSlug, lessonSlug] pairs for published lessons.
  * Used by generateStaticParams.
  */

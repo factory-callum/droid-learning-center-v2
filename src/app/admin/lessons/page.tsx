@@ -68,6 +68,9 @@ export default function AdminLessonsPage() {
   const [deletingLesson, setDeletingLesson] = useState<LessonInfo | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Publish/unpublish state
+  const [togglingId, setTogglingId] = useState<number | null>(null);
+
   const fetchData = useCallback(async () => {
     try {
       const [lessonsRes, tracksRes] = await Promise.all([
@@ -265,6 +268,29 @@ export default function AdminLessonsPage() {
     }
   }
 
+  async function handleTogglePublish(lesson: LessonInfo) {
+    setTogglingId(lesson.id);
+    try {
+      const action = lesson.status === "published" ? "unpublish" : "publish";
+      const res = await fetch(`/api/admin/lessons/${lesson.id}/${action}`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || `Failed to ${action} lesson.`);
+        return;
+      }
+
+      await fetchData();
+    } catch {
+      setError("Network error. Failed to update lesson status.");
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
   async function handleDelete() {
     if (!deletingLesson) return;
 
@@ -377,6 +403,31 @@ export default function AdminLessonsPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handleTogglePublish(lesson)}
+                            disabled={togglingId === lesson.id}
+                            className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                              lesson.status === "published"
+                                ? "border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+                                : "border-green-500/30 text-green-400 hover:bg-green-500/10"
+                            }`}
+                          >
+                            {togglingId === lesson.id
+                              ? "Updating..."
+                              : lesson.status === "published"
+                                ? "Unpublish"
+                                : "Publish"}
+                          </button>
+                          {lesson.status === "draft" && lesson.trackSlug && (
+                            <a
+                              href={`/tracks/${lesson.trackSlug}/${lesson.slug}?preview=true`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-sm border border-blue-500/30 px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-500/10 transition-colors"
+                            >
+                              Preview
+                            </a>
+                          )}
                           <button
                             onClick={() => openEditForm(lesson)}
                             className="rounded-sm border border-gray-600 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 transition-colors"

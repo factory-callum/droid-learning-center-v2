@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
   getLessonBySlug,
+  getLessonBySlugAdmin,
   getAllTracksWithLessons,
 } from "@/lib/content-service";
+import { getSession } from "@/lib/auth-middleware";
 import { highlightCode } from "@/lib/highlight";
 import { ContentRenderer } from "@/components/ContentRenderer";
 import { LessonPageClient } from "./LessonPageClient";
@@ -21,19 +23,28 @@ interface LessonPageProps {
 
 /**
  * Generate metadata (page title) per lesson.
+ * Supports admin preview of draft lessons.
  */
 export async function generateMetadata({
   params,
 }: LessonPageProps): Promise<Metadata> {
   const { track: trackSlug, lesson: lessonSlug } = await params;
-  const lessonData = getLessonBySlug(trackSlug, lessonSlug);
+  let lessonData = getLessonBySlug(trackSlug, lessonSlug);
+
+  if (!lessonData) {
+    const session = await getSession();
+    if (session?.user.isAdmin) {
+      lessonData = getLessonBySlugAdmin(trackSlug, lessonSlug);
+    }
+  }
 
   if (!lessonData) {
     return { title: "Not Found — Droid Learning Center" };
   }
 
+  const prefix = lessonData.status === "draft" ? "[Draft] " : "";
   return {
-    title: `${lessonData.title} — ${lessonData.track.title} — Droid Learning Center`,
+    title: `${prefix}${lessonData.title} — ${lessonData.track.title} — Droid Learning Center`,
     description: lessonData.description,
   };
 }
@@ -64,11 +75,25 @@ async function highlightContentBlocks(
  * Lesson page — Server Component.
  * Fetches lesson data from the database and renders structured JSON content.
  * Gated tracks (3-5) are protected by LoginGate via LessonPageClient.
+ *
+ * Admin users can preview draft content — draft lessons are visible to admins
+ * but return 404 for regular users.
  */
 export default async function LessonPage({ params }: LessonPageProps) {
   const { track: trackSlug, lesson: lessonSlug } = await params;
 
-  const lessonData = getLessonBySlug(trackSlug, lessonSlug);
+  // Try to get published lesson first (for all users)
+  let lessonData = getLessonBySlug(trackSlug, lessonSlug);
+  let isDraftPreview = false;
+
+  // If not found, check if admin → show draft preview
+  if (!lessonData) {
+    const session = await getSession();
+    if (session?.user.isAdmin) {
+      lessonData = getLessonBySlugAdmin(trackSlug, lessonSlug);
+      isDraftPreview = lessonData?.status === "draft";
+    }
+  }
 
   if (!lessonData) {
     notFound();
@@ -104,6 +129,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
       nextLesson={lessonData.nextLesson}
       sidebarTracks={sidebarTracks}
     >
+      {isDraftPreview && (
+        <div className="mb-6 rounded-md border border-amber-500/30 bg-amber-500/10 p-4">
+          <p className="text-sm font-medium text-amber-400">
+            ⚠ Draft Preview — This lesson is not published and is only visible to admins.
+          </p>
+        </div>
+      )}
       {highlightedContent.length > 0 ? (
         <ContentRenderer content={highlightedContent} />
       ) : (
