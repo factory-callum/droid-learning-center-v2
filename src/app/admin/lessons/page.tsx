@@ -64,6 +64,11 @@ export default function AdminLessonsPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Track whether content has been successfully loaded from the API
+  // and whether the user has explicitly edited the content field
+  const [contentLoaded, setContentLoaded] = useState(false);
+  const [contentEdited, setContentEdited] = useState(false);
+
   // Delete confirmation
   const [deletingLesson, setDeletingLesson] = useState<LessonInfo | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -115,6 +120,8 @@ export default function AdminLessonsPage() {
     setEditingLesson(null);
     setFormData(emptyForm);
     setFormError(null);
+    setContentLoaded(true); // New lessons always have content "loaded" (empty)
+    setContentEdited(false);
     setShowForm(true);
   }
 
@@ -127,9 +134,11 @@ export default function AdminLessonsPage() {
       description: lesson.description,
       duration: String(lesson.duration),
       order: String(lesson.order),
-      content: "[]",
+      content: "",
     });
     setFormError(null);
+    setContentLoaded(false);
+    setContentEdited(false);
     setShowForm(true);
 
     // Fetch full lesson content from API asynchronously
@@ -144,10 +153,18 @@ export default function AdminLessonsPage() {
             ...prev,
             content: JSON.stringify(data.content, null, 2),
           }));
+        } else {
+          setFormData((prev) => ({
+            ...prev,
+            content: "[]",
+          }));
         }
+        setContentLoaded(true);
       })
       .catch(() => {
-        // If fetch fails, keep default empty content
+        // If fetch fails, do NOT mark content as loaded —
+        // this prevents saving from wiping the lesson body
+        setContentLoaded(false);
       });
   }
 
@@ -156,6 +173,8 @@ export default function AdminLessonsPage() {
     setEditingLesson(null);
     setFormData(emptyForm);
     setFormError(null);
+    setContentLoaded(false);
+    setContentEdited(false);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -205,8 +224,8 @@ export default function AdminLessonsPage() {
           payload.order = parseInt(formData.order, 10);
         }
 
-        // Include content if provided
-        if (formData.content.trim()) {
+        // Only include content if it was successfully loaded AND explicitly edited
+        if (contentLoaded && contentEdited && formData.content.trim()) {
           try {
             const parsedContent = JSON.parse(formData.content);
             if (!Array.isArray(parsedContent)) {
@@ -648,17 +667,24 @@ export default function AdminLessonsPage() {
                 >
                   Content (JSON)
                 </label>
+                {editingLesson && !contentLoaded && (
+                  <p className="text-sm text-amber-400 mb-1">
+                    Loading content…
+                  </p>
+                )}
                 <textarea
                   id="lesson-content"
                   value={formData.content}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setContentEdited(true);
                     setFormData((prev) => ({
                       ...prev,
                       content: e.target.value,
-                    }))
-                  }
+                    }));
+                  }}
+                  disabled={!!editingLesson && !contentLoaded}
                   rows={8}
-                  className="w-full rounded-sm border border-gray-600 bg-gray-800 px-3 py-2 text-white font-mono text-xs placeholder-gray-500 focus:border-accent-100 focus:outline-none focus:ring-1 focus:ring-accent-100"
+                  className="w-full rounded-sm border border-gray-600 bg-gray-800 px-3 py-2 text-white font-mono text-xs placeholder-gray-500 focus:border-accent-100 focus:outline-none focus:ring-1 focus:ring-accent-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   placeholder='[{"type": "paragraph", "text": "Hello world"}]'
                 />
               </div>
@@ -679,14 +705,16 @@ export default function AdminLessonsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || (!!editingLesson && !contentLoaded)}
                   className="rounded-sm bg-accent-100 px-4 py-2 text-sm font-medium text-white hover:bg-accent-200 transition-colors disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
-                    : editingLesson
-                      ? "Update Lesson"
-                      : "Create Lesson"}
+                    : editingLesson && !contentLoaded
+                      ? "Loading content..."
+                      : editingLesson
+                        ? "Update Lesson"
+                        : "Create Lesson"}
                 </button>
               </div>
             </form>

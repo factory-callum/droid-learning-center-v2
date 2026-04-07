@@ -581,4 +581,76 @@ describe("Lesson CRUD API", () => {
       expect(row.title).toBe("Quiz Lesson");
     });
   });
+
+  describe("PUT /api/admin/lessons/[id] (content-wipe regression)", () => {
+    beforeEach(() => {
+      testSqlite.exec(`
+        INSERT INTO lessons (slug, title, track_id, description, duration, "order", content, status) VALUES
+          ('rich-lesson', 'Rich Lesson', 1, 'Has rich content', 5, 1, '[{"type":"paragraph","text":"Important content that must not be lost"}]', 'published');
+      `);
+    });
+
+    it("does NOT wipe content when content field is missing from payload", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        title: "Updated Title Only",
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(200);
+
+      // Verify content is still intact
+      const row = testSqlite.prepare("SELECT content FROM lessons WHERE id = 1").get() as { content: string };
+      const parsed = JSON.parse(row.content);
+      expect(parsed).toEqual([{ type: "paragraph", text: "Important content that must not be lost" }]);
+    });
+
+    it("does NOT wipe content when only metadata fields are updated", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        title: "New Title",
+        description: "New description",
+        duration: 10,
+        order: 3,
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(200);
+
+      // Verify content preserved
+      const row = testSqlite.prepare("SELECT content FROM lessons WHERE id = 1").get() as { content: string };
+      const parsed = JSON.parse(row.content);
+      expect(parsed).toEqual([{ type: "paragraph", text: "Important content that must not be lost" }]);
+    });
+
+    it("preserves content when payload sends empty object", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {});
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(200);
+
+      const row = testSqlite.prepare("SELECT content FROM lessons WHERE id = 1").get() as { content: string };
+      const parsed = JSON.parse(row.content);
+      expect(parsed).toEqual([{ type: "paragraph", text: "Important content that must not be lost" }]);
+    });
+
+    it("DOES update content when content field is explicitly provided", async () => {
+      const newContent = [{ type: "paragraph", text: "Replacement content" }];
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        content: newContent,
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(200);
+
+      const row = testSqlite.prepare("SELECT content FROM lessons WHERE id = 1").get() as { content: string };
+      const parsed = JSON.parse(row.content);
+      expect(parsed).toEqual(newContent);
+    });
+
+    it("DOES update content to empty array when explicitly sent", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        content: [],
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(200);
+
+      const row = testSqlite.prepare("SELECT content FROM lessons WHERE id = 1").get() as { content: string };
+      expect(row.content).toBe("[]");
+    });
+  });
 });

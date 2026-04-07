@@ -329,4 +329,300 @@ describe("AdminLessonsPage", () => {
       expect(screen.getByText(/error/i)).toBeInTheDocument();
     });
   });
+
+  describe("content-wipe regression fix", () => {
+    it("disables save button while content is loading in edit mode", async () => {
+      // Mock fetch to return lessons/tracks quickly but delay content fetch
+      let resolveContentFetch: ((value: unknown) => void) | null = null;
+      mockFetch.mockImplementation((url: string) => {
+        if (url.includes("/api/admin/lessons/") && !url.includes("/api/admin/lessons?")) {
+          return new Promise((resolve) => {
+            resolveContentFetch = resolve;
+          });
+        }
+        if (url.match(/\/api\/admin\/lessons$/)) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockLessonsResponse,
+          });
+        }
+        if (url.includes("/api/admin/tracks")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockTracksResponse,
+          });
+        }
+        return Promise.resolve({ ok: false, json: async () => ({}) });
+      });
+
+      render(<AdminLessonsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText("Installing Droid")).toBeInTheDocument();
+      });
+
+      const editButtons = screen.getAllByRole("button", { name: /edit/i });
+      fireEvent.click(editButtons[0]);
+
+      // Save button should be disabled while content hasn't loaded
+      await waitFor(() => {
+        const saveButton = screen.getByRole("button", { name: /loading content/i });
+        expect(saveButton).toBeDisabled();
+      });
+
+      // Resolve the content fetch
+      resolveContentFetch!({
+        ok: true,
+        json: async () => ({
+          content: [{ type: "paragraph", text: "Loaded content" }],
+        }),
+      });
+
+      // After content loads, save button should be enabled
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: /update lesson/i })).not.toBeDisabled();
+      });
+    });
+
+    it("disables content textarea while content is loading in edit mode", async () => {
+      let resolveContentFetch: ((value: unknown) => void) | null = null;
+      mockFetch.mockImplementation((url: string) => {
+        if (url.includes("/api/admin/lessons/") && !url.includes("/api/admin/lessons?")) {
+          return new Promise((resolve) => {
+            resolveContentFetch = resolve;
+          });
+        }
+        if (url.match(/\/api\/admin\/lessons$/)) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockLessonsResponse,
+          });
+        }
+        if (url.includes("/api/admin/tracks")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockTracksResponse,
+          });
+        }
+        return Promise.resolve({ ok: false, json: async () => ({}) });
+      });
+
+      render(<AdminLessonsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText("Installing Droid")).toBeInTheDocument();
+      });
+
+      const editButtons = screen.getAllByRole("button", { name: /edit/i });
+      fireEvent.click(editButtons[0]);
+
+      // Content textarea should be disabled while loading
+      await waitFor(() => {
+        const contentTextarea = document.getElementById("lesson-content") as HTMLTextAreaElement;
+        expect(contentTextarea).toBeDisabled();
+      });
+
+      // Shows loading indicator text near the content field
+      expect(screen.getByText("Loading content…")).toBeInTheDocument();
+
+      // Resolve fetch
+      resolveContentFetch!({
+        ok: true,
+        json: async () => ({
+          content: [{ type: "paragraph", text: "Loaded" }],
+        }),
+      });
+
+      // After loading, textarea should be enabled
+      await waitFor(() => {
+        const contentTextarea = document.getElementById("lesson-content") as HTMLTextAreaElement;
+        expect(contentTextarea).not.toBeDisabled();
+      });
+    });
+
+    it("does not include content in PUT payload when content was not edited", async () => {
+      const putCalls: Record<string, unknown>[] = [];
+
+      mockFetch.mockImplementation((url: string, options?: RequestInit) => {
+        // Track PUT calls
+        if (options?.method === "PUT" && url.includes("/api/admin/lessons/")) {
+          const body = JSON.parse(options.body as string);
+          putCalls.push(body);
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              id: 1, slug: "installing-droid", title: "Updated Title",
+              trackId: 1, description: "How to install Droid",
+              duration: 4, order: 1, status: "published",
+            }),
+          });
+        }
+        // Content fetch for edit form
+        if (url.includes("/api/admin/lessons/1") && !url.includes("/api/admin/lessons?")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              content: [{ type: "paragraph", text: "Original content" }],
+            }),
+          });
+        }
+        if (url.match(/\/api\/admin\/lessons$/)) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockLessonsResponse,
+          });
+        }
+        if (url.includes("/api/admin/tracks")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockTracksResponse,
+          });
+        }
+        return Promise.resolve({ ok: false, json: async () => ({}) });
+      });
+
+      render(<AdminLessonsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText("Installing Droid")).toBeInTheDocument();
+      });
+
+      // Click edit on first lesson
+      const editButtons = screen.getAllByRole("button", { name: /edit/i });
+      fireEvent.click(editButtons[0]);
+
+      // Wait for content to load
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: /update lesson/i })).not.toBeDisabled();
+      });
+
+      // Change only the title, not the content
+      const titleInput = document.getElementById("lesson-title") as HTMLInputElement;
+      fireEvent.change(titleInput, { target: { value: "Updated Title" } });
+
+      // Submit
+      const updateButton = screen.getByRole("button", { name: /update lesson/i });
+      fireEvent.click(updateButton);
+
+      await waitFor(() => {
+        expect(putCalls.length).toBe(1);
+      });
+
+      // The PUT payload should NOT contain a content field since user didn't edit it
+      expect(putCalls[0]).not.toHaveProperty("content");
+    });
+
+    it("includes content in PUT payload when content was explicitly edited", async () => {
+      const putCalls: Record<string, unknown>[] = [];
+
+      mockFetch.mockImplementation((url: string, options?: RequestInit) => {
+        if (options?.method === "PUT" && url.includes("/api/admin/lessons/")) {
+          const body = JSON.parse(options.body as string);
+          putCalls.push(body);
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              id: 1, slug: "installing-droid", title: "Installing Droid",
+              trackId: 1, description: "How to install Droid",
+              duration: 4, order: 1, status: "published",
+            }),
+          });
+        }
+        if (url.includes("/api/admin/lessons/1") && !url.includes("/api/admin/lessons?")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              content: [{ type: "paragraph", text: "Original content" }],
+            }),
+          });
+        }
+        if (url.match(/\/api\/admin\/lessons$/)) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockLessonsResponse,
+          });
+        }
+        if (url.includes("/api/admin/tracks")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockTracksResponse,
+          });
+        }
+        return Promise.resolve({ ok: false, json: async () => ({}) });
+      });
+
+      render(<AdminLessonsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText("Installing Droid")).toBeInTheDocument();
+      });
+
+      const editButtons = screen.getAllByRole("button", { name: /edit/i });
+      fireEvent.click(editButtons[0]);
+
+      // Wait for content to load
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: /update lesson/i })).not.toBeDisabled();
+      });
+
+      // Edit the content field
+      const contentTextarea = document.getElementById("lesson-content") as HTMLTextAreaElement;
+      fireEvent.change(contentTextarea, {
+        target: { value: '[{"type":"paragraph","text":"Edited content"}]' },
+      });
+
+      // Submit
+      const updateButton = screen.getByRole("button", { name: /update lesson/i });
+      fireEvent.click(updateButton);
+
+      await waitFor(() => {
+        expect(putCalls.length).toBe(1);
+      });
+
+      // The PUT payload SHOULD contain a content field since user edited it
+      expect(putCalls[0]).toHaveProperty("content");
+      expect(putCalls[0].content).toEqual([{ type: "paragraph", text: "Edited content" }]);
+    });
+
+    it("keeps save disabled if content fetch fails", async () => {
+      mockFetch.mockImplementation((url: string) => {
+        if (url.includes("/api/admin/lessons/") && !url.includes("/api/admin/lessons?")) {
+          return Promise.reject(new Error("Network error"));
+        }
+        if (url.match(/\/api\/admin\/lessons$/)) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockLessonsResponse,
+          });
+        }
+        if (url.includes("/api/admin/tracks")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => mockTracksResponse,
+          });
+        }
+        return Promise.resolve({ ok: false, json: async () => ({}) });
+      });
+
+      render(<AdminLessonsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText("Installing Droid")).toBeInTheDocument();
+      });
+
+      const editButtons = screen.getAllByRole("button", { name: /edit/i });
+      fireEvent.click(editButtons[0]);
+
+      // After failed fetch, save button should remain disabled
+      await waitFor(() => {
+        const saveButton = screen.getByRole("button", { name: /loading content/i });
+        expect(saveButton).toBeDisabled();
+      });
+
+      // Wait a bit to make sure it stays disabled
+      await new Promise((r) => setTimeout(r, 100));
+      const saveButton = screen.getByRole("button", { name: /loading content/i });
+      expect(saveButton).toBeDisabled();
+    });
+  });
 });
