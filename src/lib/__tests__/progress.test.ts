@@ -533,6 +533,55 @@ describe("progress", () => {
   });
 
   // -------------------------------------------------------------------------
+  // markLessonIncomplete API integration
+  // -------------------------------------------------------------------------
+  describe("markLessonIncomplete API", () => {
+    it("sends DELETE request with correct lesson ID from API response", async () => {
+      // Set up initial complete state
+      _testMarkComplete("first-session", "installing-droid");
+
+      // Mock fetch to return the correct API shape: { lesson: { id: 42 } }
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+        async (input: string | URL | Request, init?: RequestInit) => {
+          const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+          // Lesson lookup — real API returns { lesson: { id, slug, ... } }
+          if (url.includes("/api/lessons/")) {
+            return new Response(
+              JSON.stringify({ lesson: { id: 42, slug: "installing-droid" } }),
+              { status: 200 },
+            );
+          }
+
+          // DELETE /api/progress/42
+          if (url.includes("/api/progress/") && init?.method === "DELETE") {
+            return new Response(
+              JSON.stringify({ progress: {} }),
+              { status: 200 },
+            );
+          }
+
+          return new Response("{}", { status: 404 });
+        },
+      );
+
+      await markLessonIncomplete("first-session", "installing-droid");
+
+      // Verify that the DELETE was called with the correct lesson ID (42)
+      const calls = fetchSpy.mock.calls as Array<[string | URL | Request, RequestInit?]>;
+      const deleteCall = calls.find((c) => {
+        const url = typeof c[0] === "string" ? c[0] : c[0] instanceof URL ? c[0].href : (c[0] as Request).url;
+        return url.includes("/api/progress/") && c[1]?.method === "DELETE";
+      });
+      expect(deleteCall).toBeDefined();
+      const deleteUrl = typeof deleteCall![0] === "string" ? deleteCall![0] : "";
+      expect(deleteUrl).toBe("/api/progress/42");
+
+      fetchSpy.mockRestore();
+    });
+  });
+
+  // -------------------------------------------------------------------------
   // Rapid toggle race condition regression
   // -------------------------------------------------------------------------
   describe("rapid toggle race condition", () => {
@@ -546,7 +595,7 @@ describe("progress", () => {
 
           // Lesson lookup for markLessonIncomplete
           if (url.includes("/api/lessons/")) {
-            return new Response(JSON.stringify({ id: 1, slug: "installing-droid" }), { status: 200 });
+            return new Response(JSON.stringify({ lesson: { id: 1, slug: "installing-droid" } }), { status: 200 });
           }
 
           // Progress POST or DELETE

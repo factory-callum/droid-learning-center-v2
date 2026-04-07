@@ -61,7 +61,7 @@ function mockFetchForProgress() {
     }
 
     if (url.startsWith("/api/lessons/") && method === "GET") {
-      return new Response(JSON.stringify({ id: 1 }), { status: 200 });
+      return new Response(JSON.stringify({ lesson: { id: 1 } }), { status: 200 });
     }
 
     if (url.startsWith("/api/progress/") && method === "DELETE") {

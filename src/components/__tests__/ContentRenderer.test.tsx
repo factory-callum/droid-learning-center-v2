@@ -256,6 +256,36 @@ describe("ContentRenderer", () => {
     expect(screen.getByText("npm install")).toBeInTheDocument();
   });
 
+  it("renders expandable blocks with title and nested content", async () => {
+    const user = userEvent.setup();
+    const content: ContentBlock[] = [
+      {
+        type: "expandable",
+        title: "See a real example",
+        children: [
+          { type: "paragraph", text: "Inner content here." },
+          { type: "code", language: "bash", code: "echo hello" },
+        ],
+      },
+    ];
+    render(<ContentRenderer content={content} />);
+
+    // Title should be visible
+    expect(screen.getByText("See a real example")).toBeInTheDocument();
+
+    // The expandable should have aria-expanded
+    const button = screen.getByRole("button", { name: /See a real example/ });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    // Click to expand
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+
+    // Nested content should be rendered
+    expect(screen.getByText("Inner content here.")).toBeInTheDocument();
+    expect(screen.getByText("echo hello")).toBeInTheDocument();
+  });
+
   it("ignores unknown block types", () => {
     const content = [
       { type: "unknown-block" as ContentBlock["type"], text: "Mystery content" },

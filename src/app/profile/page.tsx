@@ -46,6 +46,10 @@ const CELEBRATION_SHOWN_KEY = "dlc-celebration-shown";
 interface CelebrationState {
   showCelebration: boolean;
   prevWhisperer: boolean | null;
+  /** Whether the badge was ever observed as earned during this session.
+   *  Used to distinguish genuine revocation (earned → lost) from initial
+   *  loading transitions (null → false → true). */
+  wasEverEarned: boolean;
 }
 
 type CelebrationAction =
@@ -67,14 +71,18 @@ function celebrationReducer(
         return {
           showCelebration: shouldCelebrate,
           prevWhisperer: action.currentlyEarned,
+          wasEverEarned: state.wasEverEarned || action.currentlyEarned,
         };
       }
 
       const wasLocked = state.prevWhisperer === false;
       const justEarned = wasLocked && action.currentlyEarned;
+      // Only celebrate if just earned AND not already shown (prevents replay
+      // when progress loads asynchronously causing false→true transition on revisit)
       return {
-        showCelebration: justEarned || state.showCelebration,
+        showCelebration: (justEarned && !action.alreadyShown) || state.showCelebration,
         prevWhisperer: action.currentlyEarned,
+        wasEverEarned: state.wasEverEarned || action.currentlyEarned,
       };
     }
     case "dismiss":
@@ -111,6 +119,7 @@ export default function ProfilePage() {
   const [celebration, dispatchCelebration] = useReducer(celebrationReducer, {
     showCelebration: false,
     prevWhisperer: null,
+    wasEverEarned: false,
   });
 
   // Derive badge states from the progress snapshot.
@@ -217,11 +226,17 @@ export default function ProfilePage() {
   }, [badgeStates.droidWhisperer, dispatchCelebration]);
 
   // Sync localStorage based on celebration state changes:
+  // Only clear the flag on genuine revocation (badge was earned before and is now lost),
+  // not on initial loading transitions (where prevWhisperer goes from null → false).
   useEffect(() => {
-    if (!celebration.showCelebration && celebration.prevWhisperer === false) {
+    if (
+      !celebration.showCelebration &&
+      celebration.prevWhisperer === false &&
+      celebration.wasEverEarned
+    ) {
       localStorage.removeItem(CELEBRATION_SHOWN_KEY);
     }
-  }, [celebration.showCelebration, celebration.prevWhisperer]);
+  }, [celebration.showCelebration, celebration.prevWhisperer, celebration.wasEverEarned]);
 
   // Auth gate: redirect unauthenticated users (wait for loading to finish)
   useEffect(() => {

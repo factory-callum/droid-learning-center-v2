@@ -53,6 +53,26 @@ Focus on P0 and P1 findings first. P2 and P3 are worth addressing but should not
   explanation="P0 is the highest severity — it flags critical issues like security vulnerabilities or data loss risks that must be resolved before merging."
 />
 
+<ExpandableExample title="See a real Droid review in action">
+
+Here is an example of what Droid's code review output looks like:
+
+```
+File: src/auth/login.ts
+P0 — SQL injection vulnerability
+Line 42: User input is interpolated directly into the query string.
+Fix: Use parameterised queries instead.
+
+File: src/utils/cache.ts
+P2 — Stale cache TTL
+Line 18: Cache TTL is set to 24 hours but the data changes hourly.
+Fix: Reduce TTL to 1 hour or add cache invalidation.
+```
+
+Droid groups findings by file and severity so you can prioritise fixes quickly.
+
+</ExpandableExample>
+
 ## Code Review in CI
 
 You can automate code reviews in your CI pipeline using headless mode:

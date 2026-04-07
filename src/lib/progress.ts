@@ -309,7 +309,7 @@ export async function markLessonIncomplete(
       return;
     }
     const lessonData = await lessonRes.json();
-    const lessonId = lessonData.id;
+    const lessonId = lessonData.lesson?.id ?? lessonData.id;
 
     const res = await fetch(`/api/progress/${lessonId}`, {
       method: "DELETE",

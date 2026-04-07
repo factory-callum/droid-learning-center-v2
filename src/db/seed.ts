@@ -59,6 +59,12 @@ export interface ListBlock {
   ordered: boolean;
 }
 
+export interface ExpandableBlock {
+  type: "expandable";
+  title: string;
+  children: ContentBlock[];
+}
+
 export type ContentBlock =
   | VideoBlock
   | HeadingBlock
@@ -67,7 +73,8 @@ export type ContentBlock =
   | CalloutBlock
   | QuizBlock
   | TableBlock
-  | ListBlock;
+  | ListBlock
+  | ExpandableBlock;
 
 // ---------------------------------------------------------------------------
 // Source data – imported from the existing tracks.ts definitions
@@ -133,6 +140,16 @@ export function parseMdxContent(mdxContent: string): ContentBlock[] {
       if (calloutResult) {
         blocks.push(calloutResult.block);
         i = calloutResult.nextIndex;
+        continue;
+      }
+    }
+
+    // ExpandableExample component (multi-line JSX with nested content)
+    if (trimmed.startsWith("<ExpandableExample")) {
+      const expandableResult = parseExpandableComponent(lines, i);
+      if (expandableResult) {
+        blocks.push(expandableResult.block);
+        i = expandableResult.nextIndex;
         continue;
       }
     }
@@ -307,6 +324,47 @@ function parseCalloutComponent(
   };
 }
 
+function parseExpandableComponent(
+  lines: string[],
+  startIndex: number
+): { block: ExpandableBlock; nextIndex: number } | null {
+  const firstLine = lines[startIndex].trim();
+
+  // Extract title
+  const titleMatch = firstLine.match(/title="([^"]+)"/);
+  const title = titleMatch ? titleMatch[1] : "";
+
+  // Check if it's self-closing on the same line
+  if (firstLine.endsWith("/>")) {
+    return {
+      block: { type: "expandable", title, children: [] },
+      nextIndex: startIndex + 1,
+    };
+  }
+
+  // Collect inner content until </ExpandableExample>
+  let i = startIndex + 1;
+  const innerLines: string[] = [];
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("</ExpandableExample>")) {
+      i++;
+      break;
+    }
+    innerLines.push(lines[i]);
+    i++;
+  }
+
+  // Recursively parse the inner content to produce nested blocks
+  const innerContent = innerLines.join("\n");
+  const children = parseMdxContent(innerContent);
+
+  return {
+    block: { type: "expandable", title, children },
+    nextIndex: i,
+  };
+}
+
 function parseCodeBlock(
   lines: string[],
   startIndex: number
@@ -433,6 +491,7 @@ function parseParagraph(
       trimmed.startsWith("|") ||
       trimmed.startsWith("<Quiz") ||
       trimmed.startsWith("<CalloutBox") ||
+      trimmed.startsWith("<ExpandableExample") ||
       trimmed.startsWith("<VideoPlaceholder") ||
       trimmed.startsWith("</") ||
       trimmed.startsWith("- ") ||

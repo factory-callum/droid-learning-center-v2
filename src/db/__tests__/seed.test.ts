@@ -221,6 +221,43 @@ Some text.
     expect(quizzes[0].order).toBe(0);
     expect(quizzes[1].order).toBe(1);
   });
+
+  it("parses ExpandableExample components with nested content", () => {
+    const mdx = `## Before
+
+<ExpandableExample title="See a real example">
+
+Here is an example paragraph.
+
+\`\`\`bash
+echo "hello"
+\`\`\`
+
+</ExpandableExample>
+
+## After`;
+    const blocks = parseMdxContent(mdx);
+    expect(blocks[0].type).toBe("heading");
+    expect(blocks[1].type).toBe("expandable");
+    const expandable = blocks[1] as { type: "expandable"; title: string; children: Array<{ type: string }> };
+    expect(expandable.title).toBe("See a real example");
+    expect(Array.isArray(expandable.children)).toBe(true);
+    expect(expandable.children.length).toBeGreaterThan(0);
+    // Check nested content includes the paragraph and code block
+    const childTypes = expandable.children.map((c: { type: string }) => c.type);
+    expect(childTypes).toContain("paragraph");
+    expect(childTypes).toContain("code");
+    expect(blocks[2].type).toBe("heading");
+  });
+
+  it("parses self-closing ExpandableExample", () => {
+    const mdx = `<ExpandableExample title="Empty" />`;
+    const blocks = parseMdxContent(mdx);
+    expect(blocks[0].type).toBe("expandable");
+    const expandable = blocks[0] as { type: "expandable"; title: string; children: Array<{ type: string }> };
+    expect(expandable.title).toBe("Empty");
+    expect(expandable.children).toEqual([]);
+  });
 });
 
 describe("runSeed", () => {
@@ -330,6 +367,7 @@ describe("runSeed", () => {
             "video",
             "table",
             "list",
+            "expandable",
           ].includes(block.type)
         ).toBe(true);
       }

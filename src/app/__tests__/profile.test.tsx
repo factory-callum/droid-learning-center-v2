@@ -536,6 +536,52 @@ describe("ProfilePage", () => {
       expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
     });
 
+    it("does NOT replay confetti on revisit when progress loads asynchronously (false→true transition)", async () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+
+      // Simulate revisit: celebration was shown previously
+      localStorage.setItem("dlc-celebration-shown", "true");
+
+      // Simulate the async loading pattern: initially badges are false
+      // (empty progress), then they become true after progress loads
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
+        trackBadges: {
+          "first-session": false,
+          "project-setup": false,
+          "daily-workflow": false,
+          customization: false,
+          "scaling-up": false,
+        },
+        droidWhisperer: false,
+      });
+
+      const { rerender } = render(<ProfilePage />);
+
+      // No confetti yet
+      expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
+
+      // Simulate progress loading: now badges become true
+      mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
+        trackBadges: {
+          "first-session": true,
+          "project-setup": true,
+          "daily-workflow": true,
+          customization: true,
+          "scaling-up": true,
+        },
+        droidWhisperer: true,
+      });
+
+      // Trigger re-render with new progress
+      mockGetProgressSnapshot.mockReturnValueOnce('{"loaded":true}');
+      rerender(<ProfilePage />);
+
+      // Confetti should still NOT appear — the flag was already set
+      expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
+      // The celebration-shown flag should still be set (not cleared)
+      expect(localStorage.getItem("dlc-celebration-shown")).toBe("true");
+    });
+
     it("does NOT trigger confetti when badge is not earned", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
