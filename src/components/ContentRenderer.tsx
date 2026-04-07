@@ -89,11 +89,15 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
     case "code":
       return (
         <CodeBlock language={block.language}>
-          <pre>
-            <code className={block.language ? `language-${block.language}` : undefined}>
-              {block.code}
-            </code>
-          </pre>
+          {block.highlightedHtml ? (
+            <div dangerouslySetInnerHTML={{ __html: block.highlightedHtml }} />
+          ) : (
+            <pre>
+              <code className={block.language ? `language-${block.language}` : undefined}>
+                {block.code}
+              </code>
+            </pre>
+          )}
         </CodeBlock>
       );
 

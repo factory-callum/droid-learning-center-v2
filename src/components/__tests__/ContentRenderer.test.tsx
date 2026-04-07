@@ -367,7 +367,7 @@ describe("ContentRenderer", () => {
     expect(container.querySelector("div[onmouseover]")).toBeNull();
   });
 
-  it("does not use dangerouslySetInnerHTML anywhere", () => {
+  it("renders inline markdown without dangerouslySetInnerHTML for text blocks", () => {
     const content: ContentBlock[] = [
       { type: "paragraph", text: "Hello `world` **bold** *italic*" },
       { type: "callout", calloutType: "tip", text: "Tip text `code`" },
@@ -379,5 +379,56 @@ describe("ContentRenderer", () => {
     expect(container.querySelector("code")?.textContent).toBe("world");
     expect(container.querySelector("strong")?.textContent).toBe("bold");
     expect(container.querySelector("em")?.textContent).toBe("italic");
+  });
+
+  // =========================================================================
+  // Shiki syntax-highlighted code blocks
+  // =========================================================================
+
+  it("renders highlighted HTML when highlightedHtml is present on code blocks", () => {
+    const content: ContentBlock[] = [
+      {
+        type: "code",
+        language: "typescript",
+        code: "const x = 42;",
+        highlightedHtml:
+          '<pre class="shiki github-dark-default"><code><span class="line"><span style="color:#79C0FF">const</span> <span style="color:#C9D1D9">x</span> <span style="color:#FF7B72">=</span> <span style="color:#79C0FF">42</span></span></code></pre>',
+      },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    // The Shiki-generated spans should be rendered
+    const spans = container.querySelectorAll("span.line span");
+    expect(spans.length).toBeGreaterThan(0);
+    // The code text should still be extractable via textContent
+    const codeEl = container.querySelector("code");
+    expect(codeEl?.textContent).toContain("const");
+    expect(codeEl?.textContent).toContain("42");
+  });
+
+  it("falls back to plain text when highlightedHtml is absent on code blocks", () => {
+    const content: ContentBlock[] = [
+      {
+        type: "code",
+        language: "bash",
+        code: "echo hello",
+      },
+    ];
+    render(<ContentRenderer content={content} />);
+    expect(screen.getByText("echo hello")).toBeInTheDocument();
+    expect(screen.getByText("bash")).toBeInTheDocument();
+  });
+
+  it("renders language label even with highlighted HTML", () => {
+    const content: ContentBlock[] = [
+      {
+        type: "code",
+        language: "typescript",
+        code: "const x = 42;",
+        highlightedHtml:
+          '<pre class="shiki"><code><span>const x = 42;</span></code></pre>',
+      },
+    ];
+    render(<ContentRenderer content={content} />);
+    expect(screen.getByText("typescript")).toBeInTheDocument();
   });
 });

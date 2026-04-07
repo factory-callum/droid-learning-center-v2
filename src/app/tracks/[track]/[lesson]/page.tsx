@@ -4,8 +4,10 @@ import {
   getLessonBySlug,
   getAllTracksWithLessons,
 } from "@/lib/content-service";
+import { highlightCode } from "@/lib/highlight";
 import { ContentRenderer } from "@/components/ContentRenderer";
 import { LessonPageClient } from "./LessonPageClient";
+import type { ContentBlock } from "@/types";
 
 /** Use dynamic rendering since content is served from the database. */
 export const dynamic = "force-dynamic";
@@ -37,6 +39,28 @@ export async function generateMetadata({
 }
 
 /**
+ * Pre-process content blocks: run Shiki highlighting on all code blocks.
+ * Recursively processes nested content (e.g. inside expandable blocks).
+ */
+async function highlightContentBlocks(
+  blocks: ContentBlock[]
+): Promise<ContentBlock[]> {
+  return Promise.all(
+    blocks.map(async (block) => {
+      if (block.type === "code" && block.code && block.language) {
+        const html = await highlightCode(block.code, block.language);
+        return html ? { ...block, highlightedHtml: html } : block;
+      }
+      if (block.type === "expandable" && block.children) {
+        const children = await highlightContentBlocks(block.children);
+        return { ...block, children };
+      }
+      return block;
+    })
+  );
+}
+
+/**
  * Lesson page — Server Component.
  * Fetches lesson data from the database and renders structured JSON content.
  * Gated tracks (3-5) are protected by LoginGate via LessonPageClient.
@@ -59,6 +83,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
   );
   const firstLessonSlug = currentTrackSidebar?.lessons[0]?.slug ?? lessonSlug;
 
+  // Pre-process code blocks with Shiki syntax highlighting
+  const highlightedContent = await highlightContentBlocks(lessonData.content);
+
   return (
     <LessonPageClient
       track={{
@@ -77,8 +104,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
       nextLesson={lessonData.nextLesson}
       sidebarTracks={sidebarTracks}
     >
-      {lessonData.content.length > 0 ? (
-        <ContentRenderer content={lessonData.content} />
+      {highlightedContent.length > 0 ? (
+        <ContentRenderer content={highlightedContent} />
       ) : (
         <div className="rounded-md border border-dashed border-neutral-700 bg-dark-base-secondary p-8 text-center">
           <p className="font-mono text-sm text-neutral-400">

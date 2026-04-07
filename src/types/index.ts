@@ -147,6 +147,8 @@ export interface ContentBlock {
   language?: string;
   /** Code block content. */
   code?: string;
+  /** Pre-rendered Shiki syntax-highlighted HTML for code blocks. */
+  highlightedHtml?: string;
   /** Quiz question text. */
   question?: string;
   /** Quiz answer options. */
