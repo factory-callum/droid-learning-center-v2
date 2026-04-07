@@ -11,6 +11,7 @@ interface CreateLessonBody {
   trackId: number;
   description?: string;
   duration?: number;
+  order?: number;
   content: ContentBlock[];
   quizzes?: Array<{
     question: string;
@@ -119,6 +120,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (body.order !== undefined && (typeof body.order !== "number" || !Number.isFinite(body.order) || body.order < 1)) {
+    return Response.json(
+      { error: "Order must be a positive number." },
+      { status: 400 }
+    );
+  }
+
   if (body.quizzes !== undefined) {
     if (!Array.isArray(body.quizzes)) {
       return Response.json(
@@ -183,14 +191,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Get the next order number for lessons in this track
-  const maxOrder = db
-    .select({ maxOrder: sql<number>`COALESCE(MAX("order"), 0)` })
-    .from(lessons)
-    .where(eq(lessons.trackId, body.trackId))
-    .get();
+  // Use explicit order if provided, otherwise auto-assign next order
+  let nextOrder: number;
+  if (body.order !== undefined) {
+    nextOrder = body.order;
+  } else {
+    const maxOrder = db
+      .select({ maxOrder: sql<number>`COALESCE(MAX("order"), 0)` })
+      .from(lessons)
+      .where(eq(lessons.trackId, body.trackId))
+      .get();
 
-  const nextOrder = (maxOrder?.maxOrder ?? 0) + 1;
+    nextOrder = (maxOrder?.maxOrder ?? 0) + 1;
+  }
 
   // Create the lesson
   const result = db

@@ -428,4 +428,157 @@ describe("Lesson CRUD API", () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe("POST /api/admin/lessons (explicit order field)", () => {
+    it("uses explicit order when provided", async () => {
+      const req = createJsonRequest("/api/admin/lessons", "POST", {
+        title: "Ordered Lesson",
+        slug: "ordered-lesson",
+        trackId: 1,
+        content: [],
+        order: 42,
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(201);
+      const data = await res.json();
+      expect(data.order).toBe(42);
+    });
+
+    it("auto-assigns order when not provided", async () => {
+      testSqlite.exec(`
+        INSERT INTO lessons (slug, title, track_id, "order", status) VALUES
+          ('existing', 'Existing', 1, 3, 'published');
+      `);
+
+      const req = createJsonRequest("/api/admin/lessons", "POST", {
+        title: "Auto Order",
+        slug: "auto-order",
+        trackId: 1,
+        content: [],
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(201);
+      const data = await res.json();
+      expect(data.order).toBe(4); // next after 3
+    });
+
+    it("rejects invalid order (zero)", async () => {
+      const req = createJsonRequest("/api/admin/lessons", "POST", {
+        title: "Bad Order",
+        slug: "bad-order",
+        trackId: 1,
+        content: [],
+        order: 0,
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.error).toContain("Order");
+    });
+
+    it("rejects invalid order (negative)", async () => {
+      const req = createJsonRequest("/api/admin/lessons", "POST", {
+        title: "Bad Order",
+        slug: "bad-order",
+        trackId: 1,
+        content: [],
+        order: -1,
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe("PUT /api/admin/lessons/[id] (content update)", () => {
+    beforeEach(() => {
+      testSqlite.exec(`
+        INSERT INTO lessons (slug, title, track_id, description, duration, "order", content, status) VALUES
+          ('content-lesson', 'Content Lesson', 1, 'Has content', 5, 1, '[{"type":"paragraph","text":"Old content"}]', 'published');
+      `);
+    });
+
+    it("updates lesson content", async () => {
+      const newContent = [{ type: "paragraph", text: "New content" }];
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        content: newContent,
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(200);
+
+      // Verify content was saved
+      const getReq = createJsonRequest("/api/admin/lessons/1", "GET");
+      const getRes = await GET_BY_ID(getReq, { params: Promise.resolve({ id: "1" }) });
+      const data = await getRes.json();
+      expect(data.content).toEqual(newContent);
+    });
+  });
+
+  describe("PUT /api/admin/lessons/[id] (quiz validation before metadata)", () => {
+    beforeEach(() => {
+      testSqlite.exec(`
+        INSERT INTO lessons (slug, title, track_id, description, duration, "order", content, status) VALUES
+          ('quiz-lesson', 'Quiz Lesson', 1, 'Original desc', 5, 1, '[]', 'published');
+      `);
+    });
+
+    it("does not update metadata when quiz validation fails", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        title: "Should Not Change",
+        quizzes: [
+          {
+            question: "", // Invalid: empty question
+            options: ["a", "b"],
+            correctIndex: 0,
+            explanation: "test",
+          },
+        ],
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(400);
+
+      // Verify title was NOT changed
+      const row = testSqlite.prepare("SELECT title FROM lessons WHERE id = 1").get() as { title: string };
+      expect(row.title).toBe("Quiz Lesson"); // Original title preserved
+    });
+
+    it("does not update metadata when quiz options are invalid", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        description: "Should Not Change",
+        quizzes: [
+          {
+            question: "Valid question?",
+            options: [], // Invalid: empty options
+            correctIndex: 0,
+            explanation: "test",
+          },
+        ],
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(400);
+
+      // Verify description was NOT changed
+      const row = testSqlite.prepare("SELECT description FROM lessons WHERE id = 1").get() as { description: string };
+      expect(row.description).toBe("Original desc");
+    });
+
+    it("does not update metadata when quiz correctIndex is out of bounds", async () => {
+      const req = createJsonRequest("/api/admin/lessons/1", "PUT", {
+        title: "Should Not Change",
+        quizzes: [
+          {
+            question: "Valid question?",
+            options: ["a", "b"],
+            correctIndex: 5, // Invalid: out of bounds
+            explanation: "test",
+          },
+        ],
+      });
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) });
+      expect(res.status).toBe(400);
+
+      // Verify title was NOT changed
+      const row = testSqlite.prepare("SELECT title FROM lessons WHERE id = 1").get() as { title: string };
+      expect(row.title).toBe("Quiz Lesson");
+    });
+  });
 });

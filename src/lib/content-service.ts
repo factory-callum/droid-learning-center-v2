@@ -184,12 +184,20 @@ export function getLessonBySlug(
     .where(eq(lessonQuizzes.lessonId, lesson.id))
     .orderBy(asc(lessonQuizzes.order))
     .all()
-    .map((q) => ({
-      question: q.question,
-      options: JSON.parse(q.options) as string[],
-      correctIndex: q.correctIndex,
-      explanation: q.explanation,
-    }));
+    .map((q) => {
+      let parsedOptions: string[];
+      try {
+        parsedOptions = JSON.parse(q.options) as string[];
+      } catch {
+        parsedOptions = [];
+      }
+      return {
+        question: q.question,
+        options: parsedOptions,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+      };
+    });
 
   // Get all published lessons in this track for prev/next
   const allTrackLessons = db
@@ -291,12 +299,20 @@ export function getLessonBySlugAdmin(
     .where(eq(lessonQuizzes.lessonId, lesson.id))
     .orderBy(asc(lessonQuizzes.order))
     .all()
-    .map((q) => ({
-      question: q.question,
-      options: JSON.parse(q.options) as string[],
-      correctIndex: q.correctIndex,
-      explanation: q.explanation,
-    }));
+    .map((q) => {
+      let parsedOptions: string[];
+      try {
+        parsedOptions = JSON.parse(q.options) as string[];
+      } catch {
+        parsedOptions = [];
+      }
+      return {
+        question: q.question,
+        options: parsedOptions,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+      };
+    });
 
   // Get all lessons in this track (any status for admin) for prev/next
   const allTrackLessons = db

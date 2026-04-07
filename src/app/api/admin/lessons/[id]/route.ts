@@ -209,6 +209,26 @@ export async function PUT(
     );
   }
 
+  // Validate quizzes BEFORE updating metadata to avoid partial updates
+  if (body.quizzes !== undefined) {
+    if (!Array.isArray(body.quizzes)) {
+      return Response.json({ error: "Quizzes must be an array." }, { status: 400 });
+    }
+
+    for (let i = 0; i < body.quizzes.length; i++) {
+      const quiz = body.quizzes[i];
+      if (!quiz || typeof quiz.question !== "string" || !quiz.question.trim()) {
+        return Response.json({ error: `Quiz at index ${i} must have a question.` }, { status: 400 });
+      }
+      if (!Array.isArray(quiz.options) || quiz.options.length === 0) {
+        return Response.json({ error: `Quiz at index ${i} must have options.` }, { status: 400 });
+      }
+      if (typeof quiz.correctIndex !== "number" || quiz.correctIndex < 0 || quiz.correctIndex >= quiz.options.length) {
+        return Response.json({ error: `Quiz at index ${i} has invalid correctIndex.` }, { status: 400 });
+      }
+    }
+  }
+
   // Build update object
   const updateData: Record<string, unknown> = {
     updatedAt: new Date().toISOString(),
@@ -229,27 +249,8 @@ export async function PUT(
     .returning()
     .get();
 
-  // Update quizzes if provided (replace all)
+  // Update quizzes if provided (replace all) — already validated above
   if (body.quizzes !== undefined) {
-    // Validate quizzes
-    if (!Array.isArray(body.quizzes)) {
-      return Response.json({ error: "Quizzes must be an array." }, { status: 400 });
-    }
-
-    for (let i = 0; i < body.quizzes.length; i++) {
-      const quiz = body.quizzes[i];
-      if (!quiz || typeof quiz.question !== "string" || !quiz.question.trim()) {
-        return Response.json({ error: `Quiz at index ${i} must have a question.` }, { status: 400 });
-      }
-      if (!Array.isArray(quiz.options) || quiz.options.length === 0) {
-        return Response.json({ error: `Quiz at index ${i} must have options.` }, { status: 400 });
-      }
-      if (typeof quiz.correctIndex !== "number" || quiz.correctIndex < 0 || quiz.correctIndex >= quiz.options.length) {
-        return Response.json({ error: `Quiz at index ${i} has invalid correctIndex.` }, { status: 400 });
-      }
-    }
-
-    // Delete existing quizzes and insert new ones
     db.delete(lessonQuizzes).where(eq(lessonQuizzes.lessonId, lessonId)).run();
 
     for (let i = 0; i < body.quizzes.length; i++) {

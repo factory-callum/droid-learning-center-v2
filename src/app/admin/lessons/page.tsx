@@ -127,10 +127,28 @@ export default function AdminLessonsPage() {
       description: lesson.description,
       duration: String(lesson.duration),
       order: String(lesson.order),
-      content: "", // Content editing handled separately
+      content: "[]",
     });
     setFormError(null);
     setShowForm(true);
+
+    // Fetch full lesson content from API asynchronously
+    fetch(`/api/admin/lessons/${lesson.id}`, { credentials: "include" })
+      .then((res) => {
+        if (res.ok) return res.json();
+        return null;
+      })
+      .then((data) => {
+        if (data?.content) {
+          setFormData((prev) => ({
+            ...prev,
+            content: JSON.stringify(data.content, null, 2),
+          }));
+        }
+      })
+      .catch(() => {
+        // If fetch fails, keep default empty content
+      });
   }
 
   function closeForm() {
@@ -187,7 +205,24 @@ export default function AdminLessonsPage() {
           payload.order = parseInt(formData.order, 10);
         }
 
-        // Always send title if not changed
+        // Include content if provided
+        if (formData.content.trim()) {
+          try {
+            const parsedContent = JSON.parse(formData.content);
+            if (!Array.isArray(parsedContent)) {
+              setFormError("Content must be a JSON array.");
+              setSaving(false);
+              return;
+            }
+            payload.content = parsedContent;
+          } catch {
+            setFormError("Content must be valid JSON.");
+            setSaving(false);
+            return;
+          }
+        }
+
+        // Nothing changed
         if (Object.keys(payload).length === 0) {
           closeForm();
           return;
@@ -242,6 +277,10 @@ export default function AdminLessonsPage() {
 
         if (formData.duration.trim()) {
           payload.duration = parseInt(formData.duration, 10);
+        }
+
+        if (formData.order.trim()) {
+          payload.order = parseInt(formData.order, 10);
         }
 
         const res = await fetch("/api/admin/lessons", {
@@ -602,29 +641,27 @@ export default function AdminLessonsPage() {
                 </div>
               </div>
 
-              {!editingLesson && (
-                <div>
-                  <label
-                    htmlFor="lesson-content"
-                    className="block text-sm font-medium text-gray-300 mb-1"
-                  >
-                    Content (JSON)
-                  </label>
-                  <textarea
-                    id="lesson-content"
-                    value={formData.content}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        content: e.target.value,
-                      }))
-                    }
-                    rows={4}
-                    className="w-full rounded-sm border border-gray-600 bg-gray-800 px-3 py-2 text-white font-mono text-xs placeholder-gray-500 focus:border-accent-100 focus:outline-none focus:ring-1 focus:ring-accent-100"
-                    placeholder='[{"type": "paragraph", "text": "Hello world"}]'
-                  />
-                </div>
-              )}
+              <div>
+                <label
+                  htmlFor="lesson-content"
+                  className="block text-sm font-medium text-gray-300 mb-1"
+                >
+                  Content (JSON)
+                </label>
+                <textarea
+                  id="lesson-content"
+                  value={formData.content}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      content: e.target.value,
+                    }))
+                  }
+                  rows={8}
+                  className="w-full rounded-sm border border-gray-600 bg-gray-800 px-3 py-2 text-white font-mono text-xs placeholder-gray-500 focus:border-accent-100 focus:outline-none focus:ring-1 focus:ring-accent-100"
+                  placeholder='[{"type": "paragraph", "text": "Hello world"}]'
+                />
+              </div>
 
               {formError && (
                 <div className="rounded-sm border border-red-500/30 bg-red-500/10 p-3">
