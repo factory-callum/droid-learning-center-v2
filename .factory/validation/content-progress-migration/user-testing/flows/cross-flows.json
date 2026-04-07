@@ -1,0 +1,273 @@
+{
+  "groupId": "cross-flows",
+  "testedAt": "2026-04-07T03:07:38Z",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "session": "crossflows-20260407",
+    "accounts": [
+      "cross-flow-1775531023@example.com"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CROSS-001",
+      "title": "First-visit user journey through free content",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Start with cleared localStorage/cookies and open /",
+          "expected": "Landing page renders for first visit",
+          "observed": "Landing page rendered normally"
+        },
+        {
+          "action": "Navigate to /tracks and open Track 1",
+          "expected": "Track 1 lesson opens without auth gate",
+          "observed": "Opened /tracks/first-session/installing-droid without redirect"
+        },
+        {
+          "action": "Click Mark as Complete on Track 1 lesson while unauthenticated",
+          "expected": "Completion toggle works",
+          "observed": "Button remained 'Mark as Complete' and sidebar count stayed 0/6"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-001-landing.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-001-tracks.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-001-lesson-with-toggle.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No progress mutation request observed for unauthenticated toggle attempt"
+      },
+      "issues": "Free-content completion toggle did not function for first-visit unauthenticated user."
+    },
+    {
+      "id": "VAL-CROSS-002",
+      "title": "Auth gate → login → redirect → protected lesson renders",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open protected lesson /tracks/daily-workflow/effective-prompting while unauthenticated",
+          "expected": "Redirect to /login?returnUrl=...",
+          "observed": "Redirected to /login?returnUrl=%2Ftracks%2Fdaily-workflow%2Feffective-prompting"
+        },
+        {
+          "action": "Log in with cross-flow-1775531023@example.com",
+          "expected": "Return to intended protected lesson",
+          "observed": "Redirected back to /tracks/daily-workflow/effective-prompting with sidebar/quiz/toggle rendered"
+        },
+        {
+          "action": "Inspect auth storage",
+          "expected": "Auth state persisted",
+          "observed": "Authenticated session persisted via API session/cookie; localStorage key dlc-auth not present"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-002-login-redirect.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-002-lesson-after-auth.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/auth/login observed; authenticated routes became accessible",
+        "storage": "dlc-auth key not present in localStorage"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-003",
+      "title": "Completion updates propagate across all surfaces",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Mark Effective Prompting complete on lesson page",
+          "expected": "Lesson toggle and sidebar count update",
+          "observed": "Toggle changed to 'Completed ✓' and sidebar moved to Daily Workflow 1/6"
+        },
+        {
+          "action": "Open /tracks",
+          "expected": "Track card progress updates",
+          "observed": "Daily Workflow card showed 17% (1/6)"
+        },
+        {
+          "action": "Open /profile",
+          "expected": "Profile reflects same completion count",
+          "observed": "Profile showed Daily Workflow 1/6 (17%)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-003-sidebar-updated.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-003-track-card-updated.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-003-profile-updated.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress followed by GET /api/progress observed"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-007",
+      "title": "Progress persists across logout/login cycle",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Complete three Daily Workflow lessons",
+          "expected": "Progress reaches 3 completed",
+          "observed": "Profile showed Daily Workflow 3/6 (50%) before logout"
+        },
+        {
+          "action": "Logout, then log back in with same account",
+          "expected": "Progress remains 3 completed",
+          "observed": "Returned to /profile and still showed Daily Workflow 3/6 (50%)"
+        },
+        {
+          "action": "Inspect localStorage for dlc-progress",
+          "expected": "Retained progress evidence",
+          "observed": "dlc-progress key not present; progress persisted via backend/API"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-007-pre-logout-progress.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-007-post-relogin-progress.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/auth/logout and POST /api/auth/login observed; profile progress remained intact",
+        "storage": "dlc-progress key absent in localStorage"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-008",
+      "title": "Profile page shows consistent cross-system data",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /profile while authenticated with partial progress",
+          "expected": "Auth identity, track list, progress counts, and badges are internally consistent",
+          "observed": "Name/email displayed, 5 tracks listed, Daily Workflow 3/6 (50%), all track badges locked, Droid Whisperer locked"
+        },
+        {
+          "action": "Cross-check against /tracks and storage",
+          "expected": "Displayed progress aligns across surfaces",
+          "observed": "/tracks showed Daily Workflow 50%; localStorage had no dlc-* progress/auth keys"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-008-full-profile-page.png"
+        ],
+        "consoleErrors": "none",
+        "crossVerification": "Profile text and tracks text both show Daily Workflow at 50%; storage dump is empty",
+        "artifacts": [
+          "content-progress-migration/cross-flows/VAL-CROSS-008-profile-text.txt",
+          "content-progress-migration/cross-flows/VAL-CROSS-008-tracks-text.txt",
+          "content-progress-migration/cross-flows/VAL-CROSS-008-storage.txt"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-009",
+      "title": "Clearing all storage resets to clean state",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Clear localStorage and reload profile",
+          "expected": "Unauthenticated state with zero progress and locked badges",
+          "observed": "Still authenticated on /profile with existing 3/6 progress"
+        },
+        {
+          "action": "Navigate to protected Track 3 lesson",
+          "expected": "Redirect to login",
+          "observed": "Protected lesson remained directly accessible"
+        },
+        {
+          "action": "Check browser errors",
+          "expected": "No errors",
+          "observed": "No console/page errors surfaced"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-009-clean-state.png"
+        ],
+        "consoleErrors": "none (empty file)",
+        "artifacts": [
+          "content-progress-migration/cross-flows/VAL-CROSS-009-console-errors.txt"
+        ]
+      },
+      "issues": "Clearing localStorage did not reset auth/progress state; session and progress remained active."
+    },
+    {
+      "id": "VAL-CROSS-010",
+      "title": "Graceful degradation when content API returns errors",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt non-disruptive failure injection with agent-browser network abort for **/api/tracks**",
+          "expected": "Tracks and lesson pages show explicit error/fallback state",
+          "observed": "Pages continued to render normal content; no visible error state was triggered"
+        },
+        {
+          "action": "Verify console for unhandled promise rejections",
+          "expected": "No unhandled rejections",
+          "observed": "No console/page errors surfaced"
+        },
+        {
+          "action": "Remove network route and reload",
+          "expected": "Normal behavior restored",
+          "observed": "Tracks page remained normal after unroute/reload"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/cross-flows/VAL-CROSS-010-tracks-page-error-state.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-010-lesson-error-state.png",
+          "content-progress-migration/cross-flows/VAL-CROSS-010-recovery-after-fix.png"
+        ],
+        "consoleErrors": "none (empty file)",
+        "artifacts": [
+          "content-progress-migration/cross-flows/VAL-CROSS-010-console-errors.txt"
+        ]
+      },
+      "issues": "Could not safely induce backend content API failure conditions (e.g., DB misconfiguration) within isolation constraints; browser-layer interception did not reproduce the required failure mode."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "`agent-browser get text body` output includes large Next.js hydration payload, making raw text verification noisy.",
+      "resolved": true,
+      "resolution": "Used screenshots plus focused extraction of leading visible text and page-specific text artifacts for cross-checking.",
+      "affectedAssertions": [
+        "VAL-CROSS-008"
+      ]
+    },
+    {
+      "description": "Validation contract evidence references localStorage keys (`dlc-auth`, `dlc-progress`) that are absent in this API-backed build.",
+      "resolved": true,
+      "resolution": "Recorded key absence explicitly and validated behavior via authenticated UI state plus API-driven persistence outcomes.",
+      "affectedAssertions": [
+        "VAL-CROSS-002",
+        "VAL-CROSS-007",
+        "VAL-CROSS-008",
+        "VAL-CROSS-009"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Required failure mode for VAL-CROSS-010 (backend content API/database misconfiguration) could not be induced without modifying shared infrastructure, which is disallowed for this flow validator.",
+      "affectedAssertions": [
+        "VAL-CROSS-010"
+      ],
+      "quickFixAttempted": "Used session-scoped network interception (`network route **/api/tracks** --abort`) and retried /tracks and lesson routes; no user-visible content error state was triggered."
+    }
+  ],
+  "summary": "Tested 7 cross-area assertions: 4 passed (VAL-CROSS-002, 003, 007, 008), 2 failed (VAL-CROSS-001, 009), and 1 blocked (VAL-CROSS-010). Main failures were unauthenticated completion toggle not functioning and localStorage-clearing not resetting auth/progress state."
+}

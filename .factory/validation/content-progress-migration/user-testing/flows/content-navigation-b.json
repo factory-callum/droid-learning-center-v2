@@ -1,0 +1,249 @@
+{
+  "groupId": "content-navigation-b",
+  "testedAt": "2026-04-07T02:59:38.580081+00:00",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "browserSession": "content-navb-20260407",
+    "emailPrefixReserved": "content-navb-<timestamp>@example.com",
+    "notes": "No login required for assigned assertions; reserved email prefix was not used."
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CONTENT-014",
+      "title": "Invalid track or lesson slugs show 404",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/nonexistent-track/some-lesson",
+          "expected": "404 page renders (no crash/blank screen)",
+          "observed": "Rendered '404 Page Not Found' with 'Back to Home' CTA."
+        },
+        {
+          "action": "Navigate to /tracks/first-session/nonexistent-lesson",
+          "expected": "404 page renders (no crash/blank screen)",
+          "observed": "Rendered '404 Page Not Found' with normal header/footer and no blank screen."
+        },
+        {
+          "action": "Check browser console",
+          "expected": "No console errors",
+          "observed": "No console errors captured."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-014-invalid-track-404.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-014-invalid-lesson-404.png"
+        ],
+        "consoleErrors": "content-progress-migration/content-navigation-b/VAL-CONTENT-014-console-errors.txt (empty)",
+        "network": "Document navigation to both invalid routes completed; no API calls required for this assertion."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-015",
+      "title": "Content fidelity matches pre-migration baseline",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "From /tracks/project-setup/agents-md, use sidebar cross-track link to open Installing Droid",
+          "expected": "Cross-track sidebar navigation works and lesson content matches baseline",
+          "observed": "Navigated to /tracks/first-session/installing-droid; quiz/callout/code content matched hardcoded MDX text."
+        },
+        {
+          "action": "From Installing Droid, use sidebar cross-track link to open Code Review",
+          "expected": "Cross-track sidebar navigation works and lesson content matches baseline",
+          "observed": "Navigated to /tracks/project-setup/code-review; headings/table/quizzes/code matched hardcoded MDX text."
+        },
+        {
+          "action": "From Code Review, use sidebar cross-track link to open Slash Commands",
+          "expected": "Cross-track sidebar navigation works and lesson content matches baseline",
+          "observed": "Navigated to /tracks/first-session/slash-commands; command table, code blocks, and quizzes matched hardcoded MDX text."
+        },
+        {
+          "action": "Run text fidelity checks against captured page text",
+          "expected": "All key baseline strings and structures present",
+          "observed": "Automated phrase checks passed for all 3 lessons (no missing baseline markers)."
+        },
+        {
+          "action": "Check browser console",
+          "expected": "No console errors",
+          "observed": "No console errors captured."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-start-agents-md.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-installing-droid.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-code-review.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-slash-commands.png"
+        ],
+        "textContent": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-installing-droid-text.txt",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-code-review-text.txt",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-slash-commands-text.txt",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-015-fidelity-check.json"
+        ],
+        "consoleErrors": "content-progress-migration/content-navigation-b/VAL-CONTENT-015-console-errors.txt (empty)",
+        "network": "Route navigation across tracks succeeded via sidebar links; no assertion-specific API call requirement."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-016",
+      "title": "Quiz interaction works on DB-served content",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks/first-session/installing-droid and answer first quiz with option B (correctIndex=1)",
+          "expected": "Green correct state and correct explanation",
+          "observed": "Displayed '\u2713 Correct!' and explanation text: 'Droid is installed via `curl -fsSL https://factory.ai/install | sh` or `npm install -g @anthropic-ai/droid`.'"
+        },
+        {
+          "action": "Click Reset",
+          "expected": "Quiz returns to initial state",
+          "observed": "Reset removed prior result state and restored default quiz controls."
+        },
+        {
+          "action": "Select incorrect option A and click Check Answer",
+          "expected": "Red incorrect state and retry prompt",
+          "observed": "Displayed '\u2717 Incorrect. Try again!'"
+        },
+        {
+          "action": "Validate explanation correctness against source MDX",
+          "expected": "Explanation and correct answer match source",
+          "observed": "Matched source: correct option B (index 1) and explanation text aligned with installing-droid.mdx."
+        },
+        {
+          "action": "Check browser console",
+          "expected": "No console errors",
+          "observed": "No console errors captured."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-016-correct-answer.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-016-reset-state.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-016-incorrect-answer.png"
+        ],
+        "textContent": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-016-after-correct-text.txt",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-016-after-incorrect-text.txt"
+        ],
+        "consoleErrors": "content-progress-migration/content-navigation-b/VAL-CONTENT-016-console-errors.txt (empty)",
+        "network": "Client-side quiz interaction validated on DB-served lesson page; no dedicated API request required for quiz grading UI."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-017",
+      "title": "Mobile lesson sidebar opens, navigates, and closes correctly",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Set viewport to 375x812 and open lesson page",
+          "expected": "Desktop sidebar hidden; 'Open lesson sidebar' visible",
+          "observed": "Mobile layout showed hamburger button 'Open lesson sidebar'."
+        },
+        {
+          "action": "Open sidebar overlay",
+          "expected": "Overlay with track/lesson list appears; current lesson highlighted",
+          "observed": "Overlay opened with full track list; current lesson displayed in active state."
+        },
+        {
+          "action": "Click a different lesson from overlay",
+          "expected": "Navigate and auto-close overlay",
+          "observed": "Navigated to /tracks/first-session/login-and-ui-tour and overlay closed automatically."
+        },
+        {
+          "action": "Reopen overlay and click backdrop",
+          "expected": "Overlay closes",
+          "observed": "Overlay closed after backdrop click."
+        },
+        {
+          "action": "Reopen overlay and press Escape",
+          "expected": "Overlay closes",
+          "observed": "Overlay closed after Escape key press."
+        },
+        {
+          "action": "Check scroll lock while overlay open",
+          "expected": "Background/body scroll locked",
+          "observed": "document.body.style.overflow was 'hidden' while sidebar overlay was open."
+        },
+        {
+          "action": "Check browser console",
+          "expected": "No console errors",
+          "observed": "No console errors captured."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-017-mobile-hamburger-visible.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-017-overlay-open-with-highlight.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-017-navigated-to-new-lesson.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-017-overlay-closed-after-backdrop.png",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-017-overlay-closed-after-escape.png"
+        ],
+        "textContent": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-017-scroll-lock-open.json"
+        ],
+        "consoleErrors": "content-progress-migration/content-navigation-b/VAL-CONTENT-017-console-errors.txt (empty)",
+        "network": "Navigation to target lesson URL succeeded from mobile overlay; no additional API assertions required."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-018",
+      "title": "Lesson order within each track matches canonical sequence",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open desktop lesson page and inspect sidebar track/lesson order",
+          "expected": "All 5 tracks and lesson sequences match canonical order exactly",
+          "observed": "Observed order for all tracks matched canonical sequence with no missing/extra/reordered lessons."
+        },
+        {
+          "action": "Run structured extraction + comparison against canonical list",
+          "expected": "Exact match",
+          "observed": "Comparison result: matches=true, differences=[]"
+        },
+        {
+          "action": "Check browser console",
+          "expected": "No console errors",
+          "observed": "No console errors captured."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-018-sidebar-desktop.png"
+        ],
+        "textContent": [
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-018-sidebar-snapshot.txt",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-018-sidebar-order.json",
+          "content-progress-migration/content-navigation-b/VAL-CONTENT-018-order-assertion.json"
+        ],
+        "consoleErrors": "content-progress-migration/content-navigation-b/VAL-CONTENT-018-console-errors.txt (empty)",
+        "network": "No network-specific requirement; assertion validated via sidebar DOM/order inspection."
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser get text body includes Next.js hydration payload text, creating noisy raw captures for fidelity checks.",
+      "resolved": true,
+      "resolution": "Used targeted phrase assertions and a structured sidebar DOM extraction file for deterministic validation evidence.",
+      "affectedAssertions": [
+        "VAL-CONTENT-015",
+        "VAL-CONTENT-016",
+        "VAL-CONTENT-018"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions (VAL-CONTENT-014 through VAL-CONTENT-018): all 5 passed with screenshot and text evidence captured under the assigned mission evidence directory."
+}

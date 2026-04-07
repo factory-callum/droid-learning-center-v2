@@ -1,0 +1,250 @@
+{
+  "groupId": "content-basics",
+  "testedAt": "2026-04-07T02:59:13Z",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "browserSession": "content-basics",
+    "assignedAssertions": [
+      "VAL-CONTENT-001",
+      "VAL-CONTENT-002",
+      "VAL-CONTENT-003",
+      "VAL-CONTENT-004",
+      "VAL-CONTENT-005",
+      "VAL-CONTENT-006",
+      "VAL-CONTENT-007",
+      "VAL-CONTENT-008"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CONTENT-001",
+      "title": "Landing page displays correct stats and track cards",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /",
+          "expected": "Hero stats show 5 tracks, 27 lessons, 100+ minutes",
+          "observed": "Hero stats show \"5 Tracks\", \"27 Lessons\", \"105+ Minutes\""
+        },
+        {
+          "action": "Inspect Learning Tracks cards",
+          "expected": "Five cards with required track titles, labels, and lesson counts",
+          "observed": "Five cards rendered: First Session, Project Setup, Daily Workflow, Customization & Automation, Scaling Up with Track 1-5 labels and lesson counts 6/5/6/5/5"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-001-hero-stats.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-001-track-cards.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-002",
+      "title": "Landing page track cards navigate to first lesson",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open / and click Track 1 First Session card",
+          "expected": "Navigate to /tracks/first-session/installing-droid",
+          "observed": "URL became http://localhost:3100/tracks/first-session/installing-droid"
+        },
+        {
+          "action": "Check navigation request evidence",
+          "expected": "Navigation network evidence present",
+          "observed": "Performance resource entries included /tracks/first-session/installing-droid?_rsc=vusbg"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-002-lesson-page.png"
+        ],
+        "consoleErrors": "none",
+        "network": "resource request captured: /tracks/first-session/installing-droid?_rsc=vusbg"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-003",
+      "title": "Tracks listing page renders all tracks with metadata",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks",
+          "expected": "Five track cards with metadata and progress bars",
+          "observed": "Five track cards rendered with title, description, lesson count, minutes, and 0% progress bars"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-003-tracks-page.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-004",
+      "title": "Lesson page renders title, metadata, and prose body",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks/first-session/installing-droid",
+          "expected": "Title and subtitle render",
+          "observed": "Rendered title \"Installing Droid\" and subtitle \"First Session · Lesson 1 · 4 min\""
+        },
+        {
+          "action": "Inspect article structure",
+          "expected": "Prose body with headings, bullet lists, and inline monospace code",
+          "observed": "Article included h2 sections (count 5), bullet list items (count 3), and inline code spans with monospace font family"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-004-lesson-page-content.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-005",
+      "title": "Code blocks render with syntax highlighting and copy button",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Inspect code block DOM on installing-droid lesson",
+          "expected": "Shiki-styled tokenized code blocks with language label",
+          "observed": "Code rendered as plain <pre><code> without token spans/classes; shiki token count observed as 0"
+        },
+        {
+          "action": "Click copy button on code block",
+          "expected": "Button text changes to \"Copied!\"",
+          "observed": "Button text remained \"Copy\" after click; no button with \"Copied!\" appeared"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-005-code-block.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-005-copy-after-click.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": "Code block syntax highlighting and copy-state transition to \"Copied!\" were not observed."
+    },
+    {
+      "id": "VAL-CONTENT-006",
+      "title": "Quiz interaction works correctly",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click Check Answer with no selection",
+          "expected": "Show no-selection warning",
+          "observed": "Displayed \"Please select an answer before checking.\""
+        },
+        {
+          "action": "Select incorrect answer and check",
+          "expected": "Show incorrect state",
+          "observed": "Displayed \"✗ Incorrect. Try again!\" and Reset button"
+        },
+        {
+          "action": "Select correct answer and check",
+          "expected": "Show correct state and explanation",
+          "observed": "Displayed \"✓ Correct!\" with explanation text; options became disabled"
+        },
+        {
+          "action": "Click Reset",
+          "expected": "Return to initial quiz state",
+          "observed": "Quiz returned to initial state with unchecked options and Check Answer button"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-006-no-selection.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-006-incorrect.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-006-correct.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-006-reset.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-007",
+      "title": "CalloutBox variants render correctly",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open installing-droid lesson and inspect callout",
+          "expected": "Tip callout variant with icon and green styling",
+          "observed": "Found callout type \"tip\" with icon present and green border color rgb(34, 197, 94)"
+        },
+        {
+          "action": "Open login-and-ui-tour lesson and inspect callout",
+          "expected": "Info callout variant with icon and blue styling",
+          "observed": "Found callout type \"info\" with icon present and blue border color rgb(59, 130, 246)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-007-tip-callout.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-007-info-callout.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-008",
+      "title": "Custom MDX components render",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Open code-review lesson",
+          "expected": "VideoPlaceholder and ExpandableExample render; expandable toggles open/close",
+          "observed": "VideoPlaceholder text \"Video coming soon\" rendered, but no ExpandableExample controls/elements found (detailsCount 0, no expandable buttons)"
+        },
+        {
+          "action": "Open slash-commands lesson",
+          "expected": "Markdown table renders as HTML table with headers and rows",
+          "observed": "Table rendered with headers \"Command\" and \"Purpose\" and 7 body rows"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-basics/VAL-CONTENT-008-video-placeholder.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-008-expandable-missing.png",
+          "content-progress-migration/content-basics/VAL-CONTENT-008-table.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": "ExpandableExample component behavior could not be validated because no expandable component was rendered on the tested lesson where it is expected."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser `network requests` returned no entries for SPA card navigation on the landing page.",
+      "resolved": true,
+      "resolution": "Captured navigation evidence via current URL and browser performance resource entry (`...installing-droid?_rsc=...`).",
+      "affectedAssertions": [
+        "VAL-CONTENT-002"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 8 assertions: 6 passed, 2 failed (VAL-CONTENT-005, VAL-CONTENT-008). No infrastructure blockers encountered."
+}

@@ -1,0 +1,197 @@
+{
+  "groupId": "progress-core",
+  "testedAt": "2026-04-07T03:00:45Z",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "accounts": [
+      "progress-core-1775530460@example.com",
+      "progress-core-1775530460-b@example.com"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-PROGRESS-001",
+      "title": "Completion toggle marks and unmarks lessons",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Navigate to /tracks/first-session/installing-droid and click Mark as Complete",
+          "expected": "Button changes to Completed ✓ with aria-pressed=true, sidebar count increments",
+          "observed": "Button changed to Completed ✓ and sidebar moved to 1/6"
+        },
+        {
+          "action": "Click Completed ✓ again to unmark",
+          "expected": "Button reverts to Mark as Complete with aria-pressed=false and sidebar decrements",
+          "observed": "Button remained Completed ✓ (aria-pressed true), sidebar stayed 1/6"
+        },
+        {
+          "action": "Inspect network requests for unmark attempt",
+          "expected": "Valid delete for the completed lesson",
+          "observed": "DELETE requests were sent to /api/progress/undefined"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-core/VAL-PROGRESS-001-toggle-complete.png",
+          "content-progress-migration/progress-core/VAL-PROGRESS-001-toggle-incomplete.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress observed on complete; unmark attempts sent DELETE /api/progress/undefined"
+      },
+      "issues": "Unmarking a completed lesson did not work; toggle remained pressed and count did not decrement."
+    },
+    {
+      "id": "VAL-PROGRESS-002",
+      "title": "Track card progress bar reflects completion percentage",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks with fresh account",
+          "expected": "Track 1 shows 0% with empty progress",
+          "observed": "Track 1 card showed 0 and 0%"
+        },
+        {
+          "action": "Complete first 3 lessons in First Session track and return to /tracks",
+          "expected": "Track 1 shows 50%",
+          "observed": "Track 1 card showed 50 and 50%"
+        },
+        {
+          "action": "Complete remaining First Session lessons and return to /tracks",
+          "expected": "Track 1 shows 100% with full progress",
+          "observed": "Track 1 card showed 100 and 100%"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-core/VAL-PROGRESS-002-0-percent.png",
+          "content-progress-migration/progress-core/VAL-PROGRESS-002-partial-50-percent.png",
+          "content-progress-migration/progress-core/VAL-PROGRESS-002-100-percent-tracks.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress calls observed while marking lessons complete"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-003",
+      "title": "Profile page shows per-track progress bars",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /profile after First Session completed",
+          "expected": "Per-track bars display X/Y and % matching progress",
+          "observed": "Profile showed First Session 6/6 (100%), others 0/5 or 0/6"
+        },
+        {
+          "action": "Complete Project Setup lesson AGENTS.md and revisit /profile",
+          "expected": "Profile updates reactively to changed progress",
+          "observed": "Project Setup changed from 0/5 (0%) to 1/5 (20%)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-core/VAL-PROGRESS-003-profile-progress-initial.png",
+          "content-progress-migration/progress-core/VAL-PROGRESS-003-profile-progress-reactive-update.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/progress observed on profile load; POST /api/progress observed on completion update"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-004",
+      "title": "Track badge unlocks when all lessons complete, relocks when one uncompleted",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Complete all First Session lessons and open /profile",
+          "expected": "First Session badge is unlocked/EARNED",
+          "observed": "Badge state was unlocked (data-badge-state=unlocked)"
+        },
+        {
+          "action": "Attempt to uncomplete Installing Droid",
+          "expected": "First Session badge relocks",
+          "observed": "Uncomplete did not apply; profile still showed First Session badge unlocked"
+        },
+        {
+          "action": "Inspect network for uncomplete",
+          "expected": "Delete request includes valid progress id",
+          "observed": "DELETE /api/progress/undefined was sent"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-core/VAL-PROGRESS-004-badge-unlocked.png",
+          "content-progress-migration/progress-core/VAL-PROGRESS-004-badge-relock-attempt.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Uncomplete attempt produced DELETE /api/progress/undefined; badge remained unlocked"
+      },
+      "issues": "Badge relock behavior could not be achieved because lesson uncomplete action failed."
+    },
+    {
+      "id": "VAL-PROGRESS-005",
+      "title": "All 5 track badges render independently on profile",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Set progress so First Session and Daily Workflow are fully complete while others remain incomplete",
+          "expected": "Only track 1 and track 3 badges unlocked",
+          "observed": "Profile badge states: First Session unlocked, Daily Workflow unlocked, Project Setup locked, Customization & Automation locked, Scaling Up locked"
+        },
+        {
+          "action": "Verify labels/states in badges section",
+          "expected": "5 track badges shown with correct labels and independent lock state",
+          "observed": "All five track badges rendered with expected names and mixed states"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-core/VAL-PROGRESS-005-mixed-badge-states.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress observed while completing Daily Workflow lessons"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-006",
+      "title": "Droid Whisperer badge unlocks at 27/27, relocks when any uncompleted",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Complete all remaining lessons across tracks and open /profile",
+          "expected": "Droid Whisperer badge unlocked and congratulations copy shown",
+          "observed": "Droid Whisperer badge state was unlocked; congratulations text present"
+        },
+        {
+          "action": "Attempt to uncomplete Installing Droid",
+          "expected": "Droid Whisperer relocks and locked copy shown",
+          "observed": "Badge remained unlocked; congratulations still present; locked copy not shown"
+        },
+        {
+          "action": "Inspect network for uncomplete",
+          "expected": "Delete request targets valid progress id",
+          "observed": "Uncomplete attempted DELETE /api/progress/undefined"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-core/VAL-PROGRESS-006-whisperer-unlocked.png",
+          "content-progress-migration/progress-core/VAL-PROGRESS-006-whisperer-relock-attempt.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress observed during full completion; relock attempt hit DELETE /api/progress/undefined"
+      },
+      "issues": "Unlock works at full completion, but relock path fails because completed lessons cannot be unmarked."
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 6 assertions (VAL-PROGRESS-001..006): 3 passed (002,003,005) and 3 failed (001,004,006). Failures consistently involved uncomplete operations sending DELETE /api/progress/undefined, preventing decrement/relock behavior."
+}

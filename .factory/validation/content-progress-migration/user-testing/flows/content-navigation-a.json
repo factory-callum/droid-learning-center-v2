@@ -1,0 +1,194 @@
+{
+  "groupId": "content-navigation-a",
+  "testedAt": "2026-04-07T03:00:28Z",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "browserSession": "content-navigation-a",
+    "testAccountEmail": "content-nav-a-1775530667@example.com"
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CONTENT-009",
+      "title": "Lesson sidebar displays tracks and lessons with completion counts",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks/first-session/installing-droid on desktop viewport",
+          "expected": "Sidebar shows 5 collapsible track sections, lesson lists in order, completion counts, and current lesson highlighted",
+          "observed": "Sidebar showed First Session, Project Setup, Daily Workflow, Customization & Automation, Scaling Up with counts (0/6, 0/5, 0/6, 0/5, 0/5) and full lesson lists"
+        },
+        {
+          "action": "Check current lesson state",
+          "expected": "Current lesson is highlighted and has aria-current=page",
+          "observed": "Current lesson link had aria-current=page (initially Installing Droid; later Mission Control after navigation)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-009-sidebar-with-highlight-and-counts.png"
+        ],
+        "consoleErrors": "none",
+        "network": "N/A (navigation/read assertion); URL/render checks passed",
+        "text": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-009-sidebar-structure.json"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-010",
+      "title": "Sidebar navigation works within and across tracks",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Click 'Lesson 2 Login & UI Tour' from First Session",
+          "expected": "Navigates within same track and highlight moves",
+          "observed": "Navigated to /tracks/first-session/login-and-ui-tour and highlight moved to Lesson 2"
+        },
+        {
+          "action": "Click 'Lesson 1 AGENTS.md' from Project Setup",
+          "expected": "Navigates across tracks",
+          "observed": "Navigated to /tracks/project-setup/agents-md with Project Setup lesson highlighted"
+        },
+        {
+          "action": "Toggle First Session track header",
+          "expected": "Section collapses and expands",
+          "observed": "Click collapsed First Session lesson links; second click expanded them again"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-010-navigation-within-track.png",
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-010-navigation-across-tracks.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Navigation URL transitions observed: /tracks/first-session/installing-droid -> /tracks/first-session/login-and-ui-tour -> /tracks/project-setup/agents-md"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-011",
+      "title": "Breadcrumbs show correct hierarchy with working links",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks/project-setup/choosing-models and inspect breadcrumbs",
+          "expected": "Home > Tracks > Project Setup > Choosing Models with current lesson non-linked",
+          "observed": "Breadcrumb links present for Home, Tracks, Project Setup; current lesson (Choosing Models) rendered as non-link"
+        },
+        {
+          "action": "Click breadcrumb links Home, Tracks, and Project Setup",
+          "expected": "Links navigate to /, /tracks, and first lesson of track",
+          "observed": "Home -> /, Tracks -> /tracks, Project Setup -> /tracks/project-setup/agents-md"
+        },
+        {
+          "action": "Navigate between lessons",
+          "expected": "Breadcrumbs update with current lesson",
+          "observed": "Breadcrumb updated between AGENTS.md and Choosing Models as lesson changed"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-011-breadcrumbs.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Link navigation verified via URL changes (agent-browser network request capture returned no tracked requests)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-012",
+      "title": "Prev/Next navigation works within tracks",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Check first lesson in Project Setup (/tracks/project-setup/agents-md)",
+          "expected": "Prev disabled with aria-disabled=true",
+          "observed": "Prev rendered as non-link span with aria-disabled=true; Next linked to /tracks/project-setup/choosing-models"
+        },
+        {
+          "action": "Use Next then Prev",
+          "expected": "Moves forward/backward within same track",
+          "observed": "Next moved to /tracks/project-setup/choosing-models; Prev returned to /tracks/project-setup/agents-md"
+        },
+        {
+          "action": "Check last lesson in Project Setup (/tracks/project-setup/code-review)",
+          "expected": "Next disabled with aria-disabled=true and no cross-track navigation",
+          "observed": "Next rendered as non-link span with aria-disabled=true; Prev linked to /tracks/project-setup/ide-plugin (same track)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-012-first-lesson-disabled-prev.png",
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-012-last-lesson-disabled-next.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Navigation URL transitions remained within /tracks/project-setup/*"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CONTENT-013",
+      "title": "All 27 lesson pages load without errors",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Attempt full 27-lesson sweep while unauthenticated",
+          "expected": "All lesson pages load",
+          "observed": "Tracks 3-5 redirected to login; logged in with unique validator email to continue full sweep"
+        },
+        {
+          "action": "Run authenticated sweep across all 27 lesson URLs",
+          "expected": "Each lesson loads with non-empty article and heading",
+          "observed": "All 27 URLs loaded lesson pages (no login redirects, no 404s), each with headingCount >= 5 and non-empty article text"
+        },
+        {
+          "action": "Spot-check titles across all 5 tracks",
+          "expected": "Representative titles match expected lessons",
+          "observed": "Verified: Installing Droid, AGENTS.md, Effective Prompting, Custom Droids, Agent Readiness"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-013-representative-loaded-page.png"
+        ],
+        "consoleErrors": "none (empty files)",
+        "network": "Lesson URLs resolved to lesson routes during authenticated sweep; no redirect to login",
+        "text": [
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-013-titles-and-load-check-authenticated.jsonl",
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-013-console-errors-authenticated.txt",
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-013-titles-and-load-check.jsonl",
+          "content-progress-migration/content-navigation-a/VAL-CONTENT-013-console-errors.txt"
+        ]
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "VAL-CONTENT-013 required authentication for Tracks 3-5 pages during sweep; initial unauthenticated run redirected to /login.",
+      "resolved": true,
+      "resolution": "Logged in via email (isolated validator account) and reran full 27-page sweep.",
+      "affectedAssertions": [
+        "VAL-CONTENT-013"
+      ]
+    },
+    {
+      "description": "agent-browser network request listing returned 'No requests captured' for breadcrumb/link checks.",
+      "resolved": true,
+      "resolution": "Used deterministic URL transition checks plus rendered page validation as navigation evidence.",
+      "affectedAssertions": [
+        "VAL-CONTENT-010",
+        "VAL-CONTENT-011",
+        "VAL-CONTENT-012"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions (VAL-CONTENT-009..013): 5 passed, 0 failed, 0 blocked. Sidebar, breadcrumb, and prev/next navigation behaved as specified; all 27 lesson routes loaded with content after authentication for protected tracks."
+}

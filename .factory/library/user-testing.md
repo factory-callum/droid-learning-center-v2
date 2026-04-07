@@ -40,3 +40,9 @@ Testing surface, required testing skills/tools, resource cost classification per
 - Prefer unique non-admin emails per validator when creating accounts via email login.
 - Do not mutate global app configuration or database schema from flow validators.
 - Save screenshots/evidence only under the assigned mission evidence directory.
+
+## Observed Frictions: content-progress-migration (round 1)
+
+- `agent-browser` request capture may miss SPA navigations; use URL transitions/screenshots and (when available) performance entries as supplementary evidence.
+- In API-backed auth/progress milestones, `dlc-auth` and `dlc-progress` localStorage keys may be absent; validate persistence via network/API behavior and visible UI state.
+- Assertions requiring intentional backend failure injection (e.g., content API degradation) may need a dedicated controlled setup step outside isolated flow validators.

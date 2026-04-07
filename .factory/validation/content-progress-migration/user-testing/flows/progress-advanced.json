@@ -1,0 +1,197 @@
+{
+  "groupId": "progress-advanced",
+  "testedAt": "2026-04-07T03:00:24Z",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "accountEmail": "progress-adv-1775530496@example.com"
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-PROGRESS-007",
+      "title": "Confetti celebration lifecycle",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Complete all lessons (27 total) and open /profile",
+          "expected": "Confetti appears with 60 pieces and celebration flag is initially unset",
+          "observed": "Confetti rendered with 60 pieces; localStorage dlc-celebration-shown was null at trigger time"
+        },
+        {
+          "action": "Wait ~4.6s on /profile",
+          "expected": "Confetti auto-clears and celebration flag is set",
+          "observed": "Confetti cleared and dlc-celebration-shown became true"
+        },
+        {
+          "action": "Navigate away and revisit /profile",
+          "expected": "Confetti does not replay",
+          "observed": "Confetti replayed on revisit (unexpected); dlc-celebration-shown reset to null"
+        },
+        {
+          "action": "Revoke one completion then re-earn full completion",
+          "expected": "Badge revokes, then confetti plays again when re-earned",
+          "observed": "After revoking one lesson via DELETE /api/progress/{lessonId}, badge locked text appeared; after re-earning, confetti played again with 60 pieces"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-007-confetti-active.png",
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-007-no-confetti-on-revisit.png",
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-007-confetti-on-re-earn.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress loop -> 24x200 + 3x409 (already complete); DELETE /api/progress/433 -> 200; POST /api/progress (re-earn installing-droid) -> 200"
+      },
+      "issues": "Confetti replayed on profile revisit after initial celebration, violating no-replay requirement."
+    },
+    {
+      "id": "VAL-PROGRESS-008",
+      "title": "Progress persists across page refresh",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Mark /tracks/first-session/installing-droid complete",
+          "expected": "Lesson toggles to Completed and sidebar increments",
+          "observed": "Button showed Completed ✓ and sidebar showed First Session 1/6"
+        },
+        {
+          "action": "Hard refresh lesson page",
+          "expected": "Completion state persists after refresh",
+          "observed": "Button remained Completed ✓ after hard refresh"
+        },
+        {
+          "action": "Check /tracks and /profile",
+          "expected": "Track and profile surfaces reflect persisted state",
+          "observed": "Tracks page showed 17% for First Session; profile showed First Session 1/6"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-008-persisted-after-refresh.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/progress -> 200; subsequent reads reflected persisted completion"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-009",
+      "title": "Rapid toggle does not corrupt state",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Rapidly click completion toggle 12 times on installing-droid",
+          "expected": "Final state settles consistently across button, sidebar, and storage",
+          "observed": "Final UI state settled at Completed ✓; sidebar remained consistent at 1/6"
+        },
+        {
+          "action": "Inspect stored progress data",
+          "expected": "No duplicates or corrupted progress payload",
+          "observed": "GET /api/progress returned a single installing-droid completion entry (slug count for installing-droid = 1)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-009-consistent-final-state.png"
+        ],
+        "consoleErrors": "none",
+        "storage": "localStorage contained no corrupted progress blob; API progress payload was valid JSON with unique entries only",
+        "storageInspection": "{\"status\":200,\"totalEntries\":1,\"slugCounts\":{\"installing-droid\":1},\"progress\":{\"first-session\":[{\"lessonId\":433,\"slug\":\"installing-droid\",\"title\":\"Installing Droid\",\"completedAt\":\"2026-04-07 02:55:25\"}]}}"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-010",
+      "title": "Stale lesson slugs excluded from progress counts",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inject stale slug into localStorage progress blob",
+          "expected": "Stale slug present in stored client data",
+          "observed": "localStorage dlc-progress set to {first-session:[installing-droid, stale-lesson-slug-xyz]}"
+        },
+        {
+          "action": "Open /profile and inspect First Session count",
+          "expected": "Only valid lessons are counted",
+          "observed": "First Session remained 1/6 (17%), stale slug not counted"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-010-correct-count.png"
+        ],
+        "consoleErrors": "none",
+        "storageInspection": "localStorage value set during test: {\"first-session\":[\"installing-droid\",\"stale-lesson-slug-xyz\"]}; UI count remained 1/6"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-012",
+      "title": "Progress data persists in database and survives full page reload",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Mark 3 lessons complete while authenticated (installing-droid, login-and-ui-tour, your-first-command)",
+          "expected": "Three completions saved and reflected in sidebar",
+          "observed": "Sidebar showed First Session 3/6 with all three lessons marked Completed"
+        },
+        {
+          "action": "Hard refresh and revisit lesson pages",
+          "expected": "All 3 lessons still Completed after reload",
+          "observed": "All three lesson pages retained Completed ✓ state after hard refresh"
+        },
+        {
+          "action": "Open /profile",
+          "expected": "Profile progress bars reflect the 3 completions",
+          "observed": "Profile showed First Session 3/6 lessons (50%)"
+        },
+        {
+          "action": "Clear localStorage and hard refresh profile",
+          "expected": "Progress persists because source of truth is DB/API",
+          "observed": "After localStorage.clear() and hard refresh, profile still showed First Session 3/6"
+        },
+        {
+          "action": "Fetch GET /api/progress",
+          "expected": "API returns the 3 completed slugs",
+          "observed": "GET /api/progress returned 200 with completions: first-session/installing-droid, first-session/login-and-ui-tour, first-session/your-first-command"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-012-persisted-after-refresh.png",
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-012-profile-progress-intact.png",
+          "content-progress-migration/progress-advanced/VAL-PROGRESS-012-after-localstorage-clear-refresh.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/progress -> 200 with 3 completions: [first-session/installing-droid, first-session/login-and-ui-tour, first-session/your-first-command]"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Uncompleting a lesson via the lesson-page completion toggle did not persist during the 27/27 scenario, so badge-revoke step for VAL-PROGRESS-007 required API-level DELETE via agent-browser eval to continue the lifecycle check.",
+      "resolved": true,
+      "resolution": "Used authenticated DELETE /api/progress/{lessonId} from browser context to revoke a single completion, then re-earned via POST /api/progress.",
+      "affectedAssertions": [
+        "VAL-PROGRESS-007"
+      ]
+    },
+    {
+      "description": "agent-browser storage local output did not provide key values in this session.",
+      "resolved": true,
+      "resolution": "Used agent-browser eval(localStorage.getItem(...)) and GET /api/progress responses for storage inspection evidence.",
+      "affectedAssertions": [
+        "VAL-PROGRESS-009",
+        "VAL-PROGRESS-010",
+        "VAL-PROGRESS-012"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions: 4 passed (VAL-PROGRESS-008/009/010/012) and 1 failed (VAL-PROGRESS-007, confetti replayed on profile revisit after initial celebration)."
+}
