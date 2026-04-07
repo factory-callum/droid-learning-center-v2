@@ -185,6 +185,109 @@ describe("parseMarkdown", () => {
       expect(callouts).toHaveLength(1);
       expect(callouts[0].calloutType).toBe("info");
     });
+
+    it("does NOT classify blockquote starting with 'warning' (no brackets) as callout type", () => {
+      const md = "# Title\n\n> warning about something important.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      // Should be treated as a plain blockquote → info callout, not a "warning" callout
+      expect(callouts[0].calloutType).toBe("info");
+      expect(callouts[0].text).toContain("warning about something important");
+    });
+
+    it("does NOT classify blockquote starting with 'tip' (no brackets) as tip callout", () => {
+      const md = "# Title\n\n> tip of the iceberg is visible.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      expect(callouts[0].calloutType).toBe("info");
+      expect(callouts[0].text).toContain("tip of the iceberg");
+    });
+
+    it("does NOT classify blockquote starting with 'info' (no brackets) as info-typed callout", () => {
+      const md = "# Title\n\n> info about this topic is scarce.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      // Even though the default for plain blockquotes is "info", the text should be the full line
+      expect(callouts[0].calloutType).toBe("info");
+      expect(callouts[0].text).toContain("info about this topic");
+    });
+
+    it("correctly parses blockquote with explicit [warning] bracket syntax", () => {
+      const md = "# Title\n\n> [warning] Do not run this in production.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      expect(callouts[0].calloutType).toBe("warning");
+      expect(callouts[0].text).toContain("Do not run this in production");
+    });
+  });
+
+  describe("paragraph callout regression - plain prose not misclassified", () => {
+    it("does NOT classify paragraph starting with 'warning' as a callout", () => {
+      const md = "# Title\n\nwarning signs were everywhere in the codebase.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(0);
+      const paras = result.sections.filter((b) => b.type === "paragraph");
+      expect(paras.some((p) => p.text?.includes("warning signs"))).toBe(true);
+    });
+
+    it("does NOT classify paragraph starting with 'info' as a callout", () => {
+      const md = "# Title\n\ninfo about the deployment process is critical.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(0);
+      const paras = result.sections.filter((b) => b.type === "paragraph");
+      expect(paras.some((p) => p.text?.includes("info about the deployment"))).toBe(true);
+    });
+
+    it("does NOT classify paragraph starting with 'tip' as a callout", () => {
+      const md = "# Title\n\ntip your waiter generously when visiting restaurants.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(0);
+      const paras = result.sections.filter((b) => b.type === "paragraph");
+      expect(paras.some((p) => p.text?.includes("tip your waiter"))).toBe(true);
+    });
+
+    it("does NOT classify paragraph starting with 'try' as a callout", () => {
+      const md = "# Title\n\ntry running the command with sudo if it fails.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(0);
+      const paras = result.sections.filter((b) => b.type === "paragraph");
+      expect(paras.some((p) => p.text?.includes("try running the command"))).toBe(true);
+    });
+
+    it("still correctly classifies paragraph with [tip] bracket syntax as callout", () => {
+      const md = "# Title\n\n[tip] Use keyboard shortcuts for faster navigation.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      expect(callouts[0].calloutType).toBe("tip");
+      expect(callouts[0].text).toContain("keyboard shortcuts");
+    });
+
+    it("still correctly classifies paragraph with [info] bracket syntax as callout", () => {
+      const md = "# Title\n\n[info] This feature was added in version 2.0.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      expect(callouts[0].calloutType).toBe("info");
+      expect(callouts[0].text).toContain("This feature was added");
+    });
+
+    it("still correctly classifies paragraph with [warning] bracket syntax as callout", () => {
+      const md = "# Title\n\n[warning] Do not run this in production.";
+      const result = parseMarkdown(md);
+      const callouts = result.sections.filter((b) => b.type === "callout");
+      expect(callouts).toHaveLength(1);
+      expect(callouts[0].calloutType).toBe("warning");
+      expect(callouts[0].text).toContain("Do not run this in production");
+    });
   });
 
   describe("quiz blocks", () => {

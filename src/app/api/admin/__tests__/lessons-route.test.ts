@@ -269,6 +269,104 @@ describe("POST /api/admin/lessons", () => {
     expect(quizRows[0].correct_index).toBe(1);
   });
 
+  it("returns 400 for non-string description", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      description: 123,
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("Description");
+  });
+
+  it("returns 400 for negative duration", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      duration: -5,
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("Duration");
+  });
+
+  it("returns 400 for non-number duration", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      duration: "five",
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("Duration");
+  });
+
+  it("returns 400 for non-array quizzes", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      quizzes: "not-an-array",
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("Quizzes");
+  });
+
+  it("returns 400 for quiz with missing question", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      quizzes: [{ options: ["a", "b"], correctIndex: 0, explanation: "" }],
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("question");
+  });
+
+  it("returns 400 for quiz with empty options", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      quizzes: [{ question: "Q?", options: [], correctIndex: 0, explanation: "" }],
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("options");
+  });
+
+  it("returns 400 for quiz with out-of-range correctIndex", async () => {
+    const req = createJsonRequest({
+      title: "Test",
+      slug: "test",
+      trackId: 1,
+      content: [],
+      quizzes: [{ question: "Q?", options: ["a", "b"], correctIndex: 5, explanation: "" }],
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("correctIndex");
+  });
+
   it("auto-assigns next order number", async () => {
     // Create first lesson
     const req1 = createJsonRequest({

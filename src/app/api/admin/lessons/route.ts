@@ -70,6 +70,52 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Validate optional fields
+  if (body.description !== undefined && typeof body.description !== "string") {
+    return Response.json(
+      { error: "Description must be a string." },
+      { status: 400 }
+    );
+  }
+
+  if (body.duration !== undefined && (typeof body.duration !== "number" || !Number.isFinite(body.duration) || body.duration < 0)) {
+    return Response.json(
+      { error: "Duration must be a non-negative number." },
+      { status: 400 }
+    );
+  }
+
+  if (body.quizzes !== undefined) {
+    if (!Array.isArray(body.quizzes)) {
+      return Response.json(
+        { error: "Quizzes must be an array." },
+        { status: 400 }
+      );
+    }
+
+    for (let i = 0; i < body.quizzes.length; i++) {
+      const quiz = body.quizzes[i];
+      if (!quiz || typeof quiz.question !== "string" || !quiz.question.trim()) {
+        return Response.json(
+          { error: `Quiz at index ${i} must have a question string.` },
+          { status: 400 }
+        );
+      }
+      if (!Array.isArray(quiz.options) || quiz.options.length === 0) {
+        return Response.json(
+          { error: `Quiz at index ${i} must have a non-empty options array.` },
+          { status: 400 }
+        );
+      }
+      if (typeof quiz.correctIndex !== "number" || quiz.correctIndex < 0 || quiz.correctIndex >= quiz.options.length) {
+        return Response.json(
+          { error: `Quiz at index ${i} has an invalid correctIndex.` },
+          { status: 400 }
+        );
+      }
+    }
+  }
+
   // Verify track exists
   const track = db
     .select({ id: tracks.id })

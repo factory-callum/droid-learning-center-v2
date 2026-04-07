@@ -218,7 +218,7 @@ export function parseMarkdown(content: string): ParsedDocument {
     if (node.type === "blockquote") {
       const bqText = serializeChildren(node.children as Content[]);
       const calloutMatch = bqText.match(
-        /^\[?(tip|warning|info|try)\]?\s*([\s\S]*)/i
+        /^\[(tip|warning|info|try)\]\s*([\s\S]*)/i
       );
       if (calloutMatch) {
         blocks.push({
@@ -259,7 +259,7 @@ export function parseMarkdown(content: string): ParsedDocument {
 
         // Check for callout syntax: [tip] ..., [warning] ..., [info] ...
         const calloutMatch = paraText.match(
-          /^\[?(tip|warning|info|try)\]?\s+([\s\S]*)/i
+          /^\[(tip|warning|info|try)\]\s+([\s\S]*)/i
         );
         if (calloutMatch) {
           blocks.push({
