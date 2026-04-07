@@ -102,6 +102,26 @@ describe("ContentRenderer", () => {
     expect(screen.getByLabelText("Copy code")).toBeInTheDocument();
   });
 
+  it("renders code blocks with language class on code element", () => {
+    const content: ContentBlock[] = [
+      { type: "code", language: "typescript", code: "const x = 42;" },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    const codeEl = container.querySelector("code");
+    expect(codeEl).toBeInTheDocument();
+    expect(codeEl).toHaveClass("language-typescript");
+  });
+
+  it("renders code blocks without language class when no language specified", () => {
+    const content: ContentBlock[] = [
+      { type: "code", code: "echo hello" },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    const codeEl = container.querySelector("code");
+    expect(codeEl).toBeInTheDocument();
+    expect(codeEl?.className).toBe("");
+  });
+
   it("renders quiz components with interactive behavior", async () => {
     const user = userEvent.setup();
     const content: ContentBlock[] = [

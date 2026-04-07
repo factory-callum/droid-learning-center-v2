@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore, useReducer, useState } from "react";
+import { useEffect, useSyncExternalStore, useReducer, useState, useRef } from "react";
 import {
   getTrackProgressFromSnapshot,
   subscribeProgress,
@@ -107,6 +107,9 @@ export default function ProfilePage() {
   const [tracks, setTracks] = useState<TrackInfo[]>([]);
   const [tracksLoaded, setTracksLoaded] = useState(false);
   const [tracksError, setTracksError] = useState<string | null>(null);
+  /** Whether the initial progress load has completed (for cross-visit revocation check). */
+  const [progressInitialized, setProgressInitialized] = useState(false);
+  const crossVisitCheckDone = useRef(false);
 
   // Subscribe to progress changes so badges and bars re-render reactively.
   const progressSnapshot = useSyncExternalStore(
@@ -200,6 +203,9 @@ export default function ProfilePage() {
         // Initialize progress from API
         if (!cancelled) {
           await initializeProgress();
+          if (!cancelled) {
+            setProgressInitialized(true);
+          }
         }
       } catch {
         // Network error — show error state
@@ -237,6 +243,23 @@ export default function ProfilePage() {
       localStorage.removeItem(CELEBRATION_SHOWN_KEY);
     }
   }, [celebration.showCelebration, celebration.prevWhisperer, celebration.wasEverEarned]);
+
+  // Cross-visit revocation: after progress is fully initialized from the API
+  // and badge state has been recomputed (via the reactive progressSnapshot),
+  // if the badge is NOT earned but the celebration flag is set from a previous
+  // visit, clear the flag so re-earning triggers confetti again.
+  // Runs only once per mount (crossVisitCheckDone ref prevents re-runs).
+  useEffect(() => {
+    if (!progressInitialized || crossVisitCheckDone.current) return;
+    crossVisitCheckDone.current = true;
+
+    if (!badgeStates.droidWhisperer) {
+      const flagSet = localStorage.getItem(CELEBRATION_SHOWN_KEY) === "true";
+      if (flagSet) {
+        localStorage.removeItem(CELEBRATION_SHOWN_KEY);
+      }
+    }
+  }, [progressInitialized, badgeStates.droidWhisperer]);
 
   // Auth gate: redirect unauthenticated users (wait for loading to finish)
   useEffect(() => {

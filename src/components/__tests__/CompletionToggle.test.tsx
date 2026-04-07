@@ -12,6 +12,19 @@ import {
   _testMarkComplete,
 } from "@/lib/progress";
 
+// Mock auth — default to authenticated
+let mockIsAuthenticated = true;
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({
+    user: mockIsAuthenticated ? { name: "alice", email: "alice@example.com" } : null,
+    isAuthenticated: mockIsAuthenticated,
+    loading: false,
+    login: vi.fn(),
+    loginSSO: vi.fn(),
+    logout: vi.fn(),
+  }),
+}));
+
 /**
  * Track lessons fixture for test setup.
  */
@@ -90,6 +103,7 @@ describe("CompletionToggle", () => {
     _testReset();
     setTrackLessonsFromSidebarData(sidebarTracks);
     mockFetchForProgress();
+    mockIsAuthenticated = true;
   });
 
   it("renders 'Mark as Complete' button for an incomplete lesson", () => {
@@ -281,5 +295,89 @@ describe("CompletionToggle", () => {
 
     const button = screen.getByRole("button");
     expect(button).toHaveAttribute("type", "button");
+  });
+
+  // =========================================================================
+  // Unauthenticated state (VAL-CROSS-001)
+  // =========================================================================
+
+  describe("unauthenticated user", () => {
+    beforeEach(() => {
+      mockIsAuthenticated = false;
+    });
+
+    it("shows login prompt when unauthenticated user clicks Mark as Complete", async () => {
+      const user = userEvent.setup();
+      render(
+        <CompletionToggle
+          trackSlug="first-session"
+          lessonSlug="installing-droid"
+        />,
+      );
+
+      await user.click(screen.getByRole("button"));
+
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(screen.getByText("Log in to track progress")).toBeInTheDocument();
+    });
+
+    it("shows a link to login page in the prompt", async () => {
+      const user = userEvent.setup();
+      render(
+        <CompletionToggle
+          trackSlug="first-session"
+          lessonSlug="installing-droid"
+        />,
+      );
+
+      await user.click(screen.getByRole("button"));
+
+      const loginLink = screen.getByText("Go to Login");
+      expect(loginLink).toBeInTheDocument();
+      expect(loginLink.closest("a")).toHaveAttribute("href", "/login");
+    });
+
+    it("does not call API when unauthenticated", async () => {
+      const user = userEvent.setup();
+      render(
+        <CompletionToggle
+          trackSlug="first-session"
+          lessonSlug="installing-droid"
+        />,
+      );
+
+      await user.click(screen.getByRole("button"));
+
+      // fetch should not be called for progress
+      const calls = (fetch as ReturnType<typeof vi.fn>).mock.calls as Array<
+        [string | URL | Request, RequestInit?]
+      >;
+      const progressCalls = calls.filter((c) => {
+        const url =
+          typeof c[0] === "string"
+            ? c[0]
+            : c[0] instanceof URL
+              ? c[0].href
+              : (c[0] as Request).url;
+        return url === "/api/progress";
+      });
+      expect(progressCalls).toHaveLength(0);
+    });
+
+    it("dismisses login prompt when dismiss button is clicked", async () => {
+      const user = userEvent.setup();
+      render(
+        <CompletionToggle
+          trackSlug="first-session"
+          lessonSlug="installing-droid"
+        />,
+      );
+
+      await user.click(screen.getByRole("button"));
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+
+      await user.click(screen.getByLabelText("Dismiss login prompt"));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
   });
 });

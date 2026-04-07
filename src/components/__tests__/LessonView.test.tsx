@@ -25,6 +25,17 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({
+    user: { name: "alice", email: "alice@example.com" },
+    isAuthenticated: true,
+    loading: false,
+    login: vi.fn(),
+    loginSSO: vi.fn(),
+    logout: vi.fn(),
+  }),
+}));
+
 import { LessonView } from "@/components/LessonView";
 
 // ---------------------------------------------------------------------------

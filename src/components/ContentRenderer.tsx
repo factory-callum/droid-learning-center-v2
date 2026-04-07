@@ -90,7 +90,9 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
       return (
         <CodeBlock language={block.language}>
           <pre>
-            <code>{block.code}</code>
+            <code className={block.language ? `language-${block.language}` : undefined}>
+              {block.code}
+            </code>
           </pre>
         </CodeBlock>
       );
