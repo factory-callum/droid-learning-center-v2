@@ -1,8 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { LessonSidebar } from "@/components/LessonSidebar";
 import { LessonView } from "@/components/LessonView";
 import { LoginGate } from "@/components/LoginGate";
+import {
+  initializeProgress,
+  setTrackLessonsFromSidebarData,
+} from "@/lib/progress";
 import type { SidebarTrack } from "@/types";
 import type { ReactNode } from "react";
 
@@ -41,6 +46,7 @@ interface LessonPageClientProps {
  *
  * Wraps content in LoginGate for tracks that require authentication (tracks 3-5).
  * Provides the sidebar + LessonView layout.
+ * Initializes the progress store with track/lesson data from the server.
  */
 export function LessonPageClient({
   track,
@@ -51,6 +57,12 @@ export function LessonPageClient({
   sidebarTracks,
   children,
 }: LessonPageClientProps) {
+  // Initialize the progress store with sidebar data so we know track totals
+  useEffect(() => {
+    setTrackLessonsFromSidebarData(sidebarTracks);
+    initializeProgress();
+  }, [sidebarTracks]);
+
   const content = (
     <div className="flex flex-1">
       <LessonSidebar sidebarTracks={sidebarTracks} />

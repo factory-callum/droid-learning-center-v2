@@ -32,7 +32,11 @@ vi.mock("next/link", () => ({
 }));
 
 import { LessonSidebar } from "@/components/LessonSidebar";
-import { markLessonComplete } from "@/lib/progress";
+import {
+  setTrackLessonsFromSidebarData,
+  _testReset,
+  _testMarkComplete,
+} from "@/lib/progress";
 import type { SidebarTrack } from "@/types";
 
 /**
@@ -102,7 +106,8 @@ const sidebarTracks: SidebarTrack[] = [
 describe("LessonSidebar", () => {
   beforeEach(() => {
     mockPathname.mockReturnValue("/tracks/first-session/installing-droid");
-    window.localStorage.removeItem("dlc-progress");
+    _testReset();
+    setTrackLessonsFromSidebarData(sidebarTracks);
   });
 
   // =========================================================================
@@ -163,7 +168,7 @@ describe("LessonSidebar", () => {
   });
 
   it("shows checkmarks for completed lessons", () => {
-    markLessonComplete("first-session", "installing-droid");
+    _testMarkComplete("first-session", "installing-droid");
     render(<LessonSidebar sidebarTracks={sidebarTracks} />);
     const completedIndicator = screen.getByLabelText("Completed");
     expect(completedIndicator).toBeInTheDocument();
@@ -183,7 +188,7 @@ describe("LessonSidebar", () => {
   });
 
   it("shows 1/6 after completing one lesson", () => {
-    markLessonComplete("first-session", "installing-droid");
+    _testMarkComplete("first-session", "installing-droid");
     render(<LessonSidebar sidebarTracks={sidebarTracks} />);
     // First Session should now show "1/6"
     const oneOfSix = screen.getAllByText("1/6");

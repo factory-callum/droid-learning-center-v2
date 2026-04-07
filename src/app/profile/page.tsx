@@ -2,13 +2,14 @@
 
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore, useReducer } from "react";
-import { getAllTracks } from "@/content/tracks";
+import { useEffect, useSyncExternalStore, useReducer, useState } from "react";
 import {
   getTrackProgressFromSnapshot,
   subscribeProgress,
   getProgressSnapshot,
   getProgressServerSnapshot,
+  initializeProgress,
+  setTrackLessonsFromSidebarData,
 } from "@/lib/progress";
 import { getAllBadgeStatesFromSnapshot } from "@/lib/badges";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -23,6 +24,17 @@ const TRACK_BADGE_LABELS: Record<string, string> = {
   customization: "Customization & Automation",
   "scaling-up": "Scaling Up",
 };
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+interface TrackInfo {
+  slug: string;
+  title: string;
+  lessonCount: number;
+  lessons?: Array<{ slug: string }>;
+}
 
 // ---------------------------------------------------------------------------
 // Celebration state management via useReducer (avoids setState-in-effect lint)
@@ -42,12 +54,6 @@ type CelebrationAction =
 
 /**
  * Pure reducer — NO localStorage reads or writes.
- *
- * React 18 StrictMode double-invokes reducers; side-effects here would cause
- * the first invocation to write `celebration-shown=true` and the second
- * (which React actually uses) to read that flag and skip celebration.
- *
- * localStorage syncing is handled by a dedicated useEffect below.
  */
 function celebrationReducer(
   state: CelebrationState,
@@ -55,8 +61,6 @@ function celebrationReducer(
 ): CelebrationState {
   switch (action.type) {
     case "check": {
-      // First mount: prevWhisperer is null. If the badge is already earned
-      // and we haven't shown the celebration before, trigger it now.
       const isFirstCheck = state.prevWhisperer === null;
       if (isFirstCheck) {
         const shouldCelebrate = action.currentlyEarned && !action.alreadyShown;
@@ -66,7 +70,6 @@ function celebrationReducer(
         };
       }
 
-      // Subsequent updates: standard locked→unlocked transition.
       const wasLocked = state.prevWhisperer === false;
       const justEarned = wasLocked && action.currentlyEarned;
       return {
@@ -84,13 +87,17 @@ function celebrationReducer(
  * the Droid Whisperer badge. Auth-gated: unauthenticated users redirect
  * to /login.
  *
- * Badge states are derived from progress data in localStorage (not stored
- * separately). The Droid Whisperer badge triggers a confetti celebration
- * on transition from locked → unlocked.
+ * Progress and badge states are derived from API-backed progress data.
+ * The Droid Whisperer badge triggers a confetti celebration on transition
+ * from locked → unlocked.
  */
 export default function ProfilePage() {
   const { user, isAuthenticated, loading } = useAuth();
   const router = useRouter();
+
+  // Track data fetched from the content API
+  const [tracks, setTracks] = useState<TrackInfo[]>([]);
+  const [tracksLoaded, setTracksLoaded] = useState(false);
 
   // Subscribe to progress changes so badges and bars re-render reactively.
   const progressSnapshot = useSyncExternalStore(
@@ -104,12 +111,93 @@ export default function ProfilePage() {
     showCelebration: false,
     prevWhisperer: null,
   });
+
   // Derive badge states from the progress snapshot.
   const badgeStates = getAllBadgeStatesFromSnapshot(progressSnapshot);
 
+  // Fetch tracks data from API and initialize progress
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let cancelled = false;
+
+    async function loadData() {
+      try {
+        // Fetch all tracks to get titles and lesson counts
+        const tracksRes = await fetch("/api/tracks", {
+          credentials: "include",
+        });
+        if (tracksRes.ok && !cancelled) {
+          const tracksData = await tracksRes.json();
+          const allTracks: TrackInfo[] = (
+            tracksData.tracks ?? tracksData ?? []
+          ).map(
+            (t: {
+              slug: string;
+              title: string;
+              lessonCount: number;
+            }) => ({
+              slug: t.slug,
+              title: t.title,
+              lessonCount: t.lessonCount,
+            }),
+          );
+          setTracks(allTracks);
+
+          // Fetch lessons for each track to get slugs (for stale slug filtering)
+          const tracksWithLessons: Array<{
+            slug: string;
+            lessons: Array<{ slug: string }>;
+          }> = [];
+
+          await Promise.all(
+            allTracks.map(async (track) => {
+              try {
+                const trackRes = await fetch(`/api/tracks/${track.slug}`, {
+                  credentials: "include",
+                });
+                if (trackRes.ok) {
+                  const trackData = await trackRes.json();
+                  const lessons = trackData.track?.lessons ?? trackData.lessons ?? [];
+                  tracksWithLessons.push({
+                    slug: track.slug,
+                    lessons: lessons.map((l: { slug: string }) => ({
+                      slug: l.slug,
+                    })),
+                  });
+                }
+              } catch {
+                // Ignore per-track errors
+              }
+            }),
+          );
+
+          if (!cancelled) {
+            setTrackLessonsFromSidebarData(tracksWithLessons);
+            setTracksLoaded(true);
+          }
+        }
+
+        // Initialize progress from API
+        if (!cancelled) {
+          await initializeProgress();
+        }
+      } catch {
+        // Network error — show empty state
+        if (!cancelled) {
+          setTracksLoaded(true);
+        }
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated]);
+
   // Check for Droid Whisperer transition on each progress change.
-  // useReducer dispatch is stable and safe within effects.
-  // localStorage is read HERE (outside the reducer) to keep the reducer pure.
   useEffect(() => {
     const currentlyEarned = badgeStates.droidWhisperer;
     const alreadyShown =
@@ -118,15 +206,8 @@ export default function ProfilePage() {
   }, [badgeStates.droidWhisperer, dispatchCelebration]);
 
   // Sync localStorage based on celebration state changes:
-  // - Clear flag when badge is revoked (so re-earning can trigger again).
-  // Note: The celebration-shown flag is written when confetti completes
-  // (in the onComplete handler below), NOT when showCelebration turns true.
-  // This avoids a StrictMode race: React double-mounts the component, and
-  // writing the flag on the first mount would cause the second mount to
-  // read alreadyShown=true and skip the celebration entirely.
   useEffect(() => {
     if (!celebration.showCelebration && celebration.prevWhisperer === false) {
-      // Badge was revoked — clear the flag so re-earning can trigger again.
       localStorage.removeItem(CELEBRATION_SHOWN_KEY);
     }
   }, [celebration.showCelebration, celebration.prevWhisperer]);
@@ -148,8 +229,6 @@ export default function ProfilePage() {
       </div>
     );
   }
-
-  const tracks = getAllTracks();
 
   return (
     <>
@@ -186,29 +265,38 @@ export default function ProfilePage() {
               Track Progress
             </h2>
             <div className="space-y-4">
-              {tracks.map((track) => {
-                const progress = getTrackProgressFromSnapshot(
-                  track.slug,
-                  progressSnapshot,
-                );
-                return (
-                  <div
-                    key={track.slug}
-                    className="rounded-md border border-dashed border-neutral-800 bg-dark-base-secondary p-4"
-                  >
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-sm font-semibold text-neutral-200">
-                        {track.title}
-                      </span>
-                      <span className="font-mono text-xs text-neutral-500">
-                        {progress.completed}/{progress.total} lessons ·{" "}
-                        {progress.percent}%
-                      </span>
+              {!tracksLoaded ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-700 border-t-accent-100" />
+                  <span className="ml-3 font-mono text-sm text-neutral-400">
+                    Loading progress…
+                  </span>
+                </div>
+              ) : (
+                tracks.map((track) => {
+                  const progress = getTrackProgressFromSnapshot(
+                    track.slug,
+                    progressSnapshot,
+                  );
+                  return (
+                    <div
+                      key={track.slug}
+                      className="rounded-md border border-dashed border-neutral-800 bg-dark-base-secondary p-4"
+                    >
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="font-mono text-sm font-semibold text-neutral-200">
+                          {track.title}
+                        </span>
+                        <span className="font-mono text-xs text-neutral-500">
+                          {progress.completed}/{progress.total} lessons ·{" "}
+                          {progress.percent}%
+                        </span>
+                      </div>
+                      <ProgressBar percent={progress.percent} size="sm" />
                     </div>
-                    <ProgressBar percent={progress.percent} size="sm" />
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </section>
 

@@ -8,13 +8,74 @@ import {
   getAllBadgeStates,
 } from "@/lib/badges";
 import {
-  markLessonComplete,
-  markLessonIncomplete,
+  setTrackLessonsFromSidebarData,
+  _testReset,
+  _testMarkComplete,
+  _testMarkIncomplete,
 } from "@/lib/progress";
+
+/**
+ * Track lessons fixture — mirrors the canonical structure.
+ */
+const sidebarTracks = [
+  {
+    slug: "first-session",
+    lessons: [
+      { slug: "installing-droid" },
+      { slug: "login-and-ui-tour" },
+      { slug: "your-first-command" },
+      { slug: "keyboard-shortcuts" },
+      { slug: "settings-and-preferences" },
+      { slug: "slash-commands" },
+    ],
+  },
+  {
+    slug: "project-setup",
+    lessons: [
+      { slug: "agents-md" },
+      { slug: "choosing-models" },
+      { slug: "reasoning-effort" },
+      { slug: "ide-plugin" },
+      { slug: "code-review" },
+    ],
+  },
+  {
+    slug: "daily-workflow",
+    lessons: [
+      { slug: "effective-prompting" },
+      { slug: "context-management" },
+      { slug: "specification-mode" },
+      { slug: "auto-run" },
+      { slug: "working-with-tests" },
+      { slug: "debugging-with-droid" },
+    ],
+  },
+  {
+    slug: "customization",
+    lessons: [
+      { slug: "custom-droids" },
+      { slug: "skills" },
+      { slug: "hooks" },
+      { slug: "headless-droid" },
+      { slug: "mcp-basics" },
+    ],
+  },
+  {
+    slug: "scaling-up",
+    lessons: [
+      { slug: "agent-readiness" },
+      { slug: "large-features" },
+      { slug: "multi-phase-implementation" },
+      { slug: "missions-overview" },
+      { slug: "mission-control" },
+    ],
+  },
+];
 
 describe("badges", () => {
   beforeEach(() => {
-    window.localStorage.removeItem("dlc-progress");
+    _testReset();
+    setTrackLessonsFromSidebarData(sidebarTracks);
   });
 
   // -------------------------------------------------------------------------
@@ -22,7 +83,7 @@ describe("badges", () => {
   // -------------------------------------------------------------------------
   function completeTrack(trackSlug: string, lessonSlugs: string[]): void {
     for (const slug of lessonSlugs) {
-      markLessonComplete(trackSlug, slug);
+      _testMarkComplete(trackSlug, slug);
     }
   }
 
@@ -81,8 +142,8 @@ describe("badges", () => {
     });
 
     it("returns false when only some lessons are completed", () => {
-      markLessonComplete("first-session", "installing-droid");
-      markLessonComplete("first-session", "login-and-ui-tour");
+      _testMarkComplete("first-session", "installing-droid");
+      _testMarkComplete("first-session", "login-and-ui-tour");
       expect(isTrackBadgeEarned("first-session")).toBe(false);
     });
 
@@ -105,16 +166,16 @@ describe("badges", () => {
       completeTrack("first-session", track1Lessons);
       expect(isTrackBadgeEarned("first-session")).toBe(true);
 
-      markLessonIncomplete("first-session", "installing-droid");
+      _testMarkIncomplete("first-session", "installing-droid");
       expect(isTrackBadgeEarned("first-session")).toBe(false);
     });
 
     it("badge is re-earned when the lesson is completed again", () => {
       completeTrack("first-session", track1Lessons);
-      markLessonIncomplete("first-session", "installing-droid");
+      _testMarkIncomplete("first-session", "installing-droid");
       expect(isTrackBadgeEarned("first-session")).toBe(false);
 
-      markLessonComplete("first-session", "installing-droid");
+      _testMarkComplete("first-session", "installing-droid");
       expect(isTrackBadgeEarned("first-session")).toBe(true);
     });
 
@@ -151,10 +212,10 @@ describe("badges", () => {
       completeTrack("project-setup", track2Lessons);
       completeTrack("daily-workflow", track3Lessons);
       completeTrack("customization", track4Lessons);
-      markLessonComplete("scaling-up", "agent-readiness");
-      markLessonComplete("scaling-up", "large-features");
-      markLessonComplete("scaling-up", "multi-phase-implementation");
-      markLessonComplete("scaling-up", "missions-overview");
+      _testMarkComplete("scaling-up", "agent-readiness");
+      _testMarkComplete("scaling-up", "large-features");
+      _testMarkComplete("scaling-up", "multi-phase-implementation");
+      _testMarkComplete("scaling-up", "missions-overview");
       // 26 lessons complete, 1 missing
       expect(isDroidWhispererEarned()).toBe(false);
     });
@@ -168,7 +229,7 @@ describe("badges", () => {
       completeAllLessons();
       expect(isDroidWhispererEarned()).toBe(true);
 
-      markLessonIncomplete("first-session", "installing-droid");
+      _testMarkIncomplete("first-session", "installing-droid");
       expect(isDroidWhispererEarned()).toBe(false);
     });
 
@@ -176,16 +237,16 @@ describe("badges", () => {
       completeAllLessons();
       expect(isDroidWhispererEarned()).toBe(true);
 
-      markLessonIncomplete("customization", "hooks");
+      _testMarkIncomplete("customization", "hooks");
       expect(isDroidWhispererEarned()).toBe(false);
     });
 
     it("is re-earned when uncompleted lesson is completed again", () => {
       completeAllLessons();
-      markLessonIncomplete("scaling-up", "mission-control");
+      _testMarkIncomplete("scaling-up", "mission-control");
       expect(isDroidWhispererEarned()).toBe(false);
 
-      markLessonComplete("scaling-up", "mission-control");
+      _testMarkComplete("scaling-up", "mission-control");
       expect(isDroidWhispererEarned()).toBe(true);
     });
   });
@@ -253,7 +314,7 @@ describe("badges", () => {
       expect(states.trackBadges["first-session"]).toBe(true);
       expect(states.droidWhisperer).toBe(true);
 
-      markLessonIncomplete("first-session", "installing-droid");
+      _testMarkIncomplete("first-session", "installing-droid");
       states = getAllBadgeStates();
       expect(states.trackBadges["first-session"]).toBe(false);
       expect(states.droidWhisperer).toBe(false);
@@ -270,15 +331,11 @@ describe("badges", () => {
       expect(states.trackBadges["daily-workflow"]).toBe(true);
       expect(states.droidWhisperer).toBe(true);
 
-      // Uncomplete a lesson in Track 3
-      markLessonIncomplete("daily-workflow", "specification-mode");
+      _testMarkIncomplete("daily-workflow", "specification-mode");
       states = getAllBadgeStates();
 
-      // Track 3 badge should be revoked
       expect(states.trackBadges["daily-workflow"]).toBe(false);
-      // Droid Whisperer should be revoked
       expect(states.droidWhisperer).toBe(false);
-      // All other track badges should remain
       expect(states.trackBadges["first-session"]).toBe(true);
       expect(states.trackBadges["project-setup"]).toBe(true);
       expect(states.trackBadges["customization"]).toBe(true);
@@ -287,13 +344,13 @@ describe("badges", () => {
 
     it("Track 3 badge is re-earned after re-completing the uncompleted lesson", () => {
       completeAllLessons();
-      markLessonIncomplete("daily-workflow", "auto-run");
+      _testMarkIncomplete("daily-workflow", "auto-run");
 
       let states = getAllBadgeStates();
       expect(states.trackBadges["daily-workflow"]).toBe(false);
       expect(states.droidWhisperer).toBe(false);
 
-      markLessonComplete("daily-workflow", "auto-run");
+      _testMarkComplete("daily-workflow", "auto-run");
       states = getAllBadgeStates();
       expect(states.trackBadges["daily-workflow"]).toBe(true);
       expect(states.droidWhisperer).toBe(true);

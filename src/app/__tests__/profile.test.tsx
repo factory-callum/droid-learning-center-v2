@@ -36,6 +36,8 @@ const mockGetTrackProgressFromSnapshot = vi.fn(
       percent: number;
     },
 );
+const mockInitializeProgress = vi.fn(async () => {});
+const mockSetTrackLessonsFromSidebarData = vi.fn();
 
 vi.mock("@/lib/progress", () => ({
   subscribeProgress: (cb: () => void) => mockSubscribeProgress(cb),
@@ -43,6 +45,9 @@ vi.mock("@/lib/progress", () => ({
   getProgressServerSnapshot: () => mockGetProgressServerSnapshot(),
   getTrackProgressFromSnapshot: (trackSlug: string, snapshot: string) =>
     mockGetTrackProgressFromSnapshot(trackSlug, snapshot),
+  initializeProgress: () => mockInitializeProgress(),
+  setTrackLessonsFromSidebarData: (...args: unknown[]) =>
+    mockSetTrackLessonsFromSidebarData(...args),
 }));
 
 // Mock badges
@@ -64,6 +69,48 @@ vi.mock("@/lib/badges", () => ({
 
 // Import after mocks
 import ProfilePage from "@/app/profile/page";
+
+/**
+ * Mock tracks API response for the profile page.
+ */
+const mockTracksResponse = [
+  { slug: "first-session", title: "First Session", lessonCount: 6 },
+  { slug: "project-setup", title: "Project Setup", lessonCount: 5 },
+  { slug: "daily-workflow", title: "Daily Workflow", lessonCount: 6 },
+  { slug: "customization", title: "Customization & Automation", lessonCount: 5 },
+  { slug: "scaling-up", title: "Scaling Up", lessonCount: 5 },
+];
+
+function mockFetchForProfile() {
+  globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+    if (url === "/api/tracks") {
+      return new Response(JSON.stringify({ tracks: mockTracksResponse }), {
+        status: 200,
+      });
+    }
+
+    if (url.startsWith("/api/tracks/")) {
+      const slug = url.split("/api/tracks/")[1];
+      const track = mockTracksResponse.find((t) => t.slug === slug);
+      if (track) {
+        const lessons = Array.from({ length: track.lessonCount }, (_, i) => ({
+          slug: `lesson-${i}`,
+          title: `Lesson ${i + 1}`,
+        }));
+        return new Response(JSON.stringify({ lessons }), { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    }
+
+    if (url === "/api/progress") {
+      return new Response(JSON.stringify({ progress: {} }), { status: 200 });
+    }
+
+    return new Response("{}", { status: 404 });
+  }) as typeof fetch;
+}
 
 describe("ProfilePage", () => {
   beforeEach(() => {
@@ -87,6 +134,7 @@ describe("ProfilePage", () => {
       total: 6,
       percent: 0,
     });
+    mockFetchForProfile();
   });
 
   afterEach(() => {
@@ -130,22 +178,28 @@ describe("ProfilePage", () => {
   // =========================================================================
 
   describe("user info", () => {
-    it("displays the user name", () => {
+    it("displays the user name", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      expect(screen.getByText("alice")).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(screen.getByText("alice")).toBeInTheDocument();
+      });
     });
 
-    it("displays the user email", () => {
+    it("displays the user email", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      expect(screen.getByText("alice@example.com")).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(screen.getByText("alice@example.com")).toBeInTheDocument();
+      });
     });
 
-    it("displays user initial in avatar", () => {
+    it("displays user initial in avatar", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      expect(screen.getByText("A")).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(screen.getByText("A")).toBeInTheDocument();
+      });
     });
   });
 
@@ -154,25 +208,28 @@ describe("ProfilePage", () => {
   // =========================================================================
 
   describe("progress bars", () => {
-    it("renders 5 progress bars (one per track)", () => {
+    it("renders 5 progress bars (one per track)", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      const progressBars = screen.getAllByRole("progressbar");
-      expect(progressBars).toHaveLength(5);
+      await vi.waitFor(() => {
+        const progressBars = screen.getAllByRole("progressbar");
+        expect(progressBars).toHaveLength(5);
+      });
     });
 
-    it("shows track titles for all 5 tracks", () => {
+    it("shows track titles for all 5 tracks", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      // Track names appear in both progress and badge sections, so use getAllByText
-      expect(screen.getAllByText("First Session").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText("Project Setup").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText("Daily Workflow").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText("Customization & Automation").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText("Scaling Up").length).toBeGreaterThanOrEqual(1);
+      await vi.waitFor(() => {
+        expect(screen.getAllByText("First Session").length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText("Project Setup").length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText("Daily Workflow").length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText("Customization & Automation").length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText("Scaling Up").length).toBeGreaterThanOrEqual(1);
+      });
     });
 
-    it("shows correct percentage for each track", () => {
+    it("shows correct percentage for each track", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetTrackProgressFromSnapshot.mockImplementation((trackSlug: string) => {
         if (trackSlug === "first-session")
@@ -182,8 +239,10 @@ describe("ProfilePage", () => {
         return { completed: 0, total: 6, percent: 0 };
       });
       render(<ProfilePage />);
-      expect(screen.getByText(/4\/6 lessons · 67%/)).toBeInTheDocument();
-      expect(screen.getByText(/5\/5 lessons · 100%/)).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(screen.getByText(/4\/6 lessons · 67%/)).toBeInTheDocument();
+        expect(screen.getByText(/5\/5 lessons · 100%/)).toBeInTheDocument();
+      });
     });
   });
 
@@ -192,49 +251,53 @@ describe("ProfilePage", () => {
   // =========================================================================
 
   describe("badges", () => {
-    it("renders 6 badges total (5 track + 1 Droid Whisperer)", () => {
+    it("renders 6 badges total (5 track + 1 Droid Whisperer)", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       const { container } = render(<ProfilePage />);
-      const badgeElements = container.querySelectorAll(
-        "[data-badge-state]",
-      );
-      expect(badgeElements).toHaveLength(6);
+      await vi.waitFor(() => {
+        const badgeElements = container.querySelectorAll("[data-badge-state]");
+        expect(badgeElements).toHaveLength(6);
+      });
     });
 
-    it("shows all 5 track badge labels", () => {
+    it("shows all 5 track badge labels", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      // Track badge labels
-      const badgeLabels = [
-        "First Session",
-        "Project Setup",
-        "Daily Workflow",
-        "Customization & Automation",
-        "Scaling Up",
-      ];
-      for (const label of badgeLabels) {
-        // May appear twice (once in progress, once in badge) — at least 1 match
-        const matches = screen.getAllByText(label);
-        expect(matches.length).toBeGreaterThanOrEqual(1);
-      }
+      await vi.waitFor(() => {
+        const badgeLabels = [
+          "First Session",
+          "Project Setup",
+          "Daily Workflow",
+          "Customization & Automation",
+          "Scaling Up",
+        ];
+        for (const label of badgeLabels) {
+          const matches = screen.getAllByText(label);
+          expect(matches.length).toBeGreaterThanOrEqual(1);
+        }
+      });
     });
 
-    it("shows the Droid Whisperer badge label", () => {
+    it("shows the Droid Whisperer badge label", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      expect(screen.getByText("Droid Whisperer")).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(screen.getByText("Droid Whisperer")).toBeInTheDocument();
+      });
     });
 
-    it("all badges are locked when no progress", () => {
+    it("all badges are locked when no progress", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       const { container } = render(<ProfilePage />);
-      const lockedBadges = container.querySelectorAll(
-        '[data-badge-state="locked"]',
-      );
-      expect(lockedBadges).toHaveLength(6);
+      await vi.waitFor(() => {
+        const lockedBadges = container.querySelectorAll(
+          '[data-badge-state="locked"]',
+        );
+        expect(lockedBadges).toHaveLength(6);
+      });
     });
 
-    it("shows unlocked badge when track is complete", () => {
+    it("shows unlocked badge when track is complete", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
@@ -247,17 +310,19 @@ describe("ProfilePage", () => {
         droidWhisperer: false,
       });
       const { container } = render(<ProfilePage />);
-      const unlockedBadges = container.querySelectorAll(
-        '[data-badge-state="unlocked"]',
-      );
-      expect(unlockedBadges).toHaveLength(1);
-      const lockedBadges = container.querySelectorAll(
-        '[data-badge-state="locked"]',
-      );
-      expect(lockedBadges).toHaveLength(5);
+      await vi.waitFor(() => {
+        const unlockedBadges = container.querySelectorAll(
+          '[data-badge-state="unlocked"]',
+        );
+        expect(unlockedBadges).toHaveLength(1);
+        const lockedBadges = container.querySelectorAll(
+          '[data-badge-state="locked"]',
+        );
+        expect(lockedBadges).toHaveLength(5);
+      });
     });
 
-    it("shows all badges unlocked including Droid Whisperer when all complete", () => {
+    it("shows all badges unlocked including Droid Whisperer when all complete", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
@@ -270,13 +335,15 @@ describe("ProfilePage", () => {
         droidWhisperer: true,
       });
       const { container } = render(<ProfilePage />);
-      const unlockedBadges = container.querySelectorAll(
-        '[data-badge-state="unlocked"]',
-      );
-      expect(unlockedBadges).toHaveLength(6);
+      await vi.waitFor(() => {
+        const unlockedBadges = container.querySelectorAll(
+          '[data-badge-state="unlocked"]',
+        );
+        expect(unlockedBadges).toHaveLength(6);
+      });
     });
 
-    it("shows congratulations message when Droid Whisperer is earned", () => {
+    it("shows congratulations message when Droid Whisperer is earned", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
@@ -289,21 +356,21 @@ describe("ProfilePage", () => {
         droidWhisperer: true,
       });
       render(<ProfilePage />);
-      expect(
-        screen.getByText(
-          /Congratulations! You've mastered all tracks/,
-        ),
-      ).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(
+          screen.getByText(/Congratulations! You've mastered all tracks/),
+        ).toBeInTheDocument();
+      });
     });
 
-    it("shows progress message when Droid Whisperer is not earned", () => {
+    it("shows progress message when Droid Whisperer is not earned", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      expect(
-        screen.getByText(
-          /Complete all 27 lessons across 5 tracks/,
-        ),
-      ).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(
+          screen.getByText(/Complete all 27 lessons across 5 tracks/),
+        ).toBeInTheDocument();
+      });
     });
   });
 
@@ -312,14 +379,14 @@ describe("ProfilePage", () => {
   // =========================================================================
 
   describe("page metadata", () => {
-    it("sets page title element", () => {
+    it("sets page title element", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       render(<ProfilePage />);
-      // Next.js <title> is rendered as a child in the DOM tree by the component
-      // In jsdom, it may render in the body; use document.querySelector
-      const titleEl = document.querySelector("title");
-      expect(titleEl).not.toBeNull();
-      expect(titleEl?.textContent).toBe("Profile | Droid Learning Center");
+      await vi.waitFor(() => {
+        const titleEl = document.querySelector("title");
+        expect(titleEl).not.toBeNull();
+        expect(titleEl?.textContent).toBe("Profile | Droid Learning Center");
+      });
     });
   });
 
@@ -328,7 +395,7 @@ describe("ProfilePage", () => {
   // =========================================================================
 
   describe("confetti celebration trigger", () => {
-    it("triggers confetti on first visit when Droid Whisperer is already earned", () => {
+    it("triggers confetti on first visit when Droid Whisperer is already earned", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
@@ -343,11 +410,12 @@ describe("ProfilePage", () => {
 
       render(<ProfilePage />);
 
-      // Confetti container should appear
-      expect(screen.getByTestId("confetti-container")).toBeInTheDocument();
+      await vi.waitFor(() => {
+        expect(screen.getByTestId("confetti-container")).toBeInTheDocument();
+      });
     });
 
-    it("sets celebration-shown flag in localStorage after confetti completes", () => {
+    it("sets celebration-shown flag in localStorage after confetti completes", async () => {
       vi.useFakeTimers();
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
@@ -376,7 +444,7 @@ describe("ProfilePage", () => {
       vi.useRealTimers();
     });
 
-    it("does NOT re-trigger confetti on subsequent visits (celebration-shown flag set)", () => {
+    it("does NOT re-trigger confetti on subsequent visits (celebration-shown flag set)", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
@@ -398,7 +466,7 @@ describe("ProfilePage", () => {
       expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
     });
 
-    it("does NOT trigger confetti when badge is not earned", () => {
+    it("does NOT trigger confetti when badge is not earned", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
         trackBadges: {
@@ -416,7 +484,7 @@ describe("ProfilePage", () => {
       expect(screen.queryByTestId("confetti-container")).not.toBeInTheDocument();
     });
 
-    it("auto-dismisses confetti after timeout", () => {
+    it("auto-dismisses confetti after timeout", async () => {
       vi.useFakeTimers();
       mockUser = { name: "alice", email: "alice@example.com" };
       mockGetAllBadgeStatesFromSnapshot.mockReturnValue({
@@ -446,7 +514,7 @@ describe("ProfilePage", () => {
       vi.useRealTimers();
     });
 
-    it("cleans up timer on unmount", () => {
+    it("cleans up timer on unmount", async () => {
       vi.useFakeTimers();
       const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
 
@@ -477,7 +545,7 @@ describe("ProfilePage", () => {
       vi.useRealTimers();
     });
 
-    it("celebration reducer is pure — does not read or write localStorage", () => {
+    it("celebration reducer is pure — does not read or write localStorage", async () => {
       // Spy on localStorage get/set/remove to detect any calls during reducer execution
       const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
       const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
@@ -502,13 +570,7 @@ describe("ProfilePage", () => {
       setItemSpy.mockClear();
       removeItemSpy.mockClear();
 
-      // The reducer itself should not have called localStorage —
-      // useEffect handlers do the syncing. We verify that the reducer's
-      // "check" action with alreadyShown=false + currentlyEarned=false
-      // triggers no confetti and no stray localStorage calls from the reducer.
-      // Since we can't call the reducer in isolation easily from this test
-      // (it's not exported), we verify the integration: rendering with badge
-      // NOT earned should NOT write celebration-shown.
+      // Verify no celebration-shown writes
       expect(
         setItemSpy.mock.calls.filter(
           ([key]) => key === "dlc-celebration-shown",
@@ -520,7 +582,7 @@ describe("ProfilePage", () => {
       removeItemSpy.mockRestore();
     });
 
-    it("clears celebration-shown flag when badge is revoked so re-earning triggers again", () => {
+    it("clears celebration-shown flag when badge is revoked so re-earning triggers again", async () => {
       mockUser = { name: "alice", email: "alice@example.com" };
 
       // Start with badge earned + celebration already shown
