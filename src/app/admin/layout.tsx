@@ -1,24 +1,38 @@
 "use client";
 
 import { useAuth } from "@/lib/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
+import Link from "next/link";
 import type { ReactNode } from "react";
+
+const adminNavLinks = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/upload", label: "Upload" },
+  { href: "/admin/format-guide", label: "Format Guide" },
+];
 
 /**
  * Admin layout — protects all /admin/* routes.
  * Redirects unauthenticated users to /login.
  * Shows forbidden message for non-admin users.
+ * Includes admin navigation sidebar.
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       router.replace("/login?returnUrl=/admin");
     }
   }, [loading, isAuthenticated, router]);
+
+  function isActive(href: string): boolean {
+    if (href === "/admin") return pathname === "/admin";
+    return pathname.startsWith(href);
+  }
 
   if (loading) {
     return (
@@ -48,5 +62,29 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <div className="mx-auto max-w-[1200px] px-4">
+      {/* Admin sub-navigation */}
+      <nav
+        className="flex gap-1 border-b border-dashed border-neutral-800 py-2 mb-4"
+        aria-label="Admin navigation"
+      >
+        {adminNavLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={`rounded-sm px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors ${
+              isActive(link.href)
+                ? "bg-accent-100/15 text-accent-100"
+                : "text-neutral-400 hover:text-neutral-100"
+            }`}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+
+      {children}
+    </div>
+  );
 }

@@ -25,6 +25,7 @@ export function Header() {
   const navLinks = [
     ...publicLinks,
     ...(isAuthenticated ? [{ href: "/profile", label: "Profile" }] : []),
+    ...(isAuthenticated && user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
   return (
