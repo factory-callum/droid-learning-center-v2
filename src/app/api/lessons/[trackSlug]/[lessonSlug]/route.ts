@@ -55,14 +55,22 @@ export async function GET(
     .where(eq(lessonQuizzes.lessonId, lesson.id))
     .orderBy(lessonQuizzes.order)
     .all()
-    .map((q) => ({
-      id: q.id,
-      question: q.question,
-      options: JSON.parse(q.options),
-      correctIndex: q.correctIndex,
-      explanation: q.explanation,
-      order: q.order,
-    }));
+    .map((q) => {
+      let parsedOptions: string[];
+      try {
+        parsedOptions = JSON.parse(q.options);
+      } catch {
+        parsedOptions = [];
+      }
+      return {
+        id: q.id,
+        question: q.question,
+        options: parsedOptions,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+        order: q.order,
+      };
+    });
 
   // Get all published lessons in this track for prev/next computation
   const allLessonsCondition = showDrafts

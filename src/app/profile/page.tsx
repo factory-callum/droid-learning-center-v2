@@ -98,6 +98,7 @@ export default function ProfilePage() {
   // Track data fetched from the content API
   const [tracks, setTracks] = useState<TrackInfo[]>([]);
   const [tracksLoaded, setTracksLoaded] = useState(false);
+  const [tracksError, setTracksError] = useState<string | null>(null);
 
   // Subscribe to progress changes so badges and bars re-render reactively.
   const progressSnapshot = useSyncExternalStore(
@@ -127,7 +128,16 @@ export default function ProfilePage() {
         const tracksRes = await fetch("/api/tracks", {
           credentials: "include",
         });
-        if (tracksRes.ok && !cancelled) {
+
+        if (!tracksRes.ok) {
+          if (!cancelled) {
+            setTracksError("Failed to load track data. Please try refreshing the page.");
+            setTracksLoaded(true);
+          }
+          return;
+        }
+
+        if (!cancelled) {
           const tracksData = await tracksRes.json();
           const allTracks: TrackInfo[] = (
             tracksData.tracks ?? tracksData ?? []
@@ -183,8 +193,9 @@ export default function ProfilePage() {
           await initializeProgress();
         }
       } catch {
-        // Network error — show empty state
+        // Network error — show error state
         if (!cancelled) {
+          setTracksError("Failed to load track data. Please try refreshing the page.");
           setTracksLoaded(true);
         }
       }
@@ -271,6 +282,12 @@ export default function ProfilePage() {
                   <span className="ml-3 font-mono text-sm text-neutral-400">
                     Loading progress…
                   </span>
+                </div>
+              ) : tracksError ? (
+                <div className="rounded-md border border-red-800 bg-red-900/20 p-4">
+                  <p className="font-mono text-sm text-red-400" role="alert">
+                    {tracksError}
+                  </p>
                 </div>
               ) : (
                 tracks.map((track) => {

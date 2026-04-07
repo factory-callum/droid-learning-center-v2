@@ -613,6 +613,25 @@ describe("DELETE /api/progress/[lessonId]", () => {
     expect(response.status).toBe(400);
   });
 
+  it("returns 400 for malformed numeric lessonId like '1abc' (strict validation)", async () => {
+    seedTestData();
+    const user = testDb.select().from(users).all()[0];
+    authenticateUser(user.id);
+
+    // parseInt('1abc') returns 1 — this must NOT be accepted
+    const request = new Request(
+      "http://localhost:3100/api/progress/1abc",
+      { method: "DELETE" }
+    );
+    const response = await progressDELETE(request, {
+      params: Promise.resolve({ lessonId: "1abc" }),
+    });
+    expect(response.status).toBe(400);
+
+    const body = await response.json();
+    expect(body.error).toBe("Invalid lesson ID");
+  });
+
   it("does not affect other users' progress", async () => {
     seedTestData();
 

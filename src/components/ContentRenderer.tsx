@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { Quiz } from "@/components/Quiz";
 import { CalloutBox } from "@/components/CalloutBox";
 import type { CalloutVariant } from "@/components/CalloutBox";
@@ -14,14 +15,44 @@ interface ContentRendererProps {
 }
 
 /**
- * Renders inline markdown formatting (bold, code, italic) to HTML.
- * Only handles trusted content from the database — no user input.
+ * Renders inline markdown formatting (bold, code, italic) as React elements.
+ * Returns an array of ReactNode that React will safely render — no
+ * dangerouslySetInnerHTML needed.
  */
-function renderInlineMarkdown(text: string): string {
-  return text
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(?<!\*)(\*)(?!\*)([^*]+)\*(?!\*)/g, "<em>$2</em>");
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  // Pattern matches inline code (`...`), bold (**...**), or italic (*...*)
+  const pattern = /`([^`]+)`|\*\*([^*]+)\*\*|(?<!\*)\*(?!\*)([^*]+)\*(?!\*)/g;
+  const nodes: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let keyIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(text)) !== null) {
+    // Push any text before this match
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+
+    if (match[1] !== undefined) {
+      // Inline code
+      nodes.push(<code key={keyIndex++}>{match[1]}</code>);
+    } else if (match[2] !== undefined) {
+      // Bold
+      nodes.push(<strong key={keyIndex++}>{match[2]}</strong>);
+    } else if (match[3] !== undefined) {
+      // Italic
+      nodes.push(<em key={keyIndex++}>{match[3]}</em>);
+    }
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Push any remaining text after the last match
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
 }
 
 /**
@@ -47,13 +78,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
       return <VideoPlaceholder />;
 
     case "paragraph":
-      return (
-        <p
-          dangerouslySetInnerHTML={{
-            __html: renderInlineMarkdown(block.text ?? ""),
-          }}
-        />
-      );
+      return <p>{renderInlineMarkdown(block.text ?? "")}</p>;
 
     case "heading": {
       const level = block.level ?? 2;
@@ -83,11 +108,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
     case "callout":
       return (
         <CalloutBox type={(block.calloutType ?? "info") as CalloutVariant}>
-          <p
-            dangerouslySetInnerHTML={{
-              __html: renderInlineMarkdown(block.text ?? ""),
-            }}
-          />
+          <p>{renderInlineMarkdown(block.text ?? "")}</p>
         </CalloutBox>
       );
 
@@ -97,12 +118,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
         return (
           <ol>
             {items.map((item, i) => (
-              <li
-                key={i}
-                dangerouslySetInnerHTML={{
-                  __html: renderInlineMarkdown(item),
-                }}
-              />
+              <li key={i}>{renderInlineMarkdown(item)}</li>
             ))}
           </ol>
         );
@@ -110,12 +126,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
       return (
         <ul>
           {items.map((item, i) => (
-            <li
-              key={i}
-              dangerouslySetInnerHTML={{
-                __html: renderInlineMarkdown(item),
-              }}
-            />
+            <li key={i}>{renderInlineMarkdown(item)}</li>
           ))}
         </ul>
       );
@@ -127,12 +138,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
           <thead>
             <tr>
               {(block.headers ?? []).map((header, i) => (
-                <th
-                  key={i}
-                  dangerouslySetInnerHTML={{
-                    __html: renderInlineMarkdown(header),
-                  }}
-                />
+                <th key={i}>{renderInlineMarkdown(header)}</th>
               ))}
             </tr>
           </thead>
@@ -140,12 +146,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
             {(block.rows ?? []).map((row, ri) => (
               <tr key={ri}>
                 {row.map((cell, ci) => (
-                  <td
-                    key={ci}
-                    dangerouslySetInnerHTML={{
-                      __html: renderInlineMarkdown(cell),
-                    }}
-                  />
+                  <td key={ci}>{renderInlineMarkdown(cell)}</td>
                 ))}
               </tr>
             ))}
@@ -159,11 +160,7 @@ function ContentBlockRenderer({ block }: { block: ContentBlock }) {
           {block.children ? (
             <ContentRenderer content={block.children} />
           ) : (
-            <p
-              dangerouslySetInnerHTML={{
-                __html: renderInlineMarkdown(block.text ?? ""),
-              }}
-            />
+            <p>{renderInlineMarkdown(block.text ?? "")}</p>
           )}
         </ExpandableExample>
       );

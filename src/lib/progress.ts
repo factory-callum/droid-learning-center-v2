@@ -251,7 +251,11 @@ export async function markLessonComplete(
       emitChange();
     }
   } finally {
-    pendingOperations.delete(key);
+    // Only clean up if this controller is still the active one for this key.
+    // A newer call may have already replaced it — don't clear the newer controller.
+    if (pendingOperations.get(key) === controller) {
+      pendingOperations.delete(key);
+    }
   }
 }
 
@@ -340,7 +344,11 @@ export async function markLessonIncomplete(
       emitChange();
     }
   } finally {
-    pendingOperations.delete(key);
+    // Only clean up if this controller is still the active one for this key.
+    // A newer call may have already replaced it — don't clear the newer controller.
+    if (pendingOperations.get(key) === controller) {
+      pendingOperations.delete(key);
+    }
   }
 }
 
@@ -542,6 +550,14 @@ export function _testReset(): void {
   stateVersion = 0;
   listeners = [];
   pendingOperations = new Map();
+}
+
+/**
+ * Get the current pending operations map (for testing race condition fixes).
+ * @internal Test-only
+ */
+export function _testGetPendingOperations(): Map<string, AbortController> {
+  return pendingOperations;
 }
 
 /**

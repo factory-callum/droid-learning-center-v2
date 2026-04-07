@@ -696,6 +696,47 @@ describe("GET /api/lessons/[trackSlug]/[lessonSlug]", () => {
     expect(quiz.correctIndex).toBe(0);
     expect(quiz.explanation).toBe("npm install droid is correct.");
   });
+
+  it("returns empty array for malformed quiz options JSON (no 500)", async () => {
+    seedTestData();
+
+    // Insert a quiz with malformed options JSON
+    const allLessons = testDb.select().from(lessons).all();
+    const loginLesson = allLessons.find(
+      (l) => l.slug === "login-and-ui-tour"
+    )!;
+
+    testDb
+      .insert(lessonQuizzes)
+      .values({
+        lessonId: loginLesson.id,
+        question: "Broken quiz?",
+        options: "not valid json{[",
+        correctIndex: 0,
+        explanation: "Should not crash.",
+        order: 1,
+      })
+      .run();
+
+    const request = new Request(
+      "http://localhost:3100/api/lessons/first-session/login-and-ui-tour"
+    );
+    const response = await lessonGET(request, {
+      params: Promise.resolve({
+        trackSlug: "first-session",
+        lessonSlug: "login-and-ui-tour",
+      }),
+    });
+
+    // Must not crash — should return 200
+    expect(response.status).toBe(200);
+
+    const body = await response.json();
+    const quiz = body.lesson.quizzes[0];
+    expect(quiz.question).toBe("Broken quiz?");
+    // Malformed options should default to empty array
+    expect(quiz.options).toEqual([]);
+  });
 });
 
 // ============================================================================

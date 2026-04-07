@@ -375,6 +375,76 @@ describe("ProfilePage", () => {
   });
 
   // =========================================================================
+  // API error handling
+  // =========================================================================
+
+  describe("API error handling", () => {
+    it("shows error state when /api/tracks returns non-OK response", async () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+
+      // Override fetch to return 500 for /api/tracks
+      globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+        if (url === "/api/tracks") {
+          return new Response(JSON.stringify({ error: "Internal Server Error" }), {
+            status: 500,
+          });
+        }
+
+        if (url === "/api/progress") {
+          return new Response(JSON.stringify({ progress: {} }), { status: 200 });
+        }
+
+        return new Response("{}", { status: 404 });
+      }) as typeof fetch;
+
+      render(<ProfilePage />);
+
+      await vi.waitFor(() => {
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+        expect(
+          screen.getByText(/Failed to load track data/),
+        ).toBeInTheDocument();
+      });
+
+      // Should NOT be stuck in loading state
+      expect(screen.queryByText(/Loading progress/)).not.toBeInTheDocument();
+    });
+
+    it("shows error state when /api/tracks fetch throws a network error", async () => {
+      mockUser = { name: "alice", email: "alice@example.com" };
+
+      // Override fetch to throw for /api/tracks
+      globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+        if (url === "/api/tracks") {
+          throw new Error("Network error");
+        }
+
+        if (url === "/api/progress") {
+          return new Response(JSON.stringify({ progress: {} }), { status: 200 });
+        }
+
+        return new Response("{}", { status: 404 });
+      }) as typeof fetch;
+
+      render(<ProfilePage />);
+
+      await vi.waitFor(() => {
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+        expect(
+          screen.getByText(/Failed to load track data/),
+        ).toBeInTheDocument();
+      });
+
+      // Should NOT be stuck in loading state
+      expect(screen.queryByText(/Loading progress/)).not.toBeInTheDocument();
+    });
+  });
+
+  // =========================================================================
   // Page metadata
   // =========================================================================
 

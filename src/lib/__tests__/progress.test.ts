@@ -10,9 +10,12 @@ import {
   getProgressSnapshot,
   getProgressServerSnapshot,
   setTrackLessonsFromSidebarData,
+  markLessonComplete,
+  markLessonIncomplete,
   _testReset,
   _testMarkComplete,
   _testMarkIncomplete,
+  _testGetPendingOperations,
 } from "@/lib/progress";
 
 /**
@@ -526,6 +529,94 @@ describe("progress", () => {
         total: 6,
         percent: 0,
       });
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Rapid toggle race condition regression
+  // -------------------------------------------------------------------------
+  describe("rapid toggle race condition", () => {
+    it("does not clear a newer controller when an older call's finally block runs", async () => {
+      // Mock fetch: respond immediately to avoid timeouts.
+      // markLessonIncomplete makes two fetch calls (lesson lookup + DELETE),
+      // so we need to respond to all of them.
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+        async (input: string | URL | Request) => {
+          const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+          // Lesson lookup for markLessonIncomplete
+          if (url.includes("/api/lessons/")) {
+            return new Response(JSON.stringify({ id: 1, slug: "installing-droid" }), { status: 200 });
+          }
+
+          // Progress POST or DELETE
+          return new Response(
+            JSON.stringify({
+              progress: {
+                "first-session": [{ lessonId: 1, slug: "installing-droid", title: "Installing Droid", completedAt: "" }],
+              },
+            }),
+            { status: 200 },
+          );
+        },
+      );
+
+      // Rapidly toggle: complete → incomplete → complete
+      const p1 = markLessonComplete("first-session", "installing-droid");
+      const p2 = markLessonIncomplete("first-session", "installing-droid");
+      const p3 = markLessonComplete("first-session", "installing-droid");
+
+      // The pending operations map should have the LATEST controller for this key
+      const pending = _testGetPendingOperations();
+      const key = "first-session/installing-droid";
+      expect(pending.has(key)).toBe(true);
+
+      // Wait for all promises to settle
+      await Promise.allSettled([p1, p2, p3]);
+
+      // After all settle, if the fix is correct, the key should be properly cleaned up
+      // by the LAST call's finally block (not prematurely cleared by an earlier one)
+      // The optimistic state should be consistent — lesson should be complete
+      // since the last operation was markLessonComplete and the server confirmed it
+      expect(isLessonComplete("first-session", "installing-droid")).toBe(true);
+
+      fetchSpy.mockRestore();
+    });
+
+    it("rapid toggles settle to a consistent final state", async () => {
+      // Mock fetch to respond immediately
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(JSON.stringify({ progress: {} }), { status: 200 }),
+      );
+
+      // Fire many rapid toggles
+      const promises: Promise<void>[] = [];
+      for (let i = 0; i < 10; i++) {
+        if (i % 2 === 0) {
+          promises.push(
+            markLessonComplete("first-session", "installing-droid"),
+          );
+        } else {
+          promises.push(
+            markLessonIncomplete("first-session", "installing-droid"),
+          );
+        }
+      }
+
+      await Promise.allSettled(promises);
+
+      // After all settle, the state should be consistent (either complete or
+      // incomplete, but not corrupted)
+      const snapshot = JSON.parse(getProgressSnapshot());
+      const completedArray = snapshot["first-session"] ?? [];
+      const occurrences = completedArray.filter(
+        (s: string) => s === "installing-droid",
+      ).length;
+
+      // There should be 0 or 1 entries — never duplicates
+      expect(occurrences).toBeLessThanOrEqual(1);
+
+      fetchSpy.mockRestore();
     });
   });
 });

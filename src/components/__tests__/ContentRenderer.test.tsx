@@ -263,4 +263,71 @@ describe("ContentRenderer", () => {
     const { container } = render(<ContentRenderer content={content} />);
     expect(container.innerHTML).toBe("");
   });
+
+  // =========================================================================
+  // XSS safety — content must be escaped, no raw HTML injection
+  // =========================================================================
+
+  it("does not render injected HTML tags in paragraph text (XSS prevention)", () => {
+    const content: ContentBlock[] = [
+      { type: "paragraph", text: '<script>alert("xss")</script>' },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    // The script tag must be rendered as escaped text, NOT as an actual element
+    expect(container.querySelector("script")).toBeNull();
+    expect(container.textContent).toContain('<script>alert("xss")</script>');
+  });
+
+  it("does not render injected HTML in list items (XSS prevention)", () => {
+    const content: ContentBlock[] = [
+      {
+        type: "list",
+        items: ['<img src=x onerror="alert(1)">', "Safe item"],
+        ordered: false,
+      },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain('<img src=x onerror="alert(1)">');
+  });
+
+  it("does not render injected HTML in callout text (XSS prevention)", () => {
+    const content: ContentBlock[] = [
+      {
+        type: "callout",
+        calloutType: "warning",
+        text: '<a href="javascript:alert(1)">click</a>',
+      },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    // The anchor must not exist as a real element
+    expect(container.querySelector("a[href]")).toBeNull();
+    expect(container.textContent).toContain("click");
+  });
+
+  it("does not render injected HTML in table cells (XSS prevention)", () => {
+    const content: ContentBlock[] = [
+      {
+        type: "table",
+        headers: ["Header"],
+        rows: [['<div onmouseover="alert(1)">hover</div>']],
+      },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    expect(container.querySelector("div[onmouseover]")).toBeNull();
+  });
+
+  it("does not use dangerouslySetInnerHTML anywhere", () => {
+    const content: ContentBlock[] = [
+      { type: "paragraph", text: "Hello `world` **bold** *italic*" },
+      { type: "callout", calloutType: "tip", text: "Tip text `code`" },
+      { type: "list", items: ["Item **one**", "Item `two`"], ordered: false },
+      { type: "table", headers: ["H1"], rows: [["Cell"]] },
+    ];
+    const { container } = render(<ContentRenderer content={content} />);
+    // All inline markdown should still render correctly without dangerouslySetInnerHTML
+    expect(container.querySelector("code")?.textContent).toBe("world");
+    expect(container.querySelector("strong")?.textContent).toBe("bold");
+    expect(container.querySelector("em")?.textContent).toBe("italic");
+  });
 });

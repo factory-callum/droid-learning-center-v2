@@ -66,14 +66,17 @@ export async function DELETE(
   }
 
   const { lessonId: lessonIdStr } = await params;
-  const lessonId = parseInt(lessonIdStr, 10);
 
-  if (isNaN(lessonId)) {
+  // Strict numeric validation — parseInt('1abc') returns 1 which could
+  // match the wrong row. Only allow pure digit strings.
+  if (!/^\d+$/.test(lessonIdStr)) {
     return Response.json(
       { error: "Invalid lesson ID" },
       { status: 400 }
     );
   }
+
+  const lessonId = parseInt(lessonIdStr, 10);
 
   const userId = authResult.session.user.id;
 
