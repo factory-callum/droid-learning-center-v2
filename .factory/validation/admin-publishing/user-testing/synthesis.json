@@ -1,0 +1,45 @@
+{
+  "milestone": "admin-publishing",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 17,
+    "passed": 16,
+    "failed": 1,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-ADMIN-001",
+    "VAL-ADMIN-002",
+    "VAL-AUTH-014",
+    "VAL-ADMIN-003",
+    "VAL-ADMIN-004",
+    "VAL-ADMIN-005",
+    "VAL-ADMIN-006",
+    "VAL-ADMIN-007",
+    "VAL-ADMIN-008",
+    "VAL-ADMIN-009",
+    "VAL-ADMIN-010",
+    "VAL-ADMIN-011",
+    "VAL-CONTENT-019",
+    "VAL-PROGRESS-011",
+    "VAL-CROSS-004",
+    "VAL-CROSS-006"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-CROSS-005",
+      "reason": "Admin upload\u2192draft\u2192publish lifecycle completed, but the published uploaded lesson did not render quiz UI for regular users; lesson API payload showed no quiz/code/callout structured blocks for that uploaded lesson."
+    }
+  ],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added admin-publishing friction note: agent-browser network status capture gaps and recommendation to corroborate lifecycle assertions with direct lesson API checks when rendered component classes are missing.",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": null,
+  "generatedAt": "2026-04-07T07:40:11.995753+00:00"
+}

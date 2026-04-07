@@ -1,0 +1,177 @@
+{
+  "groupId": "cross-publishing",
+  "testedAt": "2026-04-07T07:37:10Z",
+  "isolation": {
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "repoRoot": "/home/ec2-user/workspace/droid-learning-center-v2",
+    "appUrl": "http://localhost:3100",
+    "surface": "agent-browser",
+    "sessionName": "utv-ap-cross",
+    "adminEmail": "admin@factory.ai",
+    "regularEmail": "utv-ap-cross-user-0407@example.com",
+    "trackSlug": "utv-ap-cross-track-0407",
+    "lessonSlugs": [
+      "utv-ap-cross-lesson-1-0407",
+      "utv-ap-cross-lesson-2-0407"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-CONTENT-019",
+      "title": "Landing page stats reflect actual content counts after admin changes",
+      "status": "pass",
+      "expectedBehavior": "After publishing one new lesson and one new track, landing stats update dynamically to include the new counts and duration.",
+      "observedBehavior": "After publishing track `utv-ap-cross-track-0407` and lesson `utv-ap-cross-lesson-1-0407`, landing hero showed `6 Tracks`, `28 Lessons`, and `107+ Minutes`. API verification at that point returned `/api/stats -> 200` with `{ totalTracks: 6, totalLessons: 28, totalDurationMinutes: 107 }`.",
+      "evidence": {
+        "screenshots": [
+          "admin-publishing/cross-publishing/VAL-CONTENT-019-updated-stats-after-publish.png"
+        ],
+        "consoleErrors": "none",
+        "network": [
+          "POST /api/admin/tracks",
+          "POST /api/admin/tracks/189/publish",
+          "POST /api/admin/upload",
+          "POST /api/admin/lessons",
+          "GET /api/stats -> 200 {totalTracks:6,totalLessons:28,totalDurationMinutes:107}"
+        ],
+        "textChecks": [
+          "Landing DOM stats extraction: tracks=6, lessons=28, minutes=107+"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-011",
+      "title": "New lesson added to track increases total and affects badges",
+      "status": "pass",
+      "expectedBehavior": "When admin publishes a new lesson in a completed track, user progress changes from complete to incomplete and track badge re-locks until the new lesson is completed.",
+      "observedBehavior": "Regular user first had `First Session 6/6 (100%)` with `FIRST SESSION` badge earned. After admin published `utv-ap-cross-lesson-2-0407` in `first-session`, profile changed to `6/7 (86%)` and `FIRST SESSION` badge became locked. The new lesson appeared as incomplete (`Mark as Complete`). After completing it, profile returned to `7/7 (100%)` and `FIRST SESSION` badge re-earned. Droid Whisperer was not earned pre-change, so Whisperer revocation was not applicable in this run.",
+      "evidence": {
+        "screenshots": [
+          "admin-publishing/cross-publishing/VAL-PROGRESS-011-pre-publish-6of6.png",
+          "admin-publishing/cross-publishing/VAL-PROGRESS-011-progress-adjusted-after-publish.png",
+          "admin-publishing/cross-publishing/VAL-PROGRESS-011-badge-reverted-after-publish.png",
+          "admin-publishing/cross-publishing/VAL-PROGRESS-011-reearned-after-completing-new-lesson.png"
+        ],
+        "consoleErrors": "none",
+        "network": [
+          "GET /api/tracks -> 200 (first-session lessonCount=7 after publish)",
+          "GET /api/progress -> 200 (includes slug utv-ap-cross-lesson-2-0407 after completion)"
+        ],
+        "textChecks": [
+          "Profile text check post-publish: First Session 6/7 lessons · 86%, FIRST SESSION locked",
+          "Profile text check post-complete: First Session 7/7 lessons · 100%, FIRST SESSION earned"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-004",
+      "title": "Admin publishes new content, existing user progress adjusts",
+      "status": "pass",
+      "expectedBehavior": "For a user with a completed track, publishing a new lesson in that track revokes completion badge; completing new lesson re-earns it.",
+      "observedBehavior": "Cross-surface flow passed: user completed First Session (badge earned), admin published new First Session lesson, user profile adjusted to 6/7 with badge locked, then user completed the new lesson and badge re-earned at 7/7.",
+      "evidence": {
+        "screenshots": [
+          "admin-publishing/cross-publishing/VAL-CROSS-004-pre-publish-badge.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-004-admin-published-new-first-session-lesson.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-004-post-publish-adjusted.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-004-re-earned.png"
+        ],
+        "consoleErrors": "none",
+        "network": [
+          "POST publish action via admin lessons page (UI state changed from Publish to Unpublish)",
+          "GET /api/progress -> 200 confirmed updated completion set"
+        ],
+        "textChecks": [
+          "Before publish: First Session 6/6",
+          "After publish: First Session 6/7",
+          "After re-complete: First Session 7/7"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-005",
+      "title": "Full admin content lifecycle end-to-end",
+      "status": "fail",
+      "expectedBehavior": "Upload -> parse preview -> metadata edit -> save draft (hidden from regular users) -> publish -> regular user sees lesson with quizzes, code blocks, and callouts in sidebar.",
+      "observedBehavior": "Lifecycle steps executed through admin UI: uploaded `sample.md`, saw parsed preview, edited metadata, saved as draft, published, and regular user could open the lesson URL in sidebar context. However, published lesson rendering lacked quiz UI (no quiz question/check-answer controls), while callouts and code blocks rendered. This misses the assertion requirement for quiz rendering in the final regular-user view.",
+      "evidence": {
+        "screenshots": [
+          "admin-publishing/cross-publishing/VAL-CROSS-005-upload-preview.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-005-metadata-edited-before-save.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-005-draft-in-admin-list.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-005-draft-preview-route.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-005-published-in-admin-list.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-005-regular-user-published-lesson.png"
+        ],
+        "consoleErrors": "none",
+        "network": [
+          "POST /api/admin/upload",
+          "POST /api/admin/lessons",
+          "GET /api/admin/lessons"
+        ],
+        "textChecks": [
+          "Regular-user published lesson check: callout present=true, sidebar track present=true",
+          "Regular-user published lesson check: quizPresent=false",
+          "Lesson API check: GET /api/lessons/utv-ap-cross-track-0407/utv-ap-cross-lesson-1-0407 -> 200 with quiz/code/callout structured counts all 0"
+        ]
+      },
+      "issues": "Published uploaded lesson did not include quiz rendering required by VAL-CROSS-005 (and API payload lacked structured quiz blocks)."
+    },
+    {
+      "id": "VAL-CROSS-006",
+      "title": "Draft content hidden from regular users across all surfaces",
+      "status": "pass",
+      "expectedBehavior": "Draft lesson should not appear in regular-user sidebar, should not affect public track lesson count, and direct URL should return not found.",
+      "observedBehavior": "Admin saved `utv-ap-cross-lesson-2-0407` as draft in `first-session`. As regular user before publish: tracks page still showed First Session with 6 lessons, sidebar on First Session lesson did not show draft title/slug, and direct URL `/tracks/first-session/utv-ap-cross-lesson-2-0407` returned Not Found page.",
+      "evidence": {
+        "screenshots": [
+          "admin-publishing/cross-publishing/VAL-CROSS-006-draft-metadata-before-save.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-006-admin-draft-preview.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-006-track-card-count-with-draft-hidden.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-006-sidebar-no-draft.png",
+          "admin-publishing/cross-publishing/VAL-CROSS-006-direct-url-404.png"
+        ],
+        "consoleErrors": "none",
+        "network": [
+          "Public tracks API/text during draft state showed First Session lesson count remained 6",
+          "Direct draft URL navigation resolved to Not Found page"
+        ],
+        "textChecks": [
+          "Tracks text extraction during draft state: First Session ... 6 lessons",
+          "Sidebar check: containsDraftLessonTitle=false, containsDraftSlug=false",
+          "Direct URL title: Not Found — Droid Learning Center"
+        ]
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "`agent-browser network requests` captured endpoint URLs but did not reliably include HTTP status codes for all UI-driven actions (especially lesson publish).",
+      "resolved": true,
+      "resolution": "Corroborated with explicit in-page fetch checks for `/api/stats`, `/api/tracks`, `/api/progress`, URL/title transitions, and screenshot evidence for resulting UI states.",
+      "affectedAssertions": [
+        "VAL-CONTENT-019",
+        "VAL-PROGRESS-011",
+        "VAL-CROSS-004",
+        "VAL-CROSS-005",
+        "VAL-CROSS-006"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": {
+    "total": 5,
+    "pass": 4,
+    "fail": 1,
+    "blocked": 0,
+    "skipped": 0,
+    "note": "VAL-CROSS-005 failed because published uploaded lesson did not render quiz content in regular-user view."
+  }
+}

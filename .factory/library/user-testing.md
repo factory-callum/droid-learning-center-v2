@@ -56,3 +56,9 @@ Testing surface, required testing skills/tools, resource cost classification per
 
 - `agent-browser` request logs may not include HTTP status codes (and sometimes miss `/api/admin/upload` entries). For upload assertions, capture status via in-page `fetch` instrumentation and/or `performance.getEntriesByType('resource')`.
 - The upload control may use a hidden `input[type=file]` that does not appear in snapshots; target the underlying file input selector directly when driving uploads.
+
+
+## Observed Frictions: admin-publishing (round 1)
+
+- `agent-browser` request logs may omit status codes for some UI-triggered admin actions; corroborate with in-page `fetch` checks for explicit status where assertion evidence requires status verification.
+- For end-to-end lifecycle checks that require rendered quiz/code/callout components after publish, supplement UI evidence with direct lesson API payload inspection to confirm structured block presence when components are missing.
