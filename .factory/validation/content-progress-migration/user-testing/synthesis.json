@@ -1,89 +1,47 @@
 {
   "milestone": "content-progress-migration",
-  "round": 1,
+  "round": 2,
   "status": "fail",
   "assertionsSummary": {
-    "total": 36,
-    "passed": 27,
-    "failed": 8,
+    "total": 9,
+    "passed": 5,
+    "failed": 3,
     "blocked": 1
   },
   "passedAssertions": [
-    "VAL-CONTENT-001",
-    "VAL-CONTENT-002",
-    "VAL-CONTENT-003",
-    "VAL-CONTENT-004",
-    "VAL-CONTENT-006",
-    "VAL-CONTENT-007",
-    "VAL-CONTENT-009",
-    "VAL-CONTENT-010",
-    "VAL-CONTENT-011",
-    "VAL-CONTENT-012",
-    "VAL-CONTENT-013",
-    "VAL-CONTENT-014",
-    "VAL-CONTENT-015",
-    "VAL-CONTENT-016",
-    "VAL-CONTENT-017",
-    "VAL-CONTENT-018",
-    "VAL-CROSS-002",
-    "VAL-CROSS-003",
-    "VAL-CROSS-007",
-    "VAL-CROSS-008",
-    "VAL-PROGRESS-002",
-    "VAL-PROGRESS-003",
-    "VAL-PROGRESS-005",
-    "VAL-PROGRESS-008",
-    "VAL-PROGRESS-009",
-    "VAL-PROGRESS-010",
-    "VAL-PROGRESS-012"
+    "VAL-CONTENT-008",
+    "VAL-CROSS-009",
+    "VAL-PROGRESS-001",
+    "VAL-PROGRESS-004",
+    "VAL-PROGRESS-006"
   ],
   "failedAssertions": [
     {
       "id": "VAL-CONTENT-005",
-      "reason": "Code block syntax highlighting and copy-state transition to \"Copied!\" were not observed."
-    },
-    {
-      "id": "VAL-CONTENT-008",
-      "reason": "ExpandableExample component behavior could not be validated because no expandable component was rendered on the tested lesson where it is expected."
+      "reason": "Code blocks still lacked observable tokenized syntax highlighting and copy button state did not change to \"Copied!\"."
     },
     {
       "id": "VAL-CROSS-001",
-      "reason": "Free-content completion toggle did not function for first-visit unauthenticated user."
-    },
-    {
-      "id": "VAL-CROSS-009",
-      "reason": "Clearing localStorage did not reset auth/progress state; session and progress remained active."
-    },
-    {
-      "id": "VAL-PROGRESS-001",
-      "reason": "Unmarking a completed lesson did not work; toggle remained pressed and count did not decrement."
-    },
-    {
-      "id": "VAL-PROGRESS-004",
-      "reason": "Badge relock behavior could not be achieved because lesson uncomplete action failed."
-    },
-    {
-      "id": "VAL-PROGRESS-006",
-      "reason": "Unlock works at full completion, but relock path fails because completed lessons cannot be unmarked."
+      "reason": "First-visit unauthenticated free-lesson completion toggle remained non-functional (no state/count update)."
     },
     {
       "id": "VAL-PROGRESS-007",
-      "reason": "Confetti replayed on profile revisit after initial celebration, violating no-replay requirement."
+      "reason": "Confetti did not replay after badge revoke and re-earn; celebration flag remained effectively sticky."
     }
   ],
   "blockedAssertions": [
     {
       "id": "VAL-CROSS-010",
-      "blockedBy": "Could not safely induce backend content API failure conditions (e.g., DB misconfiguration) within isolation constraints; browser-layer interception did not reproduce the required failure mode."
+      "blockedBy": "Could not safely induce backend content API error conditions from browser-only isolated validator scope; no matching content API traffic was interceptable and offline mode only produced transport-layer failure pages."
     }
   ],
   "appliedUpdates": [
     {
       "target": "user-testing.md",
-      "description": "Added observed frictions for content-progress-migration round 1 (SPA request capture gaps, API-backed storage expectations, and backend failure-injection constraints).",
+      "description": "Added round-2 friction notes covering missing browser-visible content API requests and network-status logging limitations for agent-browser evidence collection.",
       "source": "flow-report"
     }
   ],
-  "previousRound": null,
-  "generatedAt": "2026-04-07T03:09:53.121606+00:00"
+  "previousRound": ".factory/validation/content-progress-migration/user-testing/synthesis.round1.json",
+  "generatedAt": "2026-04-07T03:39:42.541672+00:00"
 }

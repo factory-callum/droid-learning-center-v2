@@ -1,0 +1,185 @@
+{
+  "groupId": "retest-progress-confetti",
+  "testedAt": "2026-04-07T03:37:47Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "browserSession": "3c7a12517d82__u2",
+    "testUserEmail": "progress.retest.u2@factory.ai",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209"
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": [
+    {
+      "id": "VAL-CROSS-001",
+      "title": "First-visit user journey through free content",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Clear localStorage/cookies, open /, then navigate to /tracks",
+          "expected": "First-visit unauthenticated flow is clean and browseable",
+          "observed": "Landing and tracks loaded as expected for unauthenticated user"
+        },
+        {
+          "action": "Open Track 1 card to first lesson",
+          "expected": "First lesson renders without auth gate/redirect",
+          "observed": "Reached /tracks/first-session/installing-droid without redirect; lesson content rendered"
+        },
+        {
+          "action": "Click \"Mark as Complete\" on free lesson as first-visit user",
+          "expected": "Toggle is functional and changes to completed state",
+          "observed": "Button remained \"Mark as Complete\" with aria-pressed=\"false\"; sidebar count stayed 0/6"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-progress-confetti/VAL-CROSS-001-landing.png",
+          "content-progress-migration/retest-progress-confetti/VAL-CROSS-001-tracks.png",
+          "content-progress-migration/retest-progress-confetti/VAL-CROSS-001-lesson-with-toggle.png",
+          "content-progress-migration/retest-progress-confetti/VAL-CROSS-001-toggle-attempt-no-change.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No progress mutation request was captured during unauthenticated toggle click attempt"
+      },
+      "issues": "Free-content completion toggle is visible but not functional for first-visit unauthenticated user."
+    },
+    {
+      "id": "VAL-PROGRESS-001",
+      "title": "Completion toggle marks and unmarks lessons",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Login via /login with progress.retest.u2@factory.ai and open Track 1 Lesson 1",
+          "expected": "Lesson shows incomplete state before toggle",
+          "observed": "Button showed \"Mark as Complete\" with aria-pressed=\"false\""
+        },
+        {
+          "action": "Click completion toggle once",
+          "expected": "Button changes to \"Completed ✓\", aria-pressed=true, sidebar count increments",
+          "observed": "Button became \"Completed ✓\" (pressed); sidebar changed to First Session 1/6 and lesson label to Completed"
+        },
+        {
+          "action": "Click completion toggle again",
+          "expected": "Button reverts to \"Mark as Complete\", aria-pressed=false, sidebar decrements",
+          "observed": "Button reverted to \"Mark as Complete\"; sidebar returned to First Session 0/6"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-001-toggle-complete.png",
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-001-toggle-incomplete.png",
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-001-sidebar-updates.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/progress, POST /api/progress (mark), DELETE /api/progress/514 (unmark) observed"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-004",
+      "title": "Track badge unlocks when all lessons complete, relocks when one uncompleted",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Complete all 27 lessons, then open /profile",
+          "expected": "Track badge displays unlocked state",
+          "observed": "First Session badge showed orange unlocked state with EARNED"
+        },
+        {
+          "action": "Uncomplete Track 1 Lesson 1, then revisit /profile",
+          "expected": "Affected track badge relocks",
+          "observed": "First Session badge reverted to gray LOCKED state; track progress dropped to 5/6 (83%)"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-004-badge-unlocked.png",
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-004-badge-relocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Progress mutation endpoints (/api/progress POST/DELETE) fired during complete and uncomplete paths"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-006",
+      "title": "Droid Whisperer badge unlocks at 27/27, relocks when any uncompleted",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Reach 27/27 completion and open /profile",
+          "expected": "Droid Whisperer badge unlocked with congratulations text",
+          "observed": "Master badge showed EARNED/unlocked with \"Congratulations! You've mastered all tracks...\" text"
+        },
+        {
+          "action": "Uncomplete one lesson and revisit /profile",
+          "expected": "Droid Whisperer relocks with locked guidance text",
+          "observed": "Master badge reverted to LOCKED with \"Complete all 27 lessons across 5 tracks...\" text"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-006-whisperer-unlocked.png",
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-006-whisperer-relocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Progress mutation endpoints (/api/progress POST/DELETE) observed during unlock/relock transitions"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PROGRESS-007",
+      "title": "Confetti celebration lifecycle",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Complete final (27th) lesson and navigate to /profile",
+          "expected": "Confetti appears, then auto-clears; celebration flag set",
+          "observed": "Confetti visibly rendered on first visit; localStorage key dlc-celebration-shown became true"
+        },
+        {
+          "action": "Revisit /profile after first celebration",
+          "expected": "No confetti replay",
+          "observed": "No confetti replayed; confettiVisible=false with dlc-celebration-shown=true"
+        },
+        {
+          "action": "Revoke badge by uncompleting a lesson, then re-earn and revisit /profile",
+          "expected": "Confetti replays after revoke/re-earn",
+          "observed": "Confetti did not replay on re-earn; confettiVisible=false and dlc-celebration-shown remained true"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-007-confetti-active.png",
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-007-no-confetti-on-revisit.png",
+          "content-progress-migration/retest-progress-confetti/VAL-PROGRESS-007-confetti-on-re-earn.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/progress on profile loads; POST/DELETE /api/progress during revoke/re-earn flow"
+      },
+      "issues": "Re-earn path does not replay confetti after revoke; celebration flag appears to remain set."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network logs in this run did not include HTTP status codes, only methods/URLs.",
+      "resolved": true,
+      "resolution": "Used concrete request method+endpoint observations and UI state transitions as primary evidence.",
+      "affectedAssertions": [
+        "VAL-PROGRESS-001",
+        "VAL-PROGRESS-004",
+        "VAL-PROGRESS-006",
+        "VAL-PROGRESS-007"
+      ]
+    },
+    {
+      "description": "Confetti is transient (~4s), requiring precise timing to capture active vs non-active states.",
+      "resolved": true,
+      "resolution": "Captured immediate post-navigation screenshot for active state and separate revisit screenshots for non-replay/re-earn checks.",
+      "affectedAssertions": [
+        "VAL-PROGRESS-007"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions: 3 passed (VAL-PROGRESS-001, VAL-PROGRESS-004, VAL-PROGRESS-006) and 2 failed (VAL-CROSS-001, VAL-PROGRESS-007)."
+}

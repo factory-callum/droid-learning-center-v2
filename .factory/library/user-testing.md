@@ -46,3 +46,8 @@ Testing surface, required testing skills/tools, resource cost classification per
 - `agent-browser` request capture may miss SPA navigations; use URL transitions/screenshots and (when available) performance entries as supplementary evidence.
 - In API-backed auth/progress milestones, `dlc-auth` and `dlc-progress` localStorage keys may be absent; validate persistence via network/API behavior and visible UI state.
 - Assertions requiring intentional backend failure injection (e.g., content API degradation) may need a dedicated controlled setup step outside isolated flow validators.
+
+## Observed Frictions: content-progress-migration (round 2)
+
+- In this build, content routes did not expose browser-visible `/api/tracks` or `/api/lessons` calls during navigation, so browser-only route-abort hooks could not force app-level content API failure behavior.
+- `agent-browser` network logs may omit HTTP status codes; corroborate request evidence with explicit UI-state transitions and screenshots.

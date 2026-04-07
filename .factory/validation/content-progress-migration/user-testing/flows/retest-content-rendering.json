@@ -1,0 +1,81 @@
+{
+  "groupId": "retest-content-rendering",
+  "testedAt": "2026-04-07T03:32:23Z",
+  "isolation": {
+    "surface": "agent-browser",
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "browserSession": "3c7a12517d82__u1",
+    "assignedAssertions": [
+      "VAL-CONTENT-005",
+      "VAL-CONTENT-008"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CONTENT-005",
+      "title": "Code blocks render with syntax highlighting and copy button",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Open /tracks/first-session/installing-droid and inspect the first fenced code block",
+          "expected": "Language label and Shiki tokenized highlighting (not plain text)",
+          "observed": "Language label \"bash\" was visible, but code rendered as plain pre/code content with no tokenized span markup (span count 0)."
+        },
+        {
+          "action": "Click the code block copy button and observe button state for 2s",
+          "expected": "Button transitions to \"Copied!\" after click",
+          "observed": "Button remained \"Copy\" throughout sampled intervals (100ms, 250ms, 500ms, 1000ms, 1500ms, 2000ms)."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-content-rendering/VAL-CONTENT-005-code-block-before-copy.png",
+          "content-progress-migration/retest-content-rendering/VAL-CONTENT-005-copy-button-copied.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": "Syntax highlighting tokenization and the copy button \"Copied!\" transition were not observed in this retest."
+    },
+    {
+      "id": "VAL-CONTENT-008",
+      "title": "Custom MDX components render",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Open /tracks/project-setup/code-review and verify VideoPlaceholder at top of lesson",
+          "expected": "VideoPlaceholder renders at the lesson top",
+          "observed": "Video placeholder rendered with \"Video coming soon\" at the top of the lesson content."
+        },
+        {
+          "action": "Validate ExpandableExample toggle on \"See a real Droid review in action\"",
+          "expected": "Collapsed state with title/chevron, then expands on click and collapses on second click",
+          "observed": "Toggle button showed collapsed state, switched to [expanded] with detail region on click, and returned to collapsed on second click."
+        },
+        {
+          "action": "Open /tracks/first-session/slash-commands and verify markdown table rendering",
+          "expected": "HTML table renders with headers and rows",
+          "observed": "Table rendered with headers \"Command\" and \"Purpose\" and 7 body rows."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-content-rendering/VAL-CONTENT-008-video-placeholder.png",
+          "content-progress-migration/retest-content-rendering/VAL-CONTENT-008-expandable-collapsed-verified.png",
+          "content-progress-migration/retest-content-rendering/VAL-CONTENT-008-expandable-expanded-verified.png",
+          "content-progress-migration/retest-content-rendering/VAL-CONTENT-008-table-slash-commands.png"
+        ],
+        "consoleErrors": "none",
+        "network": "not required"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "summary": "Retested 2 assertions: 1 passed (VAL-CONTENT-008) and 1 failed (VAL-CONTENT-005)."
+}

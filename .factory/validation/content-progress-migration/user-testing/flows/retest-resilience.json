@@ -1,0 +1,105 @@
+{
+  "groupId": "retest-resilience",
+  "testedAt": "2026-04-07T03:31:55Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "browserSession": "3c7a12517d82__u3",
+    "testUserEmail": "resilience.retest.u3@factory.ai",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209"
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CROSS-009",
+      "title": "Clearing browser storage resets client state gracefully",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Log in as resilience.retest.u3@factory.ai and mark /tracks/first-session/installing-droid complete",
+          "expected": "Progress is stored server-side for this user",
+          "observed": "Lesson showed \"Completed ✓\" and sidebar showed First Session 1/6"
+        },
+        {
+          "action": "Clear localStorage, sessionStorage, and cookies; then open protected lesson /tracks/daily-workflow/effective-prompting",
+          "expected": "User becomes unauthenticated and is redirected to login",
+          "observed": "Redirected to /login?returnUrl=%2Ftracks%2Fdaily-workflow%2Feffective-prompting"
+        },
+        {
+          "action": "Log in again as the same user and revisit /tracks/first-session/installing-droid",
+          "expected": "DB-backed progress is restored after re-login",
+          "observed": "Completed state persisted (\"Completed ✓\") and sidebar remained First Session 1/6"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-resilience/VAL-CROSS-009-unauthenticated-after-clear.png",
+          "content-progress-migration/retest-resilience/VAL-CROSS-009-progress-restored-after-relogin.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned [])",
+        "network": "Observed auth/progress traffic during flow: POST /api/auth/login, GET /api/auth/me, GET /api/progress"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-CROSS-010",
+      "title": "Graceful degradation when content API returns errors",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt controlled client-side failure injection by aborting **/api/tracks**, **/api/lessons/**, and **/api/content/** requests via agent-browser network routing",
+          "expected": "Content requests fail and UI shows graceful error/fallback state",
+          "observed": "No matching content API requests were captured; /tracks, lesson page, and / continued rendering normally"
+        },
+        {
+          "action": "Verify request logs for content API paths after navigation",
+          "expected": "See failed content API calls tied to degraded UI",
+          "observed": "No /api/tracks, /api/lessons, or /api/content requests captured"
+        },
+        {
+          "action": "Attempt offline-mode fault as alternative",
+          "expected": "Potentially trigger in-app fallback behavior",
+          "observed": "Navigation failed at browser transport layer with net::ERR_INTERNET_DISCONNECTED (browser error page), which is not a valid app-level content API degradation test"
+        },
+        {
+          "action": "Restore normal network state and reload",
+          "expected": "App recovers once fault condition is removed",
+          "observed": "After disabling offline mode, /tracks loaded normally again"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "content-progress-migration/retest-resilience/VAL-CROSS-010-tracks-under-content-api-abort.png",
+          "content-progress-migration/retest-resilience/VAL-CROSS-010-lesson-under-content-api-abort.png",
+          "content-progress-migration/retest-resilience/VAL-CROSS-010-home-under-content-api-abort.png",
+          "content-progress-migration/retest-resilience/VAL-CROSS-010-offline-attempt.png",
+          "content-progress-migration/retest-resilience/VAL-CROSS-010-recovery-after-reset.png"
+        ],
+        "consoleErrors": "none (agent-browser errors returned [])",
+        "network": "No content API traffic observed for /api/tracks, /api/lessons, /api/content under this isolated browser-only method"
+      },
+      "issues": "Blocked: unable to safely and specifically induce server-side content API failure from isolated flow-validator boundary without modifying shared service/database configuration. Browser-side route abort had no matching content API calls, and offline mode only causes browser-level disconnection."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "For this milestone build, content pages did not emit browser-visible content API requests (/api/tracks, /api/lessons, /api/content), so browser-only network abort hooks could not reproduce a content API failure path.",
+      "resolved": false,
+      "resolution": "Tried route abort on likely content API paths and fallback offline mode; neither provided a valid app-level content API degradation signal.",
+      "affectedAssertions": [
+        "VAL-CROSS-010"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "No safe, isolated mechanism was available to intentionally misconfigure backend content data source (e.g., DB path) from this flow-validator scope.",
+      "affectedAssertions": [
+        "VAL-CROSS-010"
+      ],
+      "quickFixAttempted": "Applied browser request abort routes for likely content APIs and attempted temporary offline mode; content API failure state remained untestable without shared-infra mutation."
+    }
+  ],
+  "summary": "Retested 2 resilience assertions: VAL-CROSS-009 passed; VAL-CROSS-010 remains blocked due inability to safely induce content-API backend failure within isolated browser-only validator scope."
+}
