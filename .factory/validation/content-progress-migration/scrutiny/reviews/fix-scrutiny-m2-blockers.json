@@ -1,0 +1,26 @@
+{
+  "featureId": "fix-scrutiny-m2-blockers",
+  "reviewedAt": "2026-04-07T02:48:53Z",
+  "commitId": "6cce1b06873f72502e1ad6b7e21d108cb523b3ba",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix commit adequately resolves all previously reported blocking issues (strict DELETE lessonId validation, ContentRenderer XSS safety, rapid-toggle pending controller race cleanup, and profile non-OK track fetch handling) and addresses the two non-blocking items in scope (quiz options JSON.parse hardening and preserving the trackLessonCount > 0 badge guard). I reviewed the prior failed reviews plus the original and fix diffs for progress-badge-api-routes, frontend-content-migration, and frontend-progress-badge-migration; no remaining blocking or non-blocking regressions were found in this fix scope.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The backend-worker skill still documents `npx next lint`, which conflicts with mission/repo shared state that requires `npx eslint src/` because Next 16 lint is unreliable here.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md (Run validators step) vs mission AGENTS.md 'Known Pre-Existing Issues', .factory/services.yaml `lint`, and .factory/library/environment.md 'Known Quirks'."
+    },
+    {
+      "area": "conventions",
+      "observation": "There is a persistent inconsistency in shared state about empty-track badge semantics: architecture invariant says badge earned iff all published lessons are completed, while implemented logic intentionally requires `trackLessonCount > 0`.",
+      "evidence": ".factory/library/architecture.md (Key Invariants: badge IFF all published lessons completed) vs src/app/api/badges/route.ts (`trackLessonCount > 0 && ...`) and this fix feature description explicitly saying to keep the guard."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/content-progress-migration/scrutiny/reviews/progress-badge-api-routes.json; .factory/validation/content-progress-migration/scrutiny/reviews/frontend-content-migration.json; .factory/validation/content-progress-migration/scrutiny/reviews/frontend-progress-badge-migration.json",
+  "summary": "Fix review result: pass. The fix commit addresses the prior scrutiny failures from progress-badge-api-routes, frontend-content-migration, and frontend-progress-badge-migration, and includes targeted regression tests for each corrected area. No unresolved blocking/non-blocking code issues were identified within the reviewed scope."
+}
