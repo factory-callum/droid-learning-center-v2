@@ -1,0 +1,42 @@
+{
+  "milestone": "document-upload-parsing",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 9,
+    "passed": 6,
+    "failed": 3,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-UPLOAD-001",
+    "VAL-UPLOAD-003",
+    "VAL-UPLOAD-005",
+    "VAL-UPLOAD-006",
+    "VAL-UPLOAD-007",
+    "VAL-UPLOAD-008"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-UPLOAD-002",
+      "reason": "Parsed preview did not expose a clear correct-answer indicator for quiz items."
+    },
+    {
+      "id": "VAL-UPLOAD-004",
+      "reason": "Draft save API succeeded but draft listing/re-open workflow was not available in admin UI."
+    },
+    {
+      "id": "VAL-UPLOAD-009",
+      "reason": "DOCX inline code formatting was not preserved in parsed preview."
+    }
+  ],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added document-upload-parsing friction notes for upload status capture and hidden file input handling with agent-browser.",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": null
+}
