@@ -1,0 +1,36 @@
+{
+  "featureId": "fix-scrutiny-m4-blockers",
+  "reviewedAt": "2026-04-07T06:43:55Z",
+  "commitId": "5319839aedbfa66704fa4f44ee6915f1331f8877",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The fix commit addresses the originally reported blockers/non-blockers (content editor added, explicit create-order support added, quiz validation moved before metadata update, defensive quiz-option parsing added), but it introduces a new blocking data-loss path in the lesson edit flow.",
+    "issues": [
+      {
+        "file": "src/app/admin/lessons/page.tsx",
+        "line": 209,
+        "severity": "blocking",
+        "description": "Editing a lesson can overwrite existing content with an empty array when the async content fetch fails or has not resolved yet. Edit mode initializes `content` to `\"[]\"` (line 130), submits `payload.content` whenever `formData.content.trim()` is truthy (line 209), and intentionally keeps the default empty content on fetch failure (line 150). This creates a high-confidence data-loss path for metadata-only edits under transient fetch failures/races."
+      }
+    ]
+  },
+  "blockingIssues": [
+    {
+      "file": "src/app/admin/lessons/page.tsx",
+      "line": 209,
+      "description": "Edit form defaults content to `[]` and always includes it in PUT payload, so failed/late content fetch can wipe lesson body content."
+    }
+  ],
+  "nonBlockingIssues": [],
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "backend-worker skill validator instructions are out of sync with mission/project guidance: skill still instructs `npx next lint`, while this repo requires `npx eslint src/` due a known Next.js 16 lint command issue.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md:48 uses `npx next lint`; mission AGENTS.md:58 and .factory/services.yaml:6 specify `npx eslint src/`; fix handoff confirms worker used eslint (handoffs/2026-04-07T06-39-33-254Z__fix-scrutiny-m4-blockers__59bce52c-07d5-47dc-ad6d-446c7d20fcad.json:26)."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/admin-publishing/scrutiny/reviews/admin-track-lesson-crud.json",
+  "summary": "Reviewed prior failed feature (admin-track-lesson-crud) and fix feature (fix-scrutiny-m4-blockers) via handoffs, diffs, and transcript skeletons. The fix implements the previously requested corrections, but the new async edit-content loading flow can still cause destructive content overwrite (`[]`) if the detail fetch fails or is stale at submit time, so this rerun is marked FAIL."
+}

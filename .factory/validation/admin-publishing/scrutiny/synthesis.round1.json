@@ -1,0 +1,76 @@
+{
+  "milestone": "admin-publishing",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npx eslint src/",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 4,
+    "passed": 3,
+    "failed": 1,
+    "failedFeatures": [
+      "admin-track-lesson-crud"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "admin-track-lesson-crud",
+      "severity": "blocking",
+      "description": "Admin lesson edit flow does not support editing lesson body content; edit mode omits content JSON editing UI and initializes an empty placeholder."
+    },
+    {
+      "featureId": "admin-track-lesson-crud",
+      "severity": "blocking",
+      "description": "Lesson creation API does not accept user-provided order; it always auto-assigns next order, which misses required explicit ordering behavior."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "library",
+      "description": "Updated .factory/library/architecture.md to include track publish/unpublish admin endpoints and corrected the publishing flow method from PUT to POST.",
+      "sourceFeature": "publish-unpublish-workflow"
+    }
+  ],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "skills",
+      "suggestion": "Update frontend-worker skill lint command to use `npx eslint src/` (or read from .factory/services.yaml) instead of `npx next lint`.",
+      "evidence": "Shared-state and AGENTS guidance mark `next lint` unreliable in this repo, while multiple scrutiny reviews observed the frontend-worker skill still instructing it.",
+      "isSystemic": true
+    },
+    {
+      "target": "skills",
+      "suggestion": "Update backend-worker skill validation guidance to align lint command with mission shared-state and make manual curl/dev-server verification conditional when not required by task scope.",
+      "evidence": "reactive-badges-on-publish review noted backend-worker skill expecting `npx next lint` and manual curl steps, while mission shared-state requires `npx eslint src/` and validations in services.yaml.",
+      "isSystemic": true
+    },
+    {
+      "target": "skills",
+      "suggestion": "Clarify scrutiny/worker guidance for truthful `skillFeedback` reporting when TDD order is not followed, or explicitly permit justified deviations.",
+      "evidence": "publish-unpublish-workflow review observed a mismatch between claimed TDD adherence in handoff metadata and transcript sequence.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "frontend-worker lint-command mismatch observations from multiple feature reviews",
+      "reason": "duplicate"
+    }
+  ],
+  "previousRound": null
+}
