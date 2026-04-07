@@ -1,0 +1,53 @@
+# Working with Tests
+
+Learn how to write and run tests effectively with Droid.
+
+## Setting Up Your Test Environment
+
+Before writing tests, make sure your environment is configured correctly. Install the testing dependencies:
+
+```bash
+npm install --save-dev vitest @testing-library/react
+```
+
+> [tip] Use Vitest for fast, modern testing with native TypeScript support.
+
+## Writing Your First Test
+
+Create a test file next to your component:
+
+```typescript
+import { describe, it, expect } from 'vitest';
+
+describe('Calculator', () => {
+  it('adds two numbers', () => {
+    expect(1 + 1).toBe(2);
+  });
+});
+```
+
+## Running Tests
+
+- Use `npx vitest run` for a single test run
+- Use `npx vitest` for watch mode
+- Use `npx vitest --coverage` for coverage reports
+
+> [warning] Always run tests before pushing your changes to avoid breaking the build.
+
+[quiz]
+Q: What testing framework does Droid recommend?
+A: Jest
+*A: Vitest
+A: Mocha
+A: Jasmine
+E: Vitest is the recommended testing framework because of its native TypeScript support and fast execution.
+[/quiz]
+
+## Best Practices
+
+1. Write tests before implementing features (TDD)
+2. Keep tests focused and independent
+3. Use descriptive test names
+4. Mock external dependencies
+
+> [info] Droid can help generate test boilerplate with the `droid test` command.
