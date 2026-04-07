@@ -1,0 +1,33 @@
+{
+  "featureId": "frontend-content-migration",
+  "reviewedAt": "2026-04-07T02:35:35Z",
+  "commitId": "14573c6aea7ed68b4d170c70e682f44c951805ed",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The migration replaces hardcoded MDX imports with DB-backed content flows across landing, tracks, lesson page, sidebar, breadcrumbs, and prev/next navigation, and adds solid test coverage. However, the new ContentRenderer introduces a blocking XSS risk by injecting unescaped HTML from DB content into the DOM.",
+    "issues": [
+      {
+        "file": "src/components/ContentRenderer.tsx",
+        "line": 52,
+        "severity": "blocking",
+        "description": "Content is rendered via dangerouslySetInnerHTML after regex formatting but without HTML escaping/sanitization. DB-backed text containing HTML (e.g., event handlers) will be injected directly and can execute script in the browser."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The frontend-worker skill still instructs `npx next lint`, but project shared state says this is unreliable and lint must use `npx eslint src/`.",
+      "evidence": ".factory/skills/frontend-worker/SKILL.md step 5 vs mission AGENTS.md (Known Pre-Existing Issues) and .factory/library/environment.md (Known Quirks)."
+    },
+    {
+      "area": "skills",
+      "observation": "Skill procedure says to write failing tests first (TDD), but the transcript shows implementation-first edits with tests added later while handoff reports followedProcedure=true.",
+      "evidence": "Transcript skeleton shows ContentRenderer/page/sidebar/view edits before test creation; `src/components/__tests__/ContentRenderer.test.tsx` was added after validators had already been run once."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Feature scope was largely implemented as intended, but review fails due to a blocking XSS vulnerability in ContentRenderer. Also identified skill/procedure documentation alignment gaps."
+}

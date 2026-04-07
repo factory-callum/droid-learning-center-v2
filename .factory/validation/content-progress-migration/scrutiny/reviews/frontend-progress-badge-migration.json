@@ -1,0 +1,34 @@
+{
+  "featureId": "frontend-progress-badge-migration",
+  "reviewedAt": "2026-04-07T02:33:35Z",
+  "commitId": "5d6ad65",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The migration is mostly complete, but two blocking issues remain: a rapid-toggle race in the progress store and non-OK API handling on profile that can leave the page stuck in a loading state.",
+    "issues": [
+      {
+        "file": "src/lib/progress.ts",
+        "line": 254,
+        "severity": "blocking",
+        "description": "Both toggle paths unconditionally call pendingOperations.delete(key) in finally (also at line 343). If operation A is aborted by operation B, A's finally can delete B's controller, so later toggles cannot abort the real in-flight request. This allows out-of-order responses to apply stale state and violates the rapid-toggle consistency requirement."
+      },
+      {
+        "file": "src/app/profile/page.tsx",
+        "line": 130,
+        "severity": "blocking",
+        "description": "loadData sets tracksLoaded=true only on the success path (line 177) or thrown fetch errors (line 188). If /api/tracks returns a non-OK response (e.g., 500), neither path runs and the UI stays on 'Loading progress…' indefinitely instead of graceful error/empty handling."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The frontend-worker skill's lint instruction is outdated and conflicts with mission-level conventions.",
+      "evidence": ".factory/skills/frontend-worker/SKILL.md:47,77 instruct `npx next lint`, but AGENTS.md:56 documents Next 16 lint failure and mandates `npx eslint src/`; .factory/services.yaml:6 also defines lint as `npx eslint src/`."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review result: fail. The feature delivers most API-backed progress/badge migration goals, but rapid-toggle race safety and profile API-failure handling are not fully correct."
+}

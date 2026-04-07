@@ -1,0 +1,90 @@
+{
+  "milestone": "content-progress-migration",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "cd \"/home/ec2-user/workspace/droid-learning-center-v2\" && npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "cd \"/home/ec2-user/workspace/droid-learning-center-v2\" && npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "cd \"/home/ec2-user/workspace/droid-learning-center-v2\" && npx eslint src/",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 5,
+    "passed": 2,
+    "failed": 3,
+    "failedFeatures": [
+      "progress-badge-api-routes",
+      "frontend-content-migration",
+      "frontend-progress-badge-migration"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "progress-badge-api-routes",
+      "severity": "blocking",
+      "description": "DELETE /api/progress/[lessonId] uses parseInt on route param and accepts malformed values like \"1abc\" as lessonId=1, allowing incorrect deletions instead of 400 validation failure."
+    },
+    {
+      "featureId": "frontend-content-migration",
+      "severity": "blocking",
+      "description": "ContentRenderer uses dangerouslySetInnerHTML without HTML sanitization/escaping for DB-backed text content, introducing an XSS vector."
+    },
+    {
+      "featureId": "frontend-progress-badge-migration",
+      "severity": "blocking",
+      "description": "Rapid-toggle race in progress store: aborted earlier operation can clear the newer operation controller, allowing stale out-of-order responses to win."
+    },
+    {
+      "featureId": "frontend-progress-badge-migration",
+      "severity": "blocking",
+      "description": "Profile page can remain stuck on loading when /api/tracks responds non-OK because tracksLoaded is not set in that path."
+    }
+  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "skill:backend-worker",
+      "suggestion": "Update validator lint command from `npx next lint` to repo standard `npx eslint src/` (or instruct workers to use `.factory/services.yaml` commands).",
+      "evidence": "Multiple reviews flagged drift between backend skill text and mission/repo conventions: AGENTS.md and services.yaml define lint as `npx eslint src/`, while backend skill still directs `npx next lint`.",
+      "isSystemic": true
+    },
+    {
+      "target": "skill:frontend-worker",
+      "suggestion": "Update validator lint command from `npx next lint` to repo standard `npx eslint src/` (or instruct workers to use `.factory/services.yaml` commands).",
+      "evidence": "Multiple frontend reviews flagged same mismatch; current mission conventions explicitly avoid `next lint` due known reliability issues and standardize `npx eslint src/`.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add explicit convention for strict route parameter validation (e.g., only full numeric matches allowed; reject partial parse strings like `1abc`).",
+      "evidence": "Blocking bug in progress-badge-api-routes came from permissive `parseInt` handling on route params; current conventions mention body validation but not strict route-param parsing.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Backend skill lint-command drift",
+      "reason": "duplicate across two reviews; consolidated into one systemic guidance update."
+    },
+    {
+      "observation": "Frontend skill lint-command drift",
+      "reason": "duplicate across two reviews; consolidated into one systemic guidance update."
+    },
+    {
+      "observation": "Skill TDD-step sequencing mismatch for a single feature",
+      "reason": "ambiguous and not clearly systemic from this milestone alone; no immediate guidance change proposed."
+    }
+  ],
+  "previousRound": null
+}

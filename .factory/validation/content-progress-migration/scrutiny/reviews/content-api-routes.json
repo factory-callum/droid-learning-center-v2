@@ -1,0 +1,28 @@
+{
+  "featureId": "content-api-routes",
+  "reviewedAt": "2026-04-07T02:33:05Z",
+  "commitId": "3cadf6e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The feature implementation in commit 3cadf6e delivers all required content-read endpoints (/api/tracks, /api/tracks/[slug], /api/lessons/[trackSlug]/[lessonSlug], /api/stats), enforces draft exclusion for non-admin users, supports admin draft access via includeDrafts+session check, preserves ordering requirements, and includes comprehensive tests for expected behaviors and 404 paths.",
+    "issues": [
+      {
+        "file": "src/app/api/lessons/[trackSlug]/[lessonSlug]/route.ts",
+        "line": 59,
+        "severity": "non_blocking",
+        "description": "Quiz options are parsed with JSON.parse(q.options) without a try/catch fallback. A malformed options payload in the database would throw and fail the whole endpoint with a 500 response instead of degrading gracefully."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The backend-worker skill's validator step is outdated: it instructs workers to run `npx next lint`, while this mission's documented convention uses `npx eslint src/` due known Next.js 16 lint issues.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md (Work Procedure step 5) vs /home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209/AGENTS.md ('Known Pre-Existing Issues') and .factory/services.yaml (commands.lint)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review result: PASS. The implementation meets the feature contract and expected behaviors with strong test coverage; one non-blocking robustness gap was identified around unguarded quiz option JSON parsing."
+}

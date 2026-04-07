@@ -1,0 +1,39 @@
+{
+  "featureId": "progress-badge-api-routes",
+  "reviewedAt": "2026-04-07T02:32:22Z",
+  "commitId": "486a581",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature mostly matches scope (authenticated progress CRUD and badge computation with solid test coverage), but there is a blocking correctness issue in DELETE lessonId parsing and one non-blocking badge logic edge-case mismatch with the documented invariant.",
+    "issues": [
+      {
+        "file": "src/app/api/progress/[lessonId]/route.ts",
+        "line": 69,
+        "severity": "blocking",
+        "description": "Route param parsing uses parseInt, so malformed values like \"1abc\" are accepted as lessonId=1 instead of returning 400. This can delete the wrong progress row and violates strict invalid-lessonId handling."
+      },
+      {
+        "file": "src/app/api/badges/route.ts",
+        "line": 63,
+        "severity": "non_blocking",
+        "description": "Badge logic requires `trackLessonCount > 0` to earn a track badge. Feature/spec language and architecture invariant define badge earned when all published lessons are completed; for a published track with zero published lessons, current code forces false instead of vacuously true."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The backend-worker skill's validator command is out of sync with this repo's documented lint command, which can mislead workers and create avoidable churn.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md:48 specifies `npx next lint`, while mission AGENTS.md:56 and .factory/library/environment.md:41 document that `next lint` is unreliable and `npx eslint src/` should be used."
+    },
+    {
+      "area": "conventions",
+      "observation": "Shared conventions mention request body validation but do not explicitly require strict numeric route-param validation; this gap likely contributed to permissive `parseInt` handling in API route params.",
+      "evidence": "AGENTS.md:37 only states body validation. The bug appears in src/app/api/progress/[lessonId]/route.ts:69-71 (`parseInt` + `isNaN`) allowing partial numeric strings."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed feature progress-badge-api-routes (commit 486a581) via handoff, transcript skeleton, and code diff. Result: fail due to blocking DELETE parameter parsing bug that can treat malformed IDs as valid and mutate wrong progress entries; additionally noted one non-blocking badge edge-case logic mismatch and two shared-state documentation/skill gaps."
+}
