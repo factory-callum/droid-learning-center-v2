@@ -401,4 +401,88 @@ describe("UploadPage", () => {
       /Draft.*saved successfully/
     );
   });
+
+  it("saves draft with quiz blocks included in content AND in quizzes array", async () => {
+    const user = userEvent.setup();
+
+    const mockResponse = {
+      filename: "quiz-lesson.md",
+      fileSize: 300,
+      fileType: ".md",
+      parsed: {
+        title: "Quiz Lesson",
+        description: "Has a quiz",
+        duration: 5,
+        sections: [
+          { type: "paragraph", text: "Intro text" },
+          { type: "code", language: "bash", code: "echo hello" },
+          {
+            type: "quiz",
+            question: "What is 2+2?",
+            options: ["3", "4", "5"],
+            correctIndex: 1,
+            explanation: "Simple math",
+          },
+          { type: "callout", calloutType: "tip", text: "Remember this!" },
+        ],
+        warnings: [],
+      },
+    };
+
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => mockResponse })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          tracks: [{ id: 1, title: "Track 1", slug: "track-1" }],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          id: 99,
+          title: "Quiz Lesson",
+          status: "draft",
+        }),
+      });
+
+    render(<UploadPage />);
+
+    const input = screen.getByTestId("file-input");
+    const file = new File(["quiz content"], "quiz-lesson.md", {
+      type: "text/markdown",
+    });
+    await user.upload(input, file);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("save-draft-button")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByTestId("save-draft-button"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("save-success")).toBeInTheDocument();
+    });
+
+    // Verify the POST body sent to the API
+    const saveFetchCall = mockFetch.mock.calls[2]; // 3rd call = save draft
+    expect(saveFetchCall[0]).toBe("/api/admin/lessons");
+
+    const body = JSON.parse(saveFetchCall[1].body);
+
+    // Content should include ALL blocks (including quiz blocks)
+    expect(body.content).toHaveLength(4);
+    expect(body.content[0].type).toBe("paragraph");
+    expect(body.content[1].type).toBe("code");
+    expect(body.content[2].type).toBe("quiz");
+    expect(body.content[2].question).toBe("What is 2+2?");
+    expect(body.content[3].type).toBe("callout");
+
+    // Quizzes should also be sent separately
+    expect(body.quizzes).toHaveLength(1);
+    expect(body.quizzes[0].question).toBe("What is 2+2?");
+    expect(body.quizzes[0].options).toEqual(["3", "4", "5"]);
+    expect(body.quizzes[0].correctIndex).toBe(1);
+    expect(body.quizzes[0].explanation).toBe("Simple math");
+  });
 });

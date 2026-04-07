@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { tracks, lessons, lessonQuizzes } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { getSession } from "@/lib/auth-middleware";
+import type { ContentBlock } from "@/types";
 
 export async function GET(
   request: Request,
@@ -107,11 +108,27 @@ export async function GET(
       : null;
 
   // Parse content JSON
-  let content: unknown;
+  let content: ContentBlock[];
   try {
-    content = JSON.parse(lesson.content);
+    content = JSON.parse(lesson.content) as ContentBlock[];
   } catch {
-    content = lesson.content;
+    content = [];
+  }
+
+  // Merge quizzes into content if not already present (uploaded lessons
+  // may have stored quizzes only in the lesson_quizzes table)
+  const hasQuizBlocks = content.some(
+    (b: ContentBlock) => b.type === "quiz"
+  );
+  if (!hasQuizBlocks && quizzes.length > 0) {
+    const quizBlocks: ContentBlock[] = quizzes.map((q) => ({
+      type: "quiz" as const,
+      question: q.question,
+      options: q.options,
+      correctIndex: q.correctIndex,
+      explanation: q.explanation,
+    }));
+    content = [...content, ...quizBlocks];
   }
 
   return Response.json({

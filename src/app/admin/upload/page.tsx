@@ -252,7 +252,7 @@ export default function UploadPage() {
     setSaveSuccess(null);
 
     try {
-      // Extract quizzes from sections
+      // Extract quizzes from sections for the lesson_quizzes table
       const quizzes = editSections
         .filter((s) => s.type === "quiz")
         .map((s) => ({
@@ -262,11 +262,9 @@ export default function UploadPage() {
           explanation: s.explanation ?? "",
         }));
 
-      // Remove quiz blocks from content (they'll be stored separately in lesson_quizzes)
-      const contentWithoutQuizzes = editSections.filter(
-        (s) => s.type !== "quiz"
-      );
-
+      // Keep all content blocks (including quizzes) in the content JSON
+      // so they render inline at the correct position. Quizzes are also
+      // stored separately in the lesson_quizzes table for API consumers.
       const res = await fetch("/api/admin/lessons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -276,7 +274,7 @@ export default function UploadPage() {
           trackId: selectedTrackId,
           description: preview.parsed.description,
           duration: preview.parsed.duration,
-          content: contentWithoutQuizzes,
+          content: editSections,
           quizzes,
         }),
         credentials: "include",

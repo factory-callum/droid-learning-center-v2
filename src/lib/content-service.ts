@@ -16,6 +16,43 @@ import type {
  * through the API routes. All functions return published content only.
  */
 
+/**
+ * Merges quiz data from the lesson_quizzes table into the content blocks
+ * if the content JSON does not already contain quiz blocks. This ensures
+ * uploaded lessons (which may have stored quizzes only in the table) still
+ * render quizzes inline at the correct positions.
+ *
+ * If quiz blocks already exist in content, they are left as-is.
+ * If content has no quiz blocks but the quizzes array is non-empty,
+ * quiz blocks are appended to the content array.
+ */
+function mergeQuizzesIntoContent(
+  content: ContentBlock[],
+  quizzes: Array<{
+    question: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+  }>
+): ContentBlock[] {
+  // If content already has quiz blocks, no merge needed
+  const hasQuizBlocks = content.some((b) => b.type === "quiz");
+  if (hasQuizBlocks || quizzes.length === 0) {
+    return content;
+  }
+
+  // Append quiz blocks from the lesson_quizzes table
+  const quizBlocks: ContentBlock[] = quizzes.map((q) => ({
+    type: "quiz" as const,
+    question: q.question,
+    options: q.options,
+    correctIndex: q.correctIndex,
+    explanation: q.explanation,
+  }));
+
+  return [...content, ...quizBlocks];
+}
+
 // ---------------------------------------------------------------------------
 // Tracks
 // ---------------------------------------------------------------------------
@@ -238,6 +275,10 @@ export function getLessonBySlug(
     content = [];
   }
 
+  // Merge quizzes into content if not already present (uploaded lessons
+  // may have stored quizzes only in the lesson_quizzes table)
+  content = mergeQuizzesIntoContent(content, quizzes);
+
   return {
     id: lesson.id,
     slug: lesson.slug,
@@ -350,6 +391,10 @@ export function getLessonBySlugAdmin(
   } catch {
     content = [];
   }
+
+  // Merge quizzes into content if not already present (uploaded lessons
+  // may have stored quizzes only in the lesson_quizzes table)
+  content = mergeQuizzesIntoContent(content, quizzes);
 
   return {
     id: lesson.id,
