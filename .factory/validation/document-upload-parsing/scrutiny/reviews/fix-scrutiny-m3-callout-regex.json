@@ -1,0 +1,28 @@
+{
+  "featureId": "fix-scrutiny-m3-callout-regex",
+  "reviewedAt": "2026-04-07T05:07:09Z",
+  "commitId": "c6d17b4",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix commit addresses the original failure: both callout regexes now require explicit bracketed tags, regression tests cover false-positive and true-positive cases, and the admin lessons route now defensively validates optional fields to return 400s for malformed payloads.",
+    "issues": [
+      {
+        "file": "src/lib/parser/__tests__/parseDocx.test.ts",
+        "line": 7,
+        "severity": "non_blocking",
+        "description": "The prior non-blocking gap remains: docx parsing tests are still fully mocked (`vi.mock(\"mammoth\")`) and do not include a real fixture-based `.docx` parse path."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The backend-worker skill is still out of sync with mission lint guidance: it instructs `npx next lint`, while mission shared state requires `npx eslint src/` due known Next 16 lint issues.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md:48,73 vs mission AGENTS.md:58 and .factory/library/environment.md:41"
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/document-upload-parsing/scrutiny/reviews/document-parsing-pipeline.json",
+  "summary": "Pass. The original blocking scrutiny failures in callout regex handling are fixed and regression-tested, and API optional-field validation was added as requested. A previously noted non-blocking docx fixture-coverage gap remains unchanged."
+}

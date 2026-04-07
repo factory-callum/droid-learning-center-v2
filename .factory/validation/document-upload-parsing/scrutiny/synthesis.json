@@ -1,7 +1,7 @@
 {
   "milestone": "document-upload-parsing",
-  "round": 1,
-  "status": "fail",
+  "round": 2,
+  "status": "pass",
   "validatorsRun": {
     "test": {
       "passed": true,
@@ -20,40 +20,19 @@
     }
   },
   "reviewsSummary": {
-    "total": 2,
+    "total": 1,
     "passed": 1,
-    "failed": 1,
-    "failedFeatures": [
-      "document-parsing-pipeline"
-    ]
+    "failed": 0,
+    "failedFeatures": []
   },
-  "blockingIssues": [
-    {
-      "featureId": "document-parsing-pipeline",
-      "severity": "blocking",
-      "description": "src/lib/parser/parseMarkdown.ts:262 uses optional-bracket callout regex (`/^\\[?(tip|warning|info|try)\\]?\\s+.../i`), so normal prose starting with words like \"warning\" or \"info\" can be misclassified as callout blocks instead of paragraphs."
-    },
-    {
-      "featureId": "document-parsing-pipeline",
-      "severity": "blocking",
-      "description": "src/lib/parser/parseMarkdown.ts:221 uses optional-bracket callout regex for blockquotes (`/^\\[?(tip|warning|info|try)\\]?\\s*.../i`), which can incorrectly retype untagged blockquotes as callouts."
-    }
-  ],
+  "blockingIssues": [],
   "appliedUpdates": [],
-  "suggestedGuidanceUpdates": [
+  "suggestedGuidanceUpdates": [],
+  "rejectedObservations": [
     {
-      "target": "skills",
-      "suggestion": "Update backend-worker skill to use `npx eslint src/` instead of `npx next lint` for lint validation in this repo.",
-      "evidence": "Review of document-parsing-pipeline cited mismatch between backend-worker skill instructions and mission shared state (AGENTS.md and library) that documents Next.js 16 lint unreliability.",
-      "isSystemic": true
-    },
-    {
-      "target": "skills",
-      "suggestion": "Relax frontend-worker 'failing tests first' requirement for broad multi-surface features where API contracts/UI shape must be established before stable tests can be written.",
-      "evidence": "Review of upload-api-and-preview-ui noted worker feedback that strict TDD-first sequencing is impractical for large cross-surface implementations.",
-      "isSystemic": false
+      "observation": "Backend-worker skill lint command mismatch (`npx next lint` vs repo-required `npx eslint src/`).",
+      "reason": "duplicate-of-prior-round"
     }
   ],
-  "rejectedObservations": [],
-  "previousRound": null
+  "previousRound": ".factory/validation/document-upload-parsing/scrutiny/synthesis.round1.json"
 }
