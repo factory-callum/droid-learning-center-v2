@@ -1,0 +1,21 @@
+{
+  "featureId": "fix-content-wipe-regression",
+  "reviewedAt": "2026-04-07T06:56:31Z",
+  "commitId": "99581cd2bcba19bd3517e2e097243936c8e1c068",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix addresses the prior blocking data-loss regression: edit mode no longer sends content by default, save is blocked while content is loading, and PUT partial updates preserve content when omitted. I reviewed both the original failed feature diff and this fix diff and found no new blocking regressions in the implemented scope.",
+    "issues": []
+  },
+  "blockingIssues": [],
+  "nonBlockingIssues": [],
+  "sharedStateObservations": [],
+  "addressesFailureFrom": ".factory/validation/admin-publishing/scrutiny/reviews/fix-scrutiny-m4-blockers.json",
+  "reviewedPriorArtifacts": [
+    ".factory/validation/admin-publishing/scrutiny/reviews/fix-scrutiny-m4-blockers.json",
+    ".factory/validation/admin-publishing/scrutiny/synthesis.json"
+  ],
+  "summary": "Reviewed fix-content-wipe-regression using feature metadata, worker handoff, transcript skeleton, and commit diff 99581cd, and cross-checked against the prior failed review and original fix-scrutiny-m4-blockers diff (5319839). The regression is adequately addressed and this rerun passes with no blocking or non-blocking issues identified."
+}

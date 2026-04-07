@@ -1,0 +1,46 @@
+{
+  "milestone": "admin-publishing",
+  "round": 2,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npx eslint src/",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "failedFeatures": [
+      "fix-scrutiny-m4-blockers"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "fix-scrutiny-m4-blockers",
+      "severity": "blocking",
+      "description": "Edit form defaults content to `[]` and always includes it in PUT payload, so failed/late content fetch can wipe lesson body content."
+    }
+  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [],
+  "rejectedObservations": [
+    {
+      "observation": "backend-worker skill validator instructions are out of sync with mission/project guidance: skill still instructs `npx next lint`, while this repo requires `npx eslint src/` due a known Next.js 16 lint command issue.",
+      "reason": "already-documented in round 1 synthesis guidance updates; no new evidence requiring additional action"
+    }
+  ],
+  "previousRound": ".factory/validation/admin-publishing/scrutiny/synthesis.round1.json"
+}
