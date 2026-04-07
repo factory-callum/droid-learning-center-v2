@@ -1,0 +1,27 @@
+{
+  "milestone": "content-progress-migration",
+  "round": 4,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 2,
+    "passed": 0,
+    "failed": 1,
+    "blocked": 1
+  },
+  "passedAssertions": [],
+  "failedAssertions": [
+    {
+      "id": "VAL-CONTENT-005",
+      "reason": "On /tracks/first-session/installing-droid, code blocks show styled token spans (syntax highlighting present), but no language label was visible on the rendered block and copy interaction did not transition to 'Copied!' (button text/aria remained Copy/Copy code across timed checks). Console errors were empty."
+    }
+  ],
+  "blockedAssertions": [
+    {
+      "id": "VAL-CROSS-010",
+      "blockedBy": "Blocked in browser-only isolation: abort rules for **/api/tracks**, **/api/lessons/**, and **/api/content/** did not trigger an app-level content API degradation path (tracks, lesson, and home still rendered normally, and network request capture showed no matching API traffic). Offline-mode attempt only produced browser transport error (net::ERR_INTERNET_DISCONNECTED), not the contract's recoverable content-API error state."
+    }
+  ],
+  "appliedUpdates": [],
+  "previousRound": ".factory/validation/content-progress-migration/user-testing/synthesis.round3.json",
+  "generatedAt": "2026-04-07T04:19:49.104753+00:00"
+}

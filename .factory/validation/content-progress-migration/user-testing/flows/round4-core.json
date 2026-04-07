@@ -1,0 +1,69 @@
+{
+  "groupId": "round4-core",
+  "testedAt": "2026-04-07T04:18:35Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/home/ec2-user/.factory/missions/1c474491-8e3e-4978-9635-6aad4626d209",
+    "browserSession": "round4-core",
+    "assignedAssertions": [
+      "VAL-CONTENT-005",
+      "VAL-CROSS-010"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-CONTENT-005",
+      "status": "fail",
+      "reason": "On /tracks/first-session/installing-droid, code blocks show styled token spans (syntax highlighting present), but no language label was visible on the rendered block and copy interaction did not transition to 'Copied!' (button text/aria remained Copy/Copy code across timed checks). Console errors were empty.",
+      "evidence": [
+        "content-progress-migration/round4-core/VAL-CONTENT-005-code-block-before-copy.png",
+        "content-progress-migration/round4-core/VAL-CONTENT-005-copy-button-after-click.png"
+      ],
+      "console": "none"
+    },
+    {
+      "id": "VAL-CROSS-010",
+      "status": "blocked",
+      "reason": "Blocked in browser-only isolation: abort rules for **/api/tracks**, **/api/lessons/**, and **/api/content/** did not trigger an app-level content API degradation path (tracks, lesson, and home still rendered normally, and network request capture showed no matching API traffic). Offline-mode attempt only produced browser transport error (net::ERR_INTERNET_DISCONNECTED), not the contract's recoverable content-API error state.",
+      "evidence": [
+        "content-progress-migration/round4-core/VAL-CROSS-010-tracks-under-api-abort.png",
+        "content-progress-migration/round4-core/VAL-CROSS-010-lesson-under-api-abort.png",
+        "content-progress-migration/round4-core/VAL-CROSS-010-home-under-api-abort.png",
+        "content-progress-migration/round4-core/VAL-CROSS-010-offline-attempt.png",
+        "content-progress-migration/round4-core/VAL-CROSS-010-recovery-after-reset.png"
+      ],
+      "console": "none",
+      "network": "agent-browser network requests --filter api returned: No requests captured"
+    }
+  ],
+  "passedAssertions": [],
+  "failedAssertions": [
+    "VAL-CONTENT-005"
+  ],
+  "blockedAssertions": [
+    "VAL-CROSS-010"
+  ],
+  "frictions": [
+    {
+      "description": "In this build, browser-level request interception could not observe or force content API calls for /tracks or lesson navigation, so content-API degradation could not be validated purely from the browser surface.",
+      "resolved": false,
+      "resolution": "Used route-abort attempts on likely content API endpoints plus offline fallback and documented resulting blocker.",
+      "affectedAssertions": [
+        "VAL-CROSS-010"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "No safe mechanism within assigned browser-only isolation to misconfigure backend content data source and force real server-side content API error responses.",
+      "affectedAssertions": [
+        "VAL-CROSS-010"
+      ],
+      "quickFixAttempted": "Applied browser abort routes for likely content APIs, checked network capture, and attempted temporary offline mode; none produced the required in-app degraded content API state."
+    }
+  ],
+  "summary": "Retest covered 2 assertions: VAL-CONTENT-005 failed because language label and copy-to-'Copied!' behavior were not observed despite tokenized code styling, and VAL-CROSS-010 remains blocked because browser-only fault injection could not induce a valid app-level content API error/recovery path."
+}
