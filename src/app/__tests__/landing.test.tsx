@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import type { ApiTrack, ContentStats } from "@/types";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -40,6 +41,26 @@ vi.mock("@/lib/auth", () => ({
     logout: vi.fn(),
   }),
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+// Mock content service (DB queries)
+const mockTracks: ApiTrack[] = [
+  { id: 1, slug: "first-session", title: "First Session", description: "Get up and running with Droid — install it, explore the interface, and run your first commands.", lessonCount: 6, requiresAuth: false, order: 1, duration: 22, firstLessonSlug: "installing-droid" },
+  { id: 2, slug: "project-setup", title: "Project Setup", description: "Configure your projects for maximum AI-assisted productivity with AGENTS.md, model selection, and code review.", lessonCount: 5, requiresAuth: false, order: 2, duration: 19, firstLessonSlug: "agents-md" },
+  { id: 3, slug: "daily-workflow", title: "Daily Workflow", description: "Master prompting, context management, specification mode, and other daily patterns to become a power user.", lessonCount: 6, requiresAuth: true, order: 3, duration: 24, firstLessonSlug: "effective-prompting" },
+  { id: 4, slug: "customization", title: "Customization & Automation", description: "Extend Droid with custom droids, skills, hooks, headless mode, and MCP integrations.", lessonCount: 5, requiresAuth: true, order: 4, duration: 20, firstLessonSlug: "custom-droids" },
+  { id: 5, slug: "scaling-up", title: "Scaling Up", description: "Tackle large-scale features and orchestrated multi-agent missions for enterprise projects.", lessonCount: 5, requiresAuth: true, order: 5, duration: 20, firstLessonSlug: "agent-readiness" },
+];
+
+const mockStats: ContentStats = {
+  totalTracks: 5,
+  totalLessons: 27,
+  totalDurationMinutes: 105,
+};
+
+vi.mock("@/lib/content-service", () => ({
+  getAllTracks: () => mockTracks,
+  getStats: () => mockStats,
 }));
 
 import HomePage from "@/app/page";

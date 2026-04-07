@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getAllTracks } from "@/content/tracks";
+import { getAllTracks, getStats } from "@/lib/content-service";
 import { LandingTrackCards } from "@/components/LandingTrackCards";
+
+/** Use dynamic rendering since content is served from the database. */
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Droid Learning Center — Become a Droid Whisperer",
@@ -126,6 +129,7 @@ const valueProps = [
 
 export default function HomePage() {
   const tracks = getAllTracks();
+  const stats = getStats();
 
   return (
     <div className="flex flex-col">
@@ -182,11 +186,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Stats */}
+          {/* Stats — dynamically computed from database */}
           <div className="mx-auto mt-12 flex max-w-md justify-center gap-8 sm:gap-12">
             <div className="text-center">
               <div className="font-mono text-2xl font-bold text-light-base-primary">
-                5
+                {stats.totalTracks}
               </div>
               <div className="font-mono text-xs uppercase tracking-wide text-neutral-500">
                 Tracks
@@ -194,7 +198,7 @@ export default function HomePage() {
             </div>
             <div className="text-center">
               <div className="font-mono text-2xl font-bold text-light-base-primary">
-                27
+                {stats.totalLessons}
               </div>
               <div className="font-mono text-xs uppercase tracking-wide text-neutral-500">
                 Lessons
@@ -202,7 +206,7 @@ export default function HomePage() {
             </div>
             <div className="text-center">
               <div className="font-mono text-2xl font-bold text-light-base-primary">
-                100+
+                {stats.totalDurationMinutes}+
               </div>
               <div className="font-mono text-xs uppercase tracking-wide text-neutral-500">
                 Minutes

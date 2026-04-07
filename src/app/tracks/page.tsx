@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import { getAllTracks } from "@/content/tracks";
+import { getAllTracks } from "@/lib/content-service";
 import { TracksGrid } from "@/components/TracksGrid";
+
+/** Use dynamic rendering since content is served from the database. */
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tracks — Droid Learning Center",

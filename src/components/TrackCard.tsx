@@ -10,11 +10,10 @@ import {
   getProgressServerSnapshot,
 } from "@/lib/progress";
 import { useAuth } from "@/lib/auth";
-import { getTrackLessons } from "@/content/tracks";
-import type { Track } from "@/types";
+import type { ApiTrack } from "@/types";
 
 interface TrackCardProps {
-  track: Track;
+  track: ApiTrack;
 }
 
 /**
@@ -35,16 +34,9 @@ export function TrackCard({ track }: TrackCardProps) {
 
   const progress = getTrackProgressFromSnapshot(track.slug, progressSnapshot);
   const isLocked = track.requiresAuth && !isAuthenticated;
-  const lessons = getTrackLessons(track.slug);
 
-  // Calculate total duration from lessons
-  const totalMinutes = lessons.reduce((sum, lesson) => {
-    const match = lesson.duration.match(/(\d+)/);
-    return sum + (match ? parseInt(match[1], 10) : 0);
-  }, 0);
-
-  const firstLessonSlug = lessons[0]?.slug ?? "";
-  const href = `/tracks/${track.slug}/${firstLessonSlug}`;
+  const totalMinutes = track.duration;
+  const href = `/tracks/${track.slug}/${track.firstLessonSlug}`;
 
   // Always link to the track/lesson route. Auth gating happens at the lesson level
   // via LoginGate, not at the track card level. This ensures tracks 3-5 link to

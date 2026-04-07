@@ -1,10 +1,10 @@
 "use client";
 
 import { TrackCard } from "@/components/TrackCard";
-import type { Track } from "@/types";
+import type { ApiTrack } from "@/types";
 
 interface TracksGridProps {
-  tracks: Track[];
+  tracks: ApiTrack[];
 }
 
 /**

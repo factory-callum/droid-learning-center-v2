@@ -3,14 +3,36 @@
 import { LessonSidebar } from "@/components/LessonSidebar";
 import { LessonView } from "@/components/LessonView";
 import { LoginGate } from "@/components/LoginGate";
-import type { Track, Lesson } from "@/types";
+import type { SidebarTrack } from "@/types";
 import type { ReactNode } from "react";
 
+interface LessonNavItem {
+  slug: string;
+  title: string;
+}
+
 interface LessonPageClientProps {
-  track: Track;
-  lesson: Lesson;
-  trackLessons: Lesson[];
-  hasContent: boolean;
+  /** Track metadata. */
+  track: {
+    slug: string;
+    title: string;
+    requiresAuth: boolean;
+  };
+  /** Lesson metadata. */
+  lesson: {
+    slug: string;
+    title: string;
+    order: number;
+    duration: number;
+  };
+  /** First lesson slug in the track (for breadcrumb link). */
+  firstLessonSlug: string;
+  /** Previous lesson, or null if first. */
+  prevLesson: LessonNavItem | null;
+  /** Next lesson, or null if last. */
+  nextLesson: LessonNavItem | null;
+  /** All tracks with their lessons for sidebar navigation. */
+  sidebarTracks: SidebarTrack[];
   children: ReactNode;
 }
 
@@ -23,13 +45,22 @@ interface LessonPageClientProps {
 export function LessonPageClient({
   track,
   lesson,
-  trackLessons,
+  firstLessonSlug,
+  prevLesson,
+  nextLesson,
+  sidebarTracks,
   children,
 }: LessonPageClientProps) {
   const content = (
     <div className="flex flex-1">
-      <LessonSidebar />
-      <LessonView track={track} lesson={lesson} trackLessons={trackLessons}>
+      <LessonSidebar sidebarTracks={sidebarTracks} />
+      <LessonView
+        track={track}
+        lesson={lesson}
+        firstLessonSlug={firstLessonSlug}
+        prevLesson={prevLesson}
+        nextLesson={nextLesson}
+      >
         {children}
       </LessonView>
     </div>

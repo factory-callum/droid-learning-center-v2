@@ -45,3 +45,135 @@ export interface QuizQuestion {
   /** Explanation shown after the user checks their answer. */
   explanation: string;
 }
+
+// ---------------------------------------------------------------------------
+// API-backed types (returned by content service / DB queries)
+// ---------------------------------------------------------------------------
+
+/** Track with computed fields from the database. */
+export interface ApiTrack {
+  /** Database ID. */
+  id: number;
+  /** URL-friendly slug. */
+  slug: string;
+  /** Display title. */
+  title: string;
+  /** Short description. */
+  description: string;
+  /** Number of published lessons. */
+  lessonCount: number;
+  /** Whether this track requires authentication. */
+  requiresAuth: boolean;
+  /** Display order (1-based). */
+  order: number;
+  /** Total duration in minutes (sum of lesson durations). */
+  duration: number;
+  /** Slug of the first lesson in the track. */
+  firstLessonSlug: string;
+}
+
+/** Lesson metadata from the database (without content). */
+export interface ApiLesson {
+  /** Database ID. */
+  id: number;
+  /** URL-friendly slug. */
+  slug: string;
+  /** Display title. */
+  title: string;
+  /** Short description. */
+  description: string;
+  /** Duration in minutes. */
+  duration: number;
+  /** Display order within the track (1-based). */
+  order: number;
+  /** Publish status. */
+  status: string;
+}
+
+/** Full lesson data from the database (with content and navigation). */
+export interface ApiLessonFull {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  duration: number;
+  order: number;
+  status: string;
+  /** Structured JSON content blocks. */
+  content: ContentBlock[];
+  /** Quiz questions for this lesson. */
+  quizzes: QuizQuestion[];
+  /** Track metadata. */
+  track: {
+    id: number;
+    slug: string;
+    title: string;
+    requiresAuth: boolean;
+  };
+  /** Previous lesson in the track, or null if first. */
+  prevLesson: { slug: string; title: string } | null;
+  /** Next lesson in the track, or null if last. */
+  nextLesson: { slug: string; title: string } | null;
+}
+
+/** Track with its lessons for sidebar navigation. */
+export interface SidebarTrack {
+  slug: string;
+  title: string;
+  lessons: Array<{
+    slug: string;
+    title: string;
+    order: number;
+  }>;
+}
+
+/** A single structured content block from the database. */
+export interface ContentBlock {
+  type:
+    | "video"
+    | "paragraph"
+    | "heading"
+    | "code"
+    | "quiz"
+    | "callout"
+    | "table"
+    | "list"
+    | "expandable";
+  /** Text content (paragraph, heading, callout). */
+  text?: string;
+  /** Heading level (2-6). */
+  level?: number;
+  /** Code block language. */
+  language?: string;
+  /** Code block content. */
+  code?: string;
+  /** Quiz question text. */
+  question?: string;
+  /** Quiz answer options. */
+  options?: string[];
+  /** Quiz correct answer index. */
+  correctIndex?: number;
+  /** Quiz explanation. */
+  explanation?: string;
+  /** Callout type (tip, warning, info, try). */
+  calloutType?: string;
+  /** List items. */
+  items?: string[];
+  /** Whether list is ordered. */
+  ordered?: boolean;
+  /** Table headers. */
+  headers?: string[];
+  /** Table rows. */
+  rows?: string[][];
+  /** Expandable example title. */
+  title?: string;
+  /** Nested content blocks (expandable). */
+  children?: ContentBlock[];
+}
+
+/** Stats returned by the content stats API. */
+export interface ContentStats {
+  totalTracks: number;
+  totalLessons: number;
+  totalDurationMinutes: number;
+}

@@ -26,55 +26,38 @@ vi.mock("next/link", () => ({
 }));
 
 import { LessonView } from "@/components/LessonView";
-import type { Track, Lesson } from "@/types";
 
 // ---------------------------------------------------------------------------
-// Fixtures
+// Fixtures — using API-backed types (duration as number, separate nav items)
 // ---------------------------------------------------------------------------
 
-const track: Track = {
-  id: "track-1",
+const track = {
   slug: "first-session",
   title: "First Session",
-  description:
-    "Get up and running with Droid — install it, explore the interface, and run your first commands.",
-  lessonCount: 6,
-  requiresAuth: false,
-  order: 1,
 };
 
-const lessons: Lesson[] = [
+const lessonFixtures = [
   {
-    id: "lesson-1",
     slug: "installing-droid",
     title: "Installing Droid",
-    trackSlug: "first-session",
-    description:
-      "Download and install Droid on your machine so you are ready to go.",
-    duration: "4 min",
+    duration: 4,
     order: 1,
   },
   {
-    id: "lesson-2",
     slug: "login-and-ui-tour",
     title: "Login & UI Tour",
-    trackSlug: "first-session",
-    description:
-      "Authenticate and take a guided tour of the Droid terminal interface.",
-    duration: "4 min",
+    duration: 4,
     order: 2,
   },
   {
-    id: "lesson-3",
     slug: "your-first-command",
     title: "Your First Command",
-    trackSlug: "first-session",
-    description:
-      "Run your first Droid command and see results in real time.",
-    duration: "4 min",
+    duration: 4,
     order: 3,
   },
 ];
+
+const firstLessonSlug = "installing-droid";
 
 describe("LessonView", () => {
   beforeEach(() => {
@@ -88,7 +71,7 @@ describe("LessonView", () => {
   describe("Breadcrumbs", () => {
     it("renders Home > Tracks > Track > Lesson breadcrumb hierarchy", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -106,7 +89,7 @@ describe("LessonView", () => {
 
     it("Home breadcrumb links to /", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -119,7 +102,7 @@ describe("LessonView", () => {
 
     it("Tracks breadcrumb links to /tracks", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -132,7 +115,7 @@ describe("LessonView", () => {
 
     it("Track name breadcrumb links to the track's first lesson", () => {
       render(
-        <LessonView track={track} lesson={lessons[1]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[1]} firstLessonSlug={firstLessonSlug} prevLesson={{ slug: "installing-droid", title: "Installing Droid" }} nextLesson={{ slug: "your-first-command", title: "Your First Command" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -145,7 +128,7 @@ describe("LessonView", () => {
 
     it("current lesson name in breadcrumb is not a link", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -159,7 +142,7 @@ describe("LessonView", () => {
 
     it("renders correct breadcrumbs for middle lesson", () => {
       render(
-        <LessonView track={track} lesson={lessons[1]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[1]} firstLessonSlug={firstLessonSlug} prevLesson={{ slug: "installing-droid", title: "Installing Droid" }} nextLesson={{ slug: "your-first-command", title: "Your First Command" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -177,7 +160,7 @@ describe("LessonView", () => {
   describe("Content area", () => {
     it("renders the lesson title as h1", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Lesson body content</p>
         </LessonView>,
       );
@@ -188,7 +171,7 @@ describe("LessonView", () => {
 
     it("renders children content", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>This is the lesson body</p>
         </LessonView>,
       );
@@ -197,7 +180,7 @@ describe("LessonView", () => {
 
     it("renders lesson metadata (track, lesson number, duration)", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -217,7 +200,7 @@ describe("LessonView", () => {
   describe("Completion toggle", () => {
     it("renders the completion toggle", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -234,7 +217,7 @@ describe("LessonView", () => {
   describe("Prev/Next navigation", () => {
     it("first lesson has disabled Prev", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -250,7 +233,7 @@ describe("LessonView", () => {
 
     it("first lesson has working Next link", () => {
       render(
-        <LessonView track={track} lesson={lessons[0]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[0]} firstLessonSlug={firstLessonSlug} prevLesson={null} nextLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -264,7 +247,7 @@ describe("LessonView", () => {
 
     it("middle lesson has both Prev and Next as links", () => {
       render(
-        <LessonView track={track} lesson={lessons[1]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[1]} firstLessonSlug={firstLessonSlug} prevLesson={{ slug: "installing-droid", title: "Installing Droid" }} nextLesson={{ slug: "your-first-command", title: "Your First Command" }}>
           <p>Content</p>
         </LessonView>,
       );
@@ -285,7 +268,7 @@ describe("LessonView", () => {
 
     it("last lesson has working Prev link", () => {
       render(
-        <LessonView track={track} lesson={lessons[2]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[2]} firstLessonSlug={firstLessonSlug} prevLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }} nextLesson={null}>
           <p>Content</p>
         </LessonView>,
       );
@@ -299,7 +282,7 @@ describe("LessonView", () => {
 
     it("last lesson has disabled Next", () => {
       render(
-        <LessonView track={track} lesson={lessons[2]} trackLessons={lessons}>
+        <LessonView track={track} lesson={lessonFixtures[2]} firstLessonSlug={firstLessonSlug} prevLesson={{ slug: "login-and-ui-tour", title: "Login & UI Tour" }} nextLesson={null}>
           <p>Content</p>
         </LessonView>,
       );

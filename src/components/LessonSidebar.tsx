@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getAllTracks, getTrackLessons } from "@/content/tracks";
 import {
   isLessonCompleteFromSnapshot,
   getTrackProgressFromSnapshot,
@@ -11,6 +10,12 @@ import {
   getProgressSnapshot,
   getProgressServerSnapshot,
 } from "@/lib/progress";
+import type { SidebarTrack } from "@/types";
+
+interface LessonSidebarProps {
+  /** All tracks with their lessons, fetched server-side. */
+  sidebarTracks: SidebarTrack[];
+}
 
 /**
  * LessonSidebar — displays all tracks and their lessons in a collapsible sidebar.
@@ -19,7 +24,7 @@ import {
  * Mobile (≤640px): hidden by default; opened via an external hamburger button
  *   as an overlay with close / outside-tap / Escape dismissal.
  */
-export function LessonSidebar() {
+export function LessonSidebar({ sidebarTracks }: LessonSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -30,13 +35,11 @@ export function LessonSidebar() {
     getProgressServerSnapshot,
   );
 
-  const tracks = getAllTracks();
-
   // Determine which track sections to keep expanded (at least the current track)
   const [expandedTracks, setExpandedTracks] = useState<Set<string>>(() => {
     const initial = new Set<string>();
     // Expand all tracks by default for good UX
-    tracks.forEach((t) => initial.add(t.slug));
+    sidebarTracks.forEach((t) => initial.add(t.slug));
     return initial;
   });
 
@@ -124,8 +127,8 @@ export function LessonSidebar() {
         aria-label="Lesson navigation"
         className="flex-1 overflow-y-auto px-2 py-2"
       >
-        {tracks.map((track) => {
-          const lessons = getTrackLessons(track.slug);
+        {sidebarTracks.map((track) => {
+          const trackLessons = track.lessons;
           const progress = getTrackProgressFromSnapshot(
             track.slug,
             progressSnapshot,
@@ -172,7 +175,7 @@ export function LessonSidebar() {
               {/* Lessons list */}
               {isExpanded && (
                 <ul className="ml-2 border-l border-neutral-900 pl-2">
-                  {lessons.map((lesson) => {
+                  {trackLessons.map((lesson) => {
                     const lessonPath = `/tracks/${track.slug}/${lesson.slug}`;
                     const isCurrent = pathname === lessonPath;
                     const completed = isLessonCompleteFromSnapshot(

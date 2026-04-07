@@ -2,13 +2,31 @@
 
 import Link from "next/link";
 import { CompletionToggle } from "@/components/CompletionToggle";
-import type { Track, Lesson } from "@/types";
+
+interface LessonNavItem {
+  slug: string;
+  title: string;
+}
 
 interface LessonViewProps {
-  track: Track;
-  lesson: Lesson;
-  /** All lessons in this track, sorted by order. */
-  trackLessons: Lesson[];
+  /** Track metadata. */
+  track: {
+    slug: string;
+    title: string;
+  };
+  /** Lesson metadata. */
+  lesson: {
+    slug: string;
+    title: string;
+    order: number;
+    duration: number;
+  };
+  /** First lesson slug in the track (for breadcrumb link). */
+  firstLessonSlug: string;
+  /** Previous lesson in the track, or null if first. */
+  prevLesson: LessonNavItem | null;
+  /** Next lesson in the track, or null if last. */
+  nextLesson: LessonNavItem | null;
   children: React.ReactNode;
 }
 
@@ -23,15 +41,11 @@ interface LessonViewProps {
 export function LessonView({
   track,
   lesson,
-  trackLessons,
+  firstLessonSlug,
+  prevLesson,
+  nextLesson,
   children,
 }: LessonViewProps) {
-  const currentIndex = trackLessons.findIndex((l) => l.slug === lesson.slug);
-  const prevLesson = currentIndex > 0 ? trackLessons[currentIndex - 1] : null;
-  const nextLesson =
-    currentIndex < trackLessons.length - 1
-      ? trackLessons[currentIndex + 1]
-      : null;
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -62,7 +76,7 @@ export function LessonView({
           </li>
           <li>
             <Link
-              href={`/tracks/${track.slug}/${trackLessons[0]?.slug ?? ""}`}
+              href={`/tracks/${track.slug}/${firstLessonSlug}`}
               className="inline-flex min-h-[44px] items-center py-1 transition-colors hover:text-neutral-300 sm:min-h-0"
             >
               {track.title}
@@ -84,7 +98,7 @@ export function LessonView({
         <article className="prose mx-auto max-w-3xl overflow-hidden">
           <h1>{lesson.title}</h1>
           <p className="text-sm text-neutral-500">
-            {track.title} · Lesson {lesson.order} · {lesson.duration}
+            {track.title} · Lesson {lesson.order} · {lesson.duration} min
           </p>
           {children}
         </article>
