@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-middleware";
 import { db } from "@/db";
 import { lessons, lessonQuizzes, tracks } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import type { ContentBlock } from "@/types";
 
 interface CreateLessonBody {
@@ -18,6 +18,40 @@ interface CreateLessonBody {
     correctIndex: number;
     explanation: string;
   }>;
+}
+
+/**
+ * GET /api/admin/lessons
+ *
+ * Lists all lessons with track info for admin. Requires admin auth.
+ */
+export async function GET() {
+  const authResult = await requireAdmin();
+  if (authResult.error) {
+    return authResult.error;
+  }
+
+  const allLessons = db
+    .select({
+      id: lessons.id,
+      slug: lessons.slug,
+      title: lessons.title,
+      trackId: lessons.trackId,
+      description: lessons.description,
+      duration: lessons.duration,
+      order: lessons.order,
+      status: lessons.status,
+      createdAt: lessons.createdAt,
+      updatedAt: lessons.updatedAt,
+      trackSlug: tracks.slug,
+      trackTitle: tracks.title,
+    })
+    .from(lessons)
+    .leftJoin(tracks, eq(lessons.trackId, tracks.id))
+    .orderBy(tracks.order, lessons.order)
+    .all();
+
+  return Response.json({ lessons: allLessons });
 }
 
 /**
@@ -127,6 +161,25 @@ export async function POST(request: NextRequest) {
     return Response.json(
       { error: "Track not found." },
       { status: 404 }
+    );
+  }
+
+  // Check for duplicate slug within the same track
+  const existingSlug = db
+    .select({ id: lessons.id })
+    .from(lessons)
+    .where(
+      and(
+        eq(lessons.trackId, body.trackId),
+        eq(lessons.slug, body.slug.trim())
+      )
+    )
+    .get();
+
+  if (existingSlug) {
+    return Response.json(
+      { error: "A lesson with this slug already exists in this track." },
+      { status: 409 }
     );
   }
 

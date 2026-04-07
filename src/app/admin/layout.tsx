@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
 
 const adminNavLinks = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/tracks", label: "Tracks" },
+  { href: "/admin/lessons", label: "Lessons" },
   { href: "/admin/upload", label: "Upload" },
   { href: "/admin/format-guide", label: "Format Guide" },
 ];
