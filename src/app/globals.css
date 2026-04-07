@@ -208,7 +208,8 @@ body {
   margin: 2rem 0;
 }
 
-.prose code:not([data-language]) {
+.prose code:not([data-language]),
+.inline-code {
   background-color: var(--neutral-1000);
   color: var(--accent-100);
   padding: 0.15rem 0.4rem;

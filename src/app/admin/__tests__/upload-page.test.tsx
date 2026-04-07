@@ -345,6 +345,11 @@ describe("UploadPage", () => {
     // Check options are editable
     expect(screen.getByTestId("edit-quiz-option-0-0")).toHaveValue("1");
     expect(screen.getByTestId("edit-quiz-option-0-1")).toHaveValue("2");
+
+    // Check correct answer badge is visible on the correct option (index 1)
+    const correctBadge = screen.getByTestId("correct-answer-badge-0");
+    expect(correctBadge).toBeInTheDocument();
+    expect(correctBadge).toHaveTextContent("✓ Correct");
   });
 
   it("saves draft successfully", async () => {

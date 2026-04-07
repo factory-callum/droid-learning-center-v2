@@ -45,7 +45,7 @@ describe("ContentRenderer", () => {
     expect(screen.getByText("Hello, world!")).toBeInTheDocument();
   });
 
-  it("renders inline code in paragraphs", () => {
+  it("renders inline code in paragraphs with monospace styling class", () => {
     const content: ContentBlock[] = [
       { type: "paragraph", text: "Run `droid --version` to check." },
     ];
@@ -53,6 +53,7 @@ describe("ContentRenderer", () => {
     const code = container.querySelector("code");
     expect(code).toBeInTheDocument();
     expect(code?.textContent).toBe("droid --version");
+    expect(code).toHaveClass("inline-code");
   });
 
   it("renders bold text in paragraphs", () => {

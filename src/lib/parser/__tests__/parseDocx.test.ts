@@ -35,6 +35,19 @@ describe("parseDocx", () => {
       expect(result.warnings).toHaveLength(0);
     });
 
+    it("preserves inline code formatting from docx", async () => {
+      mockConvertToMarkdown.mockResolvedValue({
+        value: "# Title\n\nRun `npm install` to set up.",
+        messages: [],
+      });
+
+      const result = await parseDocx(Buffer.from("fake"));
+      const paragraphs = result.sections.filter((b) => b.type === "paragraph");
+      expect(paragraphs.length).toBeGreaterThan(0);
+      // Inline code should be preserved as backtick-wrapped text
+      expect(paragraphs[0].text).toContain("`npm install`");
+    });
+
     it("preserves code blocks from docx", async () => {
       mockConvertToMarkdown.mockResolvedValue({
         value: "# Title\n\n```bash\nnpm install\n```",

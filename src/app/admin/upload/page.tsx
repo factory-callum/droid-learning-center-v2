@@ -599,6 +599,14 @@ function EditableBlock({
                   className="flex-1 bg-transparent border-b border-blue-500/20 focus:border-orange-500 focus:outline-none text-white py-0.5 text-sm"
                   data-testid={`edit-quiz-option-${index}-${oi}`}
                 />
+                {oi === block.correctIndex && (
+                  <span
+                    className="text-xs font-semibold px-2 py-0.5 rounded bg-green-500/20 text-green-400 whitespace-nowrap"
+                    data-testid={`correct-answer-badge-${index}`}
+                  >
+                    ✓ Correct
+                  </span>
+                )}
               </div>
             ))}
           </div>

@@ -34,8 +34,15 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
     }
 
     if (match[1] !== undefined) {
-      // Inline code
-      nodes.push(<code key={keyIndex++}>{match[1]}</code>);
+      // Inline code — explicit monospace styling ensures rendering even outside .prose
+      nodes.push(
+        <code
+          key={keyIndex++}
+          className="inline-code"
+        >
+          {match[1]}
+        </code>
+      );
     } else if (match[2] !== undefined) {
       // Bold
       nodes.push(<strong key={keyIndex++}>{match[2]}</strong>);
