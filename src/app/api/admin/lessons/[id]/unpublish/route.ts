@@ -1,13 +1,16 @@
 import { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-middleware";
 import { db } from "@/db";
-import { lessons } from "@/db/schema";
+import { lessons, progress } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 /**
  * POST /api/admin/lessons/[id]/unpublish
  *
  * Unpublish a lesson (change status from 'published' to 'draft').
+ * Also cleans up all progress entries for this lesson so that badge states
+ * recompute correctly — users will need to re-complete the lesson if it
+ * is re-published later.
  * Requires admin auth.
  */
 export async function POST(
@@ -46,6 +49,12 @@ export async function POST(
       message: "Lesson is already a draft.",
     });
   }
+
+  // Clean up all progress entries for this lesson before unpublishing.
+  // This ensures badge states recompute correctly and prevents orphaned
+  // progress data. Users will need to re-complete the lesson if it's
+  // re-published later.
+  db.delete(progress).where(eq(progress.lessonId, lessonId)).run();
 
   const updated = db
     .update(lessons)

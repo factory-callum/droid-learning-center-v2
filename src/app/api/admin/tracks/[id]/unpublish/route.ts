@@ -1,13 +1,15 @@
 import { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth-middleware";
 import { db } from "@/db";
-import { tracks } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { tracks, lessons, progress } from "@/db/schema";
+import { eq, inArray } from "drizzle-orm";
 
 /**
  * POST /api/admin/tracks/[id]/unpublish
  *
  * Unpublish a track (change status from 'published' to 'draft').
+ * Also cleans up all progress entries for lessons in this track so that
+ * badge states recompute correctly.
  * Requires admin auth.
  */
 export async function POST(
@@ -45,6 +47,20 @@ export async function POST(
       status: "draft",
       message: "Track is already a draft.",
     });
+  }
+
+  // Clean up progress entries for all lessons in this track.
+  // When a track is unpublished, its lessons are no longer visible and
+  // progress data should be removed so badge states recompute correctly.
+  const trackLessons = db
+    .select({ id: lessons.id })
+    .from(lessons)
+    .where(eq(lessons.trackId, trackId))
+    .all();
+
+  if (trackLessons.length > 0) {
+    const lessonIds = trackLessons.map((l) => l.id);
+    db.delete(progress).where(inArray(progress.lessonId, lessonIds)).run();
   }
 
   const updated = db
