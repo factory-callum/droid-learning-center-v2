@@ -1,0 +1,40 @@
+{
+  "featureId": "document-parsing-pipeline",
+  "reviewedAt": "2026-04-07T04:58:11Z",
+  "commitId": "8f0756e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The parser pipeline is broadly complete and well-tested, but markdown callout detection is overly permissive and can silently misclassify normal prose as callouts, violating the documented format convention.",
+    "issues": [
+      {
+        "file": "src/lib/parser/parseMarkdown.ts",
+        "line": 262,
+        "severity": "blocking",
+        "description": "Callout regex makes brackets optional (`/^\\[?(tip|warning|info|try)\\]?\\s+.../i`), so any paragraph starting with words like \"warning\" or \"info\" is converted into a callout. This violates the expected `[tip]/[warning]/[info]/[try]` syntax convention and can corrupt normal content."
+      },
+      {
+        "file": "src/lib/parser/parseMarkdown.ts",
+        "line": 221,
+        "severity": "blocking",
+        "description": "Blockquote callout regex also makes brackets optional (`/^\\[?(tip|warning|info|try)\\]?\\s*.../i`), causing untagged blockquotes beginning with these words to be retyped as explicit callout variants instead of preserving source intent."
+      },
+      {
+        "file": "src/lib/parser/__tests__/parseDocx.test.ts",
+        "line": 7,
+        "severity": "non_blocking",
+        "description": "Docx tests are entirely mocked (`vi.mock(\"mammoth\")`) and do not exercise a real fixture-based `.docx` parse path, leaving a gap versus the feature requirement for sample-fixture coverage of parser behavior."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The backend-worker skill still instructs `npx next lint`, but mission shared state says Next 16 lint is unreliable and `npx eslint src/` must be used. The worker used `eslint`, so the skill procedure is out of sync with reality.",
+      "evidence": ".factory/skills/backend-worker/SKILL.md:48,73 vs mission AGENTS.md:58 and .factory/library/environment.md:41; handoff verification used `npx eslint src/` (handoffs/2026-04-07T04-35-32-204Z__document-parsing-pipeline__b20586ff-03ea-4d44-80d7-51dc2d6113ad.json:26)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review failed due to a blocking correctness issue in `parseMarkdown` callout detection: optional-bracket regexes can misclassify ordinary text as callouts. Tests are otherwise extensive, but docx coverage remains mock-only instead of fixture-backed."
+}
